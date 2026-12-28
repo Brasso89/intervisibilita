@@ -1296,7 +1296,10 @@ $('btnShare').onclick=async()=>{
 const TILEURL={Satellite:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',Topografica:'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',Stradale:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
 const LABURL=['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}','https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'];
 const ATTR={Satellite:'Esri, Maxar, Earthstar Geographics',Topografica:'OpenTopoMap, OpenStreetMap',Stradale:'OpenStreetMap'};
-async function tileImg(u){const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;return createImageBitmap(await r.blob())}
+// URL distinto (?pdf=1): le tessere già viste sulla mappa sono in cache in forma "opaca" e non si possono disegnare nel PDF
+async function tileImg(u){const v=u+(u.includes('?')?'&':'?')+'pdf=1';let r;try{r=await fetch(v,{mode:'cors'})}catch{r=null}
+ if(!r||!r.ok){try{r=await fetch(v,{mode:'cors',cache:'reload'})}catch{r=null}}
+ if(!r||!r.ok)throw 0;return createImageBitmap(await r.blob())}
 function sectorPts(r,extra=0){const pts=[];if(r.bw>=360||r.bw+2*(extra)>=360){for(let b=0;b<=360;b+=3)pts.push(dest(r.lat,r.lon,b,r.R))}else{pts.push([r.lat,r.lon]);const s0=r.az-r.bw/2-extra;for(let b=s0;b<=s0+r.bw+2*extra+0.01;b+=Math.max(1,(r.bw+2*extra)/90))pts.push(dest(r.lat,r.lon,b,r.R));pts.push([r.lat,r.lon])}return pts}
 async function mapCanvas(r,CW,CH){
  // estensione: settore (con lobi laterali) + margine, adattata al rapporto CW:CH
