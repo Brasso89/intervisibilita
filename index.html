@@ -13,6 +13,7 @@
 <style>
 :root{--red:#a3121b;--ink:#1b1b1b;--bg:#fff;--mut:#666;--line:#ddd;--soft:#f4f4f4}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{overscroll-behavior:none;margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
 #app{display:flex;height:100%}
 #map{flex:1;height:100%;position:relative;background:#e8e8e8}
@@ -123,12 +124,15 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
  #app.full #panel{transform:translateY(calc(100% + 10px))}
  #app.big #panel{max-height:none;top:var(--toph,100px);border-radius:0;border-top-width:3px}
  #app.big #grab{border-radius:0}
- #app.big #panel>.scr.on{flex:1}
- #grab{height:34px!important}
- #expBtn{-webkit-tap-highlight-color:transparent;position:absolute;right:10px;top:4px;height:26px;border:1px solid #ddd;background:#fff;border-radius:13px;padding:0 10px;font:600 12px system-ui,sans-serif;color:var(--red)}
+ #grab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:0;z-index:20;background:var(--bg);height:40px;padding:0 10px;touch-action:none;border-radius:16px 16px 0 0;border-bottom:1px solid #eee}
+ #grab>span{grid-column:2;width:46px;height:5px;border-radius:3px;background:#c8c8c8}
+ #expBtn{grid-column:3;justify-self:end;display:flex;align-items:center;gap:5px;height:30px;padding:0 12px;border:1.5px solid var(--red);background:transparent;color:var(--red);border-radius:15px;font:600 13px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;user-select:none}
+ #expBtn:active{background:var(--red);color:#fff}
+ #expBtn:focus-visible{box-shadow:0 0 0 3px #a3121b33}
+ #expBtn svg{width:14px;height:14px;transition:transform .2s}
+ #app.big #expBtn svg{transform:rotate(180deg)}
  #expBtn .e2{display:none}#app.big #expBtn .e1{display:none}#app.big #expBtn .e2{display:inline}
- #grab{display:flex;position:sticky;top:0;z-index:6;background:var(--bg);height:22px;align-items:center;justify-content:center;touch-action:none;border-radius:16px 16px 0 0;cursor:grab}
- #grab span{width:46px;height:5px;border-radius:3px;background:#bbb}
+ #app.big #panel>.scr.on{flex:1}
  #app.full #steps{display:none}
  #app{height:100dvh}
  header{padding-top:calc(10px + env(safe-area-inset-top))}
@@ -137,7 +141,6 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
  #panel .note{margin:6px 0}
  #panel>.scr.on{flex:none}
  #foot{padding:8px 14px calc(24px + env(safe-area-inset-bottom))}
- #grab span{margin-top:2px}
  #panel{overscroll-behavior:contain}
  #openBtn{display:none;position:fixed;z-index:1060;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--red);color:#fff;border:0;border-radius:24px;padding:0 22px;height:46px;font:600 15px system-ui,sans-serif;box-shadow:0 2px 10px #0006;touch-action:none}
  #app.full #openBtn{display:block}
@@ -151,7 +154,7 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <div id="dropOv" hidden><div><b>Rilascia qui i file</b><br>DEM (.tif, .asc, .zip) oppure archivio celle (.csv, .xlsx)</div></div>
 <div id="map"><div id="diag"></div></div>
 <div id="panel">
-<div id="grab"><span></span><button id="expBtn" type="button"><span class="e1">▲ Espandi</span><span class="e2">▼ Riduci</span></button></div>
+<div id="grab"><span></span><button id="expBtn" type="button" aria-label="Espandi o riduci il menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><span class="e1">Espandi</span><span class="e2">Riduci</span></button></div>
 <div id="top"><header><img src="logo-v2.png" alt="" width="34" height="34" style="flex:none;filter:drop-shadow(0 1px 2px #0004)"><h1>TAS · Intervisibilità <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button></header>
 <nav id="steps"><button data-go="1">1 Regione</button><button data-go="2">2 Cella</button><button data-go="3">3 Calcolo</button><button data-go="4">4 Risultati</button><button data-go="5">⚙ Dati</button></nav></div>
 
@@ -198,10 +201,19 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 </div>
 <div id="tagBox">
 <h2 style="margin-top:12px">Dal tagliandino dell'operatore</h2>
-<div class="row">
+<div class="sw" id="angMode"><button data-m="az" class="on">Azimut + apertura</button><button data-m="se">Angolo inizio + apertura</button></div>
+<div class="row" id="angAz">
 <div><label for="az">Azimut ° (Nord geografico)</label><input id="az" inputmode="decimal" placeholder="es. 240"></div>
 <div><label for="bw">Apertura del lobo °</label><input id="bw" inputmode="decimal" placeholder="es. 65"></div>
 </div>
+<div class="row" id="angSE" hidden>
+<div><label for="angA">Angolo di inizio °</label><input id="angA" inputmode="decimal" placeholder="es. 207"></div>
+<div><label for="angB">Apertura del lobo ° (senso orario)</label><input id="angB" inputmode="decimal" placeholder="es. 65"></div>
+</div>
+<div class="row"><div><label for="rng">Raggio del lobo km</label><input id="rng" inputmode="decimal" value="8" placeholder="es. 8"></div><div class="note" style="align-self:end">Distanza massima del calcolo (max 40 km).</div></div>
+<div class="utm" id="angInfo"></div>
+<label class="chk"><input type="checkbox" id="sideOn"> Includi i lobi laterali</label>
+<div class="row" id="sideBox" hidden><div><label for="sideDeg">Gradi in più per lato</label><input id="sideDeg" inputmode="decimal" value="30"></div><div class="note" style="align-self:end">Calcolati a parte e mostrati in colore più chiaro.</div></div>
 <label class="chk"><input type="checkbox" id="omni"> Azimut non indicato: calcola 360°</label>
 <div class="note" id="azHint"></div>
 <div class="st" id="azErr" style="color:#a3121b"></div>
@@ -214,8 +226,7 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <h2>Parametri di calcolo</h2>
 <div class="utm" id="cellSum"></div>
 <div class="row">
-<div><label for="rng">Raggio km</label><input id="rng" inputmode="decimal" value="8"></div>
-<div><label for="hT">Altezza ricevitore m</label><input id="hT" inputmode="decimal" value="1.5"></div>
+<div><label for="hT">Altezza ricevitore m</label><input id="hT" inputmode="decimal" value="1.5"></div><div></div>
 </div>
 <div class="row">
 <div><label for="kref">Curvatura terrestre</label><select id="kref"><option value="1.3333">Sì, rifrazione radio 4/3</option><option value="1.1667">Sì, rifrazione ottica 7/6</option><option value="1">Sì, senza rifrazione</option><option value="0">No</option></select></div>
@@ -447,7 +458,7 @@ $('openBtn').onclick=()=>showMap(false);
  const en=()=>{if(drag){P.classList.remove('drag');P.style.transform='';const big=$('app').classList.contains('big');
    if(drag==='down'&&dy>70){if(big&&dy<260)setBig(false);else{setBig(false);showMap(true)}}}
   y0=null;drag=false};
- $('expBtn').addEventListener('click',e=>{e.stopPropagation();setBig(!$('app').classList.contains('big'))});
+ $('expBtn').addEventListener('click',e=>{e.stopPropagation();setBig(!$('app').classList.contains('big'));e.currentTarget.blur()});
  P.addEventListener('touchend',en);P.addEventListener('touchcancel',en);
  let o0=null;$('openBtn').addEventListener('touchstart',e=>{o0=e.touches[0].clientY},{passive:true});
  $('openBtn').addEventListener('touchend',e=>{if(o0!==null&&o0-e.changedTouches[0].clientY>20)showMap(false);o0=null});
@@ -536,13 +547,15 @@ const polyOf=m=>m.poly||[[m.bb[1],m.bb[0]],[m.bb[3],m.bb[0]],[m.bb[3],m.bb[2]],[
 const impSt=t=>{$('demImpSt').textContent=t};
 // copertura sulla mappa
 const demLayer=L.layerGroup();let demChk=true,demTemp=false;
-function drawDemLayer(){demLayer.clearLayers();if(!demMetas.length){demLayer.remove();return}
+let demDrawn=null;
+function demFiltered(){const q=($('demQ').value||'').trim().toLowerCase(),rf=$('demReg').value;return demMetas.filter(m=>(!q||m.name.toLowerCase().includes(q))&&(!rf||regionsOf(m).includes(rf)))}
+function drawDemLayer(){demLayer.clearLayers();const L0=scr===5&&dataMode==='d'?demFiltered():demMetas;demDrawn=L0;if(!L0.length){updDemVis();return}
  // area totale: un solo poligono con riempimento "nonzero" = unione visiva
- L.polygon(demMetas.map(polyOf),{stroke:false,fillColor:'#00b3ff',fillOpacity:.28,fillRule:'nonzero',interactive:false}).addTo(demLayer);
- for(const m of demMetas)L.polygon(polyOf(m),{color:'#007acc',weight:.8,opacity:.7,fill:true,fillOpacity:0}).on('click',e=>{L.DomEvent.stop(e);demPopup(m,e.latlng)}).addTo(demLayer);
+ L.polygon(L0.map(polyOf),{stroke:false,fillColor:'#00b3ff',fillOpacity:.28,fillRule:'nonzero',interactive:false}).addTo(demLayer);
+ for(const m of L0)L.polygon(polyOf(m),{color:'#007acc',weight:.8,opacity:.7,fill:true,fillOpacity:0}).on('click',e=>{L.DomEvent.stop(e);demPopup(m,e.latlng)}).addTo(demLayer);
  updDemVis()}
 function demPopup(m,ll){const rg=regionsOf(m);L.popup().setLatLng(ll||L.polygon(polyOf(m)).getBounds().getCenter()).setContent(`<b>${esc(m.name)}</b><br>${resM(m).toFixed(1)} m · ${esc(CRS_LABEL[m.epsg]||m.epsg)}${m.area?`<br>${m.area.toFixed(1)} km²`:''}${m.zmin!=null?` · quote ${m.zmin.toFixed(0)}–${m.zmax.toFixed(0)} m`:''}${rg.length?`<br>${esc(rg.join(', '))}`:''}${m.from?`<br><span style="color:#666">da ${esc(m.from)}</span>`:''}`).openOn(map)}
-function updDemVis(){const on=demMetas.length&&((scr===5&&dataMode==='d'&&demChk)||demTemp);on?demLayer.addTo(map):demLayer.remove();$('demShow').checked=demChk}
+function updDemVis(){const on=demDrawn&&demDrawn.length&&((scr===5&&dataMode==='d'&&demChk)||demTemp);on?demLayer.addTo(map):demLayer.remove();$('demShow').checked=demChk}
 function setDemShow(v){demTemp=v;updDemVis()}
 const regCache={};function regionsOf(m){if(!REGPOLY)return[];if(regCache[m.id])return regCache[m.id];return regCache[m.id]=regionsOf0(m)}
 function regionsOf0(m){const p=polyOf(m),out=[];
@@ -579,8 +592,9 @@ function renderDemList(){
 function demDetail(m){const rg=regionsOf(m);
  return`<div class="ddet">Risoluzione <b>${resM(m).toFixed(1)} m</b> · ${esc(CRS_LABEL[m.epsg]||m.epsg)}${m.area?`<br>Area ${m.area.toFixed(1)} km²`:''}${m.zmin!=null?` · quote ${m.zmin.toFixed(0)}–${m.zmax.toFixed(0)} m`:''}${rg.length?`<br>Regioni: ${esc(rg.join(', '))}`:''}<br><span class="k">${m.w}×${m.h} pixel${m.date?' · importato il '+new Date(m.date).toLocaleDateString('it-IT'):''}${m.from?' da '+esc(m.from):''}</span>
  <div class="btns"><button class="btn sec" data-dv="${esc(m.id)}">Vedi sulla mappa</button><button class="btn sec" data-dd="${esc(m.id)}">Elimina</button></div></div>`}
-$('demReg').onchange=()=>{$('demReg').dataset.touched='1';renderDemList()};
-$('demQ').oninput=renderDemList;
+const fitTo=(ll)=>{if(!ll.length)return;const b=L.latLngBounds(ll);setTimeout(()=>map.fitBounds(b,{...fpad(30),maxZoom:14}),50)};
+$('demReg').onchange=()=>{$('demReg').dataset.touched='1';renderDemList();drawDemLayer();fitTo(demDrawn.flatMap(polyOf))};
+let demQt;$('demQ').oninput=()=>{renderDemList();clearTimeout(demQt);demQt=setTimeout(()=>{drawDemLayer();fitTo(demDrawn.flatMap(polyOf))},400)};
 $('demList').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.g){d.open?demOpen.add(d.dataset.g):demOpen.delete(d.dataset.g)}},true);
 const confirm2=(b,txt)=>{if(b.dataset.c==='1')return true;const o=b.textContent;b.dataset.c='1';b.textContent=txt;setTimeout(()=>{b.dataset.c='';b.textContent=o},4000);return false};
 $('demList').onclick=async e=>{const b=e.target.closest('[data-dt],[data-dv],[data-dd],[data-gd],[data-more]');if(!b)return;e.preventDefault();
@@ -592,7 +606,7 @@ $('demList').onclick=async e=>{const b=e.target.closest('[data-dt],[data-dv],[da
 // data mode
 let dataMode=LS.get('tas_datamode')||'c';
 function setDataMode(m){dataMode=m;LS.set('tas_datamode',m);const sc=document.querySelector('.scr[data-s="5"]');sc.classList.remove('c','d');sc.classList.add(m);
- $('dataMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='d')demChk=true;if(m==='c')cellChk=true;updDemVis();try{updCellVis()}catch{}}
+ $('dataMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='d')demChk=true;if(m==='c')cellChk=true;try{drawDemLayer();drawCellLayer()}catch{}}
 $('dataMode').onclick=e=>{const b=e.target.closest('button');if(b)setDataMode(b.dataset.m)};
 // popup messaggi
 function popup(title,html){$('msgT').textContent=title;$('msgB').innerHTML=html;try{$('msgDlg').showModal()}catch{$('msgDlg').setAttribute('open','')}}
@@ -678,7 +692,7 @@ async function importDemFiles(files){const log=[];
 
 // =================== archivio celle ===================
 let CELLS=[];
-async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);cellRegCache.clear();renderCells();drawCellLayer();$('cellSt').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importa un CSV/Excel o salva celle a mano.';$('cellSt2').textContent=CELLS.length?(CELLS.length===1?'1 cella':CELLS.length+' celle')+' in archivio su questo dispositivo.':'Archivio vuoto su questo dispositivo.';if($('cellMode').classList.contains('a'))renderCard()}
+async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);cellRegCache.clear();renderCells();drawCellLayer(true);$('cellSt').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importa un CSV/Excel o salva celle a mano.';$('cellSt2').textContent=CELLS.length?(CELLS.length===1?'1 cella':CELLS.length+' celle')+' in archivio su questo dispositivo.':'Archivio vuoto su questo dispositivo.';if($('cellMode').classList.contains('a'))renderCard()}
 // ---- archivio celle: operatori, mappa, elenco
 let editCell=null;
 const OPS={TIM:'#0057b8',Vodafone:'#e30613',WindTre:'#f39200',Iliad:'#5c2d91',Altro:'#6b6b6b'};
@@ -708,12 +722,14 @@ const azLines=L.layerGroup(),cellDots=[];
 function cellStyle(){const z=map.getZoom(),r=z<9?2:z<11?3:z<13?5:7;for(const d of cellDots)d.setRadius(r).setStyle({weight:z<11?.5:1.5});
  if(z>=12){if(!cellLayer.hasLayer(azLines))cellLayer.addLayer(azLines)}else cellLayer.removeLayer(azLines)}
 map.on('zoomend',()=>{if(cellDots.length)cellStyle()});
-function drawCellLayer(){cellLayer.clearLayers();azLines.clearLayers();cellDots.length=0;
- for(const c of CELLS){const col=OPS[opOf(c)];
+let cellDrawn=null,cellSig='';
+function drawCellLayer(force){const L0=scr===5&&dataMode==='c'?(cellFilt||CELLS):CELLS;const sig=L0.length+':'+(L0===CELLS?'all':L0.slice(0,5).map(c=>c.id).join());if(!force&&sig===cellSig&&cellDrawn)return updCellVis();cellSig=sig;cellDrawn=L0;
+ cellLayer.clearLayers();azLines.clearLayers();cellDots.length=0;
+ for(const c of L0){const col=OPS[opOf(c)];
   if(isFinite(c.az))L.polyline([[c.lat,c.lon],dest(c.lat,c.lon,c.az,400)],{renderer:cellRen,color:col,weight:3,interactive:false}).addTo(azLines);
   cellDots.push(L.circleMarker([c.lat,c.lon],{renderer:cellRen,radius:5,color:'#fff',weight:1.5,fillColor:col,fillOpacity:1}).on('click',e=>{L.DomEvent.stop(e);sitePopup(c)}).addTo(cellLayer))}
  cellStyle();updCellVis()}
-function updCellVis(){const on=CELLS.length&&((scr===5&&dataMode==='c'&&cellChk)||(scr===2&&$('cellMode').classList.contains('a'))||cellTemp);on?cellLayer.addTo(map):cellLayer.remove();$('cellShow').checked=cellChk}
+function updCellVis(){const on=cellDrawn&&cellDrawn.length&&((scr===5&&dataMode==='c'&&cellChk)||(scr===2&&$('cellMode').classList.contains('a'))||cellTemp);on?cellLayer.addTo(map):cellLayer.remove();$('cellShow').checked=cellChk}
 function sitePopup(c){const k=c.lat.toFixed(4)+','+c.lon.toFixed(4),here=CELLS.filter(x=>x.lat.toFixed(4)+','+x.lon.toFixed(4)===k);
  const d=document.createElement('div');d.style.maxHeight='240px';d.style.overflow='auto';
  d.innerHTML=(here.length>1?`<b>${here.length} celle su questo sito</b>`:'')+here.map((x,i)=>`<div style="padding:5px 0;${i?'border-top:1px dashed #ccc':''}"><span style="color:${OPS[opOf(x)]}">●</span> <b>${esc(x.nome||x.cgi||'Cella')}</b><br>${esc(opOf(x))} ${esc(tecOf(x))} · az ${isFinite(x.az)?x.az+'°':'?'}${x.cgi?'<br>'+esc(x.cgi):''}${x.ind?'<br>'+esc(x.ind):''}<br><button data-use="${i}" style="margin-top:4px;border:0;background:#a3121b;color:#fff;border-radius:6px;padding:6px 10px">Usa per il calcolo</button> <button data-inf="${i}" style="border:0;background:#eee;border-radius:6px;padding:6px 10px">Dettagli</button></div>`).join('');
@@ -721,7 +737,7 @@ function sitePopup(c){const k=c.lat.toFixed(4)+','+c.lon.toFixed(4),here=CELLS.f
  L.popup({maxWidth:260}).setLatLng([c.lat,c.lon]).setContent(d).openOn(map)}
 function useForCalc(c){useCell(c);setMode('a');go(2);showMap(false)}
 // elenco
-let cellDet=null,cellPage=1;const CPAGE=20;
+let cellDet=null,cellPage=1,cellFilt=null;const CPAGE=20;
 function fillSel(id,vals,lab){const s=$(id),cur=s.value;s.innerHTML=`<option value="">${lab}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}
 function renderCells(){
  const n=CELLS.length;$('cellBox').hidden=!n;
@@ -734,7 +750,7 @@ function renderCells(){
  const rv=$('cellReg').value;fillSel('cellReg',regs,'Tutte');if(!$('cellReg').dataset.touched&&hasReg()&&regs.includes(REG[$('reg').value][0]))$('cellReg').value=REG[$('reg').value][0];else $('cellReg').value=regs.includes(rv)?rv:'';
  fillSel('cellOp',ops,'Tutti');fillSel('cellTec',tecs,'Tutte');
  const R_=$('cellReg').value,O=$('cellOp').value,T=$('cellTec').value,q=$('cellQ').value.trim().toLowerCase(),qd=/[a-z]/i.test(q)?'':digits(q);
- const list=CELLS.filter(c=>(!R_||regOfCell(c)===R_)&&(!O||opOf(c)===O)&&(!T||tecOf(c)===T)&&(!q||(c.nome||'').toLowerCase().includes(q)||(c.ind||'').toLowerCase().includes(q)||(qd.length>=3&&(digits(c.cgi).includes(qd)||(digits(c.lac)+digits(c.ci)).includes(qd)))||Object.values(c.extra||{}).some(v=>String(v).toLowerCase().includes(q))))
+ const list=cellFilt=CELLS.filter(c=>(!R_||regOfCell(c)===R_)&&(!O||opOf(c)===O)&&(!T||tecOf(c)===T)&&(!q||(c.nome||'').toLowerCase().includes(q)||(c.ind||'').toLowerCase().includes(q)||(qd.length>=3&&(digits(c.cgi).includes(qd)||(digits(c.lac)+digits(c.ci)).includes(qd)))||Object.values(c.extra||{}).some(v=>String(v).toLowerCase().includes(q))))
   .sort((a,b)=>String(a.nome||a.cgi).localeCompare(String(b.nome||b.cgi)));
  $('cellBoxT').textContent=`Elenco celle (${list.length<n?list.length.toLocaleString('it-IT')+' di ':''}${n.toLocaleString('it-IT')})`;
  const show=list.slice(0,cellPage*CPAGE);
@@ -747,8 +763,8 @@ function cellDetail(c){const p=toUTM(c.lat,c.lon);const row=(k,v)=>v!==''&&v!=nu
  ${ex.length?`<div class="k" style="margin:8px 0 2px;font-weight:600">Tutte le colonne del file (${ex.length})</div><table class="kv">${ex.map(([k,v])=>row(k,v)).join('')}</table>`:''}
  <div class="btns"><button class="btn" data-cu="${esc(c.id)}">Usa per il calcolo</button><button class="btn sec" data-cv="${esc(c.id)}">Vedi sulla mappa</button><button class="btn sec" data-ce="${esc(c.id)}">Modifica</button><button class="btn sec" data-cd="${esc(c.id)}">Elimina</button></div></div>`}
 function openCellDet(c){$('cellBox').open=true;$('cellQ').value=c.cgi||c.nome||'';$('cellReg').value='';$('cellOp').value='';$('cellTec').value='';cellDet=c.id;cellPage=1;renderCells();setTimeout(()=>{const el=$('cellList').querySelector('.ddet');if(el)el.scrollIntoView({block:'center'})},60)}
-['cellReg','cellOp','cellTec'].forEach(k=>$(k).onchange=()=>{if(k==='cellReg')$('cellReg').dataset.touched='1';cellPage=1;renderCells()});
-$('cellQ').oninput=()=>{cellPage=1;renderCells()};
+['cellReg','cellOp','cellTec'].forEach(k=>$(k).onchange=()=>{if(k==='cellReg')$('cellReg').dataset.touched='1';cellPage=1;renderCells();drawCellLayer(true);fitTo(cellDrawn.map(c=>[c.lat,c.lon]))});
+let cellQt;$('cellQ').oninput=()=>{cellPage=1;renderCells();clearTimeout(cellQt);cellQt=setTimeout(()=>{drawCellLayer(true);fitTo(cellDrawn.map(c=>[c.lat,c.lon]))},400)};
 $('cellShow').onchange=e=>{cellChk=e.target.checked;updCellVis()};
 $('cellList').onclick=async e=>{const b=e.target.closest('[data-ct],[data-cmore],[data-cu],[data-cv],[data-ce],[data-cd]');if(!b)return;e.preventDefault();
  const find=id=>CELLS.find(c=>c.id===id);
@@ -852,7 +868,7 @@ function useCell(c){selCell=c;
  $('name').value=c.nome||'';$('cgi').value=c.cgi||(c.lac&&c.ci?c.lac+'-'+c.ci:'');
  $('pos').value=c.lat.toFixed(6)+', '+c.lon.toFixed(6);
  // azimut e lobo NON presi dall'archivio: fa fede il tagliandino
- $('az').value='';$('bw').value='';$('omni').checked=false;$('azErr').textContent='';
+ $('az').value='';$('bw').value='';$('angA').value='';$('angB').value='';$('omni').checked=false;$('azErr').textContent='';angInfo();
  const ref=[isFinite(c.az)?'azimut '+c.az+'°':'',isFinite(c.bw)&&c.bw>0?'lobo '+c.bw+'°':''].filter(Boolean).join(', ');
  $('azHint').textContent=ref?`In archivio: ${ref} (solo riferimento, inserisci i valori del tagliandino)`:'';
  if(isFinite(c.h)&&c.h>0)$('hA').value=c.h;
@@ -905,7 +921,7 @@ map.on('click',e=>{
  if(picking){picking=false;$('btnPick').classList.remove('on');$('btnPick').textContent='Tocca la mappa per posizionare l\'antenna';$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
  let h=`<b>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</b><br>${fmtUTM(p.lat,p.lng)}`;
  for(const r of results.filter(r=>r.on)){const v=r.at(p.lat,p.lng);const d=distLL(r.lat,r.lon,p.lat,p.lng);
-  h+=`<br><span style="color:${r.col}">■</span> ${esc(r.name)}: ${(d/1000).toFixed(2)} km, az ${brgLL(r.lat,r.lon,p.lat,p.lng).toFixed(0)}° – ${v===2?'<b>IN VISTA</b>':v===1?'non in vista':v===3?'DEM mancante':'fuori settore'}`}
+  h+=`<br><span style="color:${r.col}">■</span> ${esc(r.name)}: ${(d/1000).toFixed(2)} km, az ${brgLL(r.lat,r.lon,p.lat,p.lng).toFixed(0)}° – ${v===2?'<b>IN VISTA</b>':v===4?'<b>in vista (lobo laterale)</b>':v===1?'non in vista':v===3?'DEM mancante':'fuori settore'}`}
  L.popup().setLatLng(p).setContent(h).openOn(map);
 });
 const gps=()=>{if(!navigator.geolocation)return diag('Posizione non disponibile',4000);
@@ -965,14 +981,14 @@ async function fillGrid(G,st){
 
 // =================== worker viewshed ===================
 const WORKER=`self.onmessage=e=>{
- const{dem,Wd,Hd,cx,cy,cell,hA,hT,start,bw,R,k}=e.data;
+ const{dem,Wd,Hd,cx,cy,cell,hA,hT,start,bw,R,k,main0,main1}=e.data;
  const el=(x,y)=>{x-=0.5;y-=0.5;if(x<0)x=0;if(y<0)y=0;if(x>Wd-1.001)x=Wd-1.001;if(y>Hd-1.001)y=Hd-1.001;const i=x|0,j=y|0,fx=x-i,fy=y-j,q=j*Wd+i;return(dem[q]*(1-fx)+dem[q+1]*fx)*(1-fy)+(dem[q+Wd]*(1-fx)+dem[q+Wd+1]*fx)*fy};
  const z0=el(cx,cy),h0=z0+hA,Re=k>0?6371000*k:Infinity,vis=new Uint8Array(Wd*Hd);
  const Rpx=R/cell,nR=Math.max(8,Math.ceil(2*Math.PI*Rpx*1.6*bw/360)),st=0.5,nS=Math.floor(Rpx/st);
- for(let r=0;r<nR;r++){const a=(start+bw*(r+0.5)/nR)*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a);let mx=-Infinity,lost=false;
+ for(let r=0;r<nR;r++){const off=bw*(r+0.5)/nR,main=main0==null||(off>=main0&&off<=main1),a=(start+off)*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a);let mx=-Infinity,lost=false;
   for(let s=1;s<=nS;s++){const x=cx+dx*s*st,y=cy+dy*s*st;if(x<0||y<0||x>=Wd||y>=Hd)break;const z=el(x,y);if(z!==z||lost){lost=true;const q=(y|0)*Wd+(x|0);if(!vis[q])vis[q]=3;continue}
    const d=s*st*cell,c=d*d/(2*Re),sT=(z+hT-c-h0)/d,sG=(z-c-h0)/d,q=(y|0)*Wd+(x|0);
-   if(sT>=mx)vis[q]=2;else if(!vis[q])vis[q]=1;if(sG>mx)mx=sG}
+   if(sT>=mx)vis[q]=main?2:(vis[q]===2?2:4);else if(!vis[q])vis[q]=1;if(sG>mx)mx=sG}
   if(r%300===0)postMessage({p:r/nR})}
  postMessage({vis,z0},[vis.buffer]);
 };`;
@@ -988,7 +1004,7 @@ $('btnRun').onclick=async()=>{
  const p=parsePos($('pos').value);if(!p)return st('Inserisci le coordinate dell\'antenna');
  if(!tagOk())return st('Mancano azimut e/o apertura del lobo dal tagliandino: torna al passo 2.');
  const[lat,lon]=p,omni=$('omni').checked;
- const az=((num($('az').value)||0)%360+360)%360,bw=omni?360:Math.min(360,Math.max(1,num($('bw').value)||120));
+ const tv=tagVals(),az=omni?0:tv.az,bw=omni?360:Math.min(360,Math.max(1,tv.bw)),side=omni?0:Math.min(tv.side,(360-bw)/2),bwT=bw+2*side;
  const R=Math.min(40,Math.max(0.3,num($('rng').value)||8))*1000,hA=num($('hA').value),hT=num($('hT').value),k=num($('kref').value);
  if(!isFinite(hA)||!isFinite(hT))return st('Controlla le altezze');
  running=true;$('btnRun').disabled=true;setBar('runBar',0);
@@ -1003,15 +1019,15 @@ $('btnRun').onclick=async()=>{
   const nn=dest(lat,lon,0,1000),[En,Nn]=toUTM(nn[0],nn[1],epsg),conv=deg(Math.atan2(En-E,Nn-N));
   const{dem,src}=await fillGrid(G,st);
   st('Calcolo intervisibilità…',0.3);
-  const out=await runWorker({dem,Wd,Hd,cx:n+0.5,cy:n+0.5,cell,hA,hT,start:omni?0:az-bw/2+conv,bw,R,k},f=>setBar('runBar',0.3+0.65*f));
+  const out=await runWorker({dem,Wd,Hd,cx:n+0.5,cy:n+0.5,cell,hA,hT,start:omni?0:az-bwT/2+conv,bw:bwT,main0:side,main1:side+bw,R,k},f=>setBar('runBar',0.3+0.65*f));
   if(!isFinite(out.z0))throw new Error('quota dell\'antenna non disponibile nel DEM');
-  const col=COLORS[results.length%COLORS.length];let nv=0,nm=0,nt=0;for(const v of out.vis){if(v===2)nv++;if(v===3)nm++;if(v)nt++}const miss=nt?nm/nt:0;
+  const col=COLORS[results.length%COLORS.length];let nv=0,nm=0,nt=0,nl=0;for(const v of out.vis){if(v===2)nv++;if(v===4)nl++;if(v===3)nm++;if(v)nt++}const miss=nt?nm/nt:0;
   const name=$('name').value.trim()||$('cgi').value.trim()||('Cella '+(results.length+1));
-  const r={miss,name,cgi:$('cgi').value.trim(),lat,lon,az,bw,R,hA,hT,k,conv,src,z0:out.z0,G,vis:out.vis,col,area:nv*cell*cell/1e6,on:true,date:new Date()};
+  const r={miss,name,cgi:$('cgi').value.trim(),lat,lon,az,bw,side,R,hA,hT,k,conv,src,areaL:nl*cell*cell/1e6,z0:out.z0,G,vis:out.vis,col,area:nv*cell*cell/1e6,on:true,date:new Date()};
   r.at=(la,lo)=>{const[e,nn2]=toUTM(la,lo,epsg),i=Math.floor((e-E0)/cell),j=Math.floor((N0-nn2)/cell);return i<0||j<0||i>=Wd||j>=Hd?0:r.vis[j*Wd+i]};
   drawResult(r);results.push(r);renderList();
   if(miss>0.001)diag(`Attenzione: manca il DEM per il ${(miss*100).toFixed(1)}% dell'area (tratteggio grigio). Lì e dietro quelle zone il risultato non è affidabile: collegati alla rete o scarica la regione confinante.`,12000);
-  st(`${miss>0.001?'⚠ DEM mancante '+(miss*100).toFixed(1)+'% · ':''}Fatto: ${r.area.toFixed(2)} km² in vista · celle ${cell} m · quota antenna ${r.z0.toFixed(0)} m s.l.m. · DEM: ${src.join(', ')}`,1);
+  st(`${miss>0.001?'⚠ DEM mancante '+(miss*100).toFixed(1)+'% · ':''}Fatto: ${r.area.toFixed(2)} km² in vista${side?' + '+r.areaL.toFixed(2)+' km² nei lobi laterali':''} · celle ${cell} m · quota antenna ${r.z0.toFixed(0)} m s.l.m. · DEM: ${src.join(', ')}`,1);
   go(4);showMap(true);
  }catch(e){st('Errore: '+e.message)}
  finally{running=false;$('btnRun').disabled=false}
@@ -1029,6 +1045,7 @@ function drawResult(r){
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const[e,n]=f(x0+i+0.5,y0+j+0.5),a=Math.floor((e-E0)/cell),b=Math.floor((N0-n)/cell);
   if(a<0||b<0||a>=Wd||b>=Hd)continue;const v=r.vis[b*Wd+a],q=(j*w+i)*4;
   if(v===2){im.data[q]=rgb[0];im.data[q+1]=rgb[1];im.data[q+2]=rgb[2];im.data[q+3]=150}
+  else if(v===4){const h=((i-j)%8+8)%8<3;im.data[q]=rgb[0];im.data[q+1]=rgb[1];im.data[q+2]=rgb[2];im.data[q+3]=h?140:55}
   else if(v===3){const h=((i+j)%10)<4;im.data[q]=h?60:150;im.data[q+1]=h?60:150;im.data[q+2]=h?60:150;im.data[q+3]=h?170:70}}
  g.putImageData(im,0,0);
  const nw=toLL(x0,y0,z),se=toLL(x0+w,y0+h,z);
@@ -1037,11 +1054,12 @@ function drawResult(r){
  const pts=[];if(r.bw>=360){for(let b=0;b<=360;b+=3)pts.push(dest(r.lat,r.lon,b,r.R))}else{pts.push([r.lat,r.lon]);const s=r.az-r.bw/2;for(let b=s;b<=s+r.bw+0.01;b+=Math.max(1,r.bw/60))pts.push(dest(r.lat,r.lon,b,r.R));pts.push([r.lat,r.lon])}
  L.polyline(pts,{color:r.col,weight:2,dashArray:'6 4'}).addTo(grp);
  if(r.bw<360)L.polyline([[r.lat,r.lon],dest(r.lat,r.lon,r.az,r.R)],{color:r.col,weight:1.5}).addTo(grp);
+ if(r.side&&r.bw<360){const s0=r.az-r.bw/2-r.side,ps=[[r.lat,r.lon]];for(let b=s0;b<=s0+r.bw+2*r.side+0.01;b+=Math.max(1,(r.bw+2*r.side)/60))ps.push(dest(r.lat,r.lon,b,r.R));ps.push([r.lat,r.lon]);L.polyline(ps,{color:r.col,weight:1,opacity:.7,dashArray:'2 6'}).addTo(grp)}
  L.circleMarker([r.lat,r.lon],{radius:7,color:'#000',weight:2,fillColor:r.col,fillOpacity:1}).bindTooltip(r.name).addTo(grp);
  grp.addTo(map);r.grp=grp;map.fitBounds(L.polyline(pts).getBounds(),{padding:[20,20]});
 }
 function renderList(){
- $('list').innerHTML=results.length?results.map((r,i)=>`<div class="res"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b><br>${r.bw>=360?'360°':'az '+r.az+'° apert. '+r.bw+'°'}, ${r.R/1000} km, h ${r.hA}+${r.hT} m · ${r.area.toFixed(2)} km²${r.miss>0.001?' · <b style="color:#a3121b">⚠ DEM mancante '+(r.miss*100).toFixed(1)+'%</b>':''}</span><button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}">✕</button></div>`).join(''):'<div class="note">Nessun calcolo ancora.</div>';
+ $('list').innerHTML=results.length?results.map((r,i)=>`<div class="res"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b><br>${r.bw>=360?'360°':'az '+(+r.az.toFixed(1))+'° apert. '+(+r.bw.toFixed(1))+'°'+(r.side?' +'+r.side+'° lat.':'')}, ${r.R/1000} km, h ${r.hA}+${r.hT} m · ${r.area.toFixed(2)} km²${r.miss>0.001?' · <b style="color:#a3121b">⚠ DEM mancante '+(r.miss*100).toFixed(1)+'%</b>':''}</span><button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}">✕</button></div>`).join(''):'<div class="note">Nessun calcolo ancora.</div>';
 }
 $('list').onclick=e=>{const t=e.target.dataset.t,d=e.target.dataset.d;
  if(t!==undefined){const r=results[t];r.on=!r.on;r.on?r.grp.addTo(map):r.grp.remove();renderList()}
@@ -1056,7 +1074,7 @@ function saveFile(name,data,type){
  dl(blob,name);
 }
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
-const descr=r=>`Cella: ${r.name}${r.cgi?' ('+r.cgi+')':''}\nAntenna: ${r.lat.toFixed(6)}, ${r.lon.toFixed(6)} - ${fmtUTM(r.lat,r.lon)}\nQuota suolo antenna: ${r.z0.toFixed(1)} m\nAzimut: ${r.bw>=360?'non noto (360°)':r.az+'° apertura '+r.bw+'°'}\nRaggio: ${r.R/1000} km\nAltezza antenna: ${r.hA} m - ricevitore: ${r.hT} m\nCurvatura: ${r.k>0?'k='+r.k:'no'}\nCella calcolo: ${r.G.cell} m - DEM: ${r.src.join(', ')}\nArea in vista: ${r.area.toFixed(3)} km²${r.miss>0.001?'\nATTENZIONE: DEM mancante sul '+(r.miss*100).toFixed(1)+'% dell\'area':''}\nCalcolato: ${r.date.toLocaleString('it-IT')}`;
+const descr=r=>`Cella: ${r.name}${r.cgi?' ('+r.cgi+')':''}\nAntenna: ${r.lat.toFixed(6)}, ${r.lon.toFixed(6)} - ${fmtUTM(r.lat,r.lon)}\nQuota suolo antenna: ${r.z0.toFixed(1)} m\nAzimut: ${r.bw>=360?'non noto (360°)':r.az+'° apertura '+r.bw+'°'}${r.side?'\nLobi laterali: +'+r.side+'° per lato ('+r.areaL.toFixed(3)+' km² in vista)':''}\nRaggio: ${r.R/1000} km\nAltezza antenna: ${r.hA} m - ricevitore: ${r.hT} m\nCurvatura: ${r.k>0?'k='+r.k:'no'}\nCella calcolo: ${r.G.cell} m - DEM: ${r.src.join(', ')}\nArea in vista: ${r.area.toFixed(3)} km²${r.miss>0.001?'\nATTENZIONE: DEM mancante sul '+(r.miss*100).toFixed(1)+'% dell\'area':''}\nCalcolato: ${r.date.toLocaleString('it-IT')}`;
 
 // GeoTIFF RGBA deflate, sistema UTM
 function geotiff(w,h,rgba,E0,N0,cell,epsgCode,deflate){
@@ -1083,18 +1101,18 @@ $('btnTif').onclick=async()=>{
   const{E0,N0,cell,Wd,Hd,epsg}=r.G;
   let i0=Wd,i1=-1,j0=Hd,j1=-1;for(let j=0;j<Hd;j++)for(let i=0;i<Wd;i++)if(r.vis[j*Wd+i]){if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j}
   if(i1<0)continue;const w=i1-i0+1,h=j1-j0+1,px=new Uint8Array(w*h*4),rgb=[1,3,5].map(i=>parseInt(r.col.slice(i,i+2),16));
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=r.vis[(j+j0)*Wd+i+i0],q=(j*w+i)*4;if(v===2){px[q]=rgb[0];px[q+1]=rgb[1];px[q+2]=rgb[2];px[q+3]=255}else if(v===3){px[q]=px[q+1]=px[q+2]=128;px[q+3]=120}}
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=r.vis[(j+j0)*Wd+i+i0],q=(j*w+i)*4;if(v===2){px[q]=rgb[0];px[q+1]=rgb[1];px[q+2]=rgb[2];px[q+3]=255}else if(v===4){px[q]=rgb[0];px[q+1]=rgb[1];px[q+2]=rgb[2];px[q+3]=110}else if(v===3){px[q]=px[q+1]=px[q+2]=128;px[q+3]=120}}
   const code=+($('datum').value+epsg.slice(-2));
   const tif=geotiff(w,h,px,E0+i0*cell,N0-j0*cell,cell,code,a=>fflate.zlibSync(a,{level:6}));
   saveFile(`intervis_${safe(r.name)}_${stamp(r.date)}.tif`,new Blob([tif],{type:'image/tiff'}),'image/tiff');
   await new Promise(s=>setTimeout(s,600));
  }
- $('expSt').textContent=`GeoTIFF in UTM ${rs[0].G.epsg.slice(-2)}N (EPSG ${$('datum').value}${rs[0].G.epsg.slice(-2)}): colore = in vista, grigio = DEM mancante, trasparente = non in vista.`;
+ $('expSt').textContent=`GeoTIFF in UTM ${rs[0].G.epsg.slice(-2)}N (EPSG ${$('datum').value}${rs[0].G.epsg.slice(-2)}): colore pieno = in vista, colore chiaro = lobi laterali, grigio = DEM mancante, trasparente = non in vista.`;
 };
-function runs(r){
+function runs(r,val=2){
  const{E0,N0,cell,Wd,Hd,epsg}=r.G,f=Math.max(1,Math.ceil(Math.max(Wd,Hd)/900)),w=Math.ceil(Wd/f),h=Math.ceil(Hd/f),out=[];
  for(let j=0;j<h;j++){let s=-1;for(let i=0;i<=w;i++){let v=false;
-  if(i<w)for(let b=0;b<f&&!v;b++)for(let a=0;a<f&&!v;a++){const x=i*f+a,y=j*f+b;if(x<Wd&&y<Hd&&r.vis[y*Wd+x]===2)v=true}
+  if(i<w)for(let b=0;b<f&&!v;b++)for(let a=0;a<f&&!v;a++){const x=i*f+a,y=j*f+b;if(x<Wd&&y<Hd&&r.vis[y*Wd+x]===val)v=true}
   if(v&&s<0)s=i;if(!v&&s>=0){const e0=E0+s*f*cell,e1=E0+Math.min(Wd,i*f)*cell,n0=N0-j*f*cell,n1=N0-Math.min(Hd,(j+1)*f)*cell;
    out.push([[e0,n0],[e1,n0],[e1,n1],[e0,n1],[e0,n0]].map(p=>proj4(epsg,'EPSG:4326',p)));s=-1}}}
  return out;
@@ -1110,16 +1128,19 @@ $('btnKml').onclick=()=>{
   k+=`<Placemark><name>Settore ${esc(r.name)}</name><styleUrl>#s${n}</styleUrl><LineString><coordinates>${sec.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join(' ')}</coordinates></LineString></Placemark>`;
   k+=`<Placemark><name>In vista ${esc(r.name)}</name><styleUrl>#v${n}</styleUrl><MultiGeometry>`;
   for(const p of runs(r))k+='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+p.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>';
-  k+='</MultiGeometry></Placemark></Folder>';
+  k+='</MultiGeometry></Placemark>';
+  if(r.side){const lr=runs(r,4);if(lr.length){k+=`<Style id="l${n}"><LineStyle><width>0</width></LineStyle><PolyStyle><color>55${r.col.slice(5,7)+r.col.slice(3,5)+r.col.slice(1,3)}</color><outline>0</outline></PolyStyle></Style><Placemark><name>Lobi laterali ${esc(r.name)}</name><styleUrl>#l${n}</styleUrl><MultiGeometry>`;for(const p of lr)k+='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+p.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>';k+='</MultiGeometry></Placemark>'}}
+  k+='</Folder>';
  });
  saveFile(`intervisibilita_${stamp(new Date())}.kml`,k+'</Document></kml>','application/vnd.google-earth.kml+xml');
 };
 $('btnGeo').onclick=()=>{
  const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
  const fc={type:'FeatureCollection',features:[]};
- for(const r of rs){const pr={nome:r.name,cgi:r.cgi,azimut:r.bw>=360?null:r.az,apertura:r.bw,raggio_km:r.R/1000,h_antenna:r.hA,h_ricevitore:r.hT,quota_srb:+r.z0.toFixed(1),cella_m:r.G.cell,dem:r.src.join(', '),area_km2:+r.area.toFixed(3),dem_mancante_pct:+(r.miss*100).toFixed(2),data:r.date.toISOString()};
+ for(const r of rs){const pr={nome:r.name,cgi:r.cgi,azimut:r.bw>=360?null:r.az,apertura:r.bw,raggio_km:r.R/1000,lobi_laterali_gradi:r.side||0,h_antenna:r.hA,h_ricevitore:r.hT,quota_srb:+r.z0.toFixed(1),cella_m:r.G.cell,dem:r.src.join(', '),area_km2:+r.area.toFixed(3),dem_mancante_pct:+(r.miss*100).toFixed(2),data:r.date.toISOString()};
   fc.features.push({type:'Feature',properties:{tipo:'antenna',...pr},geometry:{type:'Point',coordinates:[+r.lon.toFixed(7),+r.lat.toFixed(7)]}});
-  fc.features.push({type:'Feature',properties:{tipo:'in_vista',...pr},geometry:{type:'MultiPolygon',coordinates:runs(r).map(p=>[p.map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])])}})}
+  fc.features.push({type:'Feature',properties:{tipo:'in_vista',...pr},geometry:{type:'MultiPolygon',coordinates:runs(r).map(p=>[p.map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])])}});
+  if(r.side)fc.features.push({type:'Feature',properties:{tipo:'lobo_laterale',...pr},geometry:{type:'MultiPolygon',coordinates:runs(r,4).map(p=>[p.map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])])}})}
  saveFile(`intervisibilita_${stamp(new Date())}.geojson`,JSON.stringify(fc),'application/geo+json');
 };
 
@@ -1130,13 +1151,32 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===scr));
  $('prev').style.visibility=scr>1&&scr<5?'visible':'hidden';
  $('next').textContent=scr===2?'Avanti: parametri ›':scr===3?'Calcola ›':scr===4?'Vedi mappa':scr===5?'Torna al calcolo':'Avanti: cella ›';
- if(scr===3)sumCell();if(scr===5)storInfo();{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;updDemVis();cellTemp=false;updCellVis();$('panel').scrollTop=0;store.set('scr',scr)}
+ if(scr===3)sumCell();if(scr===5)storInfo();{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;cellTemp=false;try{drawDemLayer();drawCellLayer()}catch{}$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
 $('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
-function tagOk(){if($('omni').checked)return true;const a=num($('az').value),b=num($('bw').value);const m=[];if(!(a>=0&&a<=360))m.push('azimut');if(!(b>0&&b<=360))m.push('apertura del lobo');$('azErr').textContent=m.length?'Inserisci '+m.join(' e ')+' dal tagliandino (oppure spunta "Azimut non indicato")':'';return!m.length}
-['az','bw','omni'].forEach(k=>$(k).addEventListener('input',()=>{if($('azErr').textContent)tagOk()}));
-function sumCell(){const p=parsePos($('pos').value);$('cellSum').textContent=p?`${$('name').value||$('cgi').value||'Cella'} · ${fmtUTM(p[0],p[1])} · ${$('omni').checked?'360°':'az '+$('az').value+'° apert. '+$('bw').value+'°'} · h ${$('hA').value} m`:'Nessuna cella: torna al passo 2.'}
+let angMode=store.get('angmode')||'az';
+function setAngMode(m,conv){const v=conv!==false?tagVals(true):null;angMode=m;store.set('angmode',m);
+ $('angMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('angAz').hidden=m!=='az';$('angSE').hidden=m!=='se';
+ if(v&&isFinite(v.az)&&isFinite(v.bw)&&v.bw<360){if(m==='se'){$('angA').value=+(((v.az-v.bw/2)%360+360)%360).toFixed(1);$('angB').value=+v.bw.toFixed(1)}else{$('az').value=+v.az.toFixed(1);$('bw').value=+v.bw.toFixed(1)}}
+ angInfo()}
+function tagVals(raw){const omni=$('omni').checked,side=$('sideOn').checked?Math.max(0,Math.min(180,num($('sideDeg').value)||0)):0;let az,bw;
+ if(angMode==='se'){const a=num($('angA').value),b=num($('angB').value);if(isFinite(a)&&b>0){bw=Math.min(360,b);az=((a+bw/2)%360+360)%360}}
+ else{az=num($('az').value);bw=num($('bw').value);if(isFinite(az))az=(az%360+360)%360}
+ return{omni,az,bw,side}}
+function angInfo(){const v=tagVals();if($('omni').checked||!isFinite(v.az)||!isFinite(v.bw)){$('angInfo').textContent='';return}
+ const a=((v.az-v.bw/2)%360+360)%360,b=((v.az+v.bw/2)%360+360)%360;
+ $('angInfo').textContent=(angMode==='se'?`= azimut ${v.az.toFixed(0)}°, da ${a.toFixed(0)}° a ${b.toFixed(0)}°`:`= da ${a.toFixed(0)}° a ${b.toFixed(0)}°`)+(v.side?` · con lobi laterali da ${(((a-v.side)%360+360)%360).toFixed(0)}° a ${((b+v.side)%360).toFixed(0)}°`:'')}
+function tagOk(){const v=tagVals(),m=[];if($('omni').checked){}else{
+ if(angMode==='se'){if(!isFinite(num($('angA').value)))m.push('angolo di inizio');if(!(num($('angB').value)>0&&num($('angB').value)<=360))m.push('apertura del lobo')}
+ else{if(!(v.az>=0&&v.az<=360))m.push('azimut');if(!(v.bw>0&&v.bw<=360))m.push('apertura del lobo')}}
+ const rk=num($('rng').value);const rErr=!(rk>0&&rk<=40)?'Raggio del lobo non valido (da 0,1 a 40 km). ':'';
+ $('azErr').textContent=rErr+(m.length?'Inserisci '+m.join(' e ')+' dal tagliandino (oppure spunta "Azimut non indicato")':'');return!m.length&&!rErr}
+$('angMode').onclick=e=>{const b=e.target.closest('button');if(b)setAngMode(b.dataset.m)};
+$('sideOn').onchange=()=>{$('sideBox').hidden=!$('sideOn').checked;angInfo()};
+['angA','angB','sideDeg','az','bw'].forEach(k=>$(k).addEventListener('input',angInfo));$('omni').addEventListener('change',angInfo);
+['az','bw','omni','angA','angB','rng'].forEach(k=>$(k).addEventListener('input',()=>{if($('azErr').textContent)tagOk()}));
+function sumCell(){const p=parsePos($('pos').value),v=tagVals();$('cellSum').textContent=p?`${$('name').value||$('cgi').value||'Cella'} · ${fmtUTM(p[0],p[1])} · ${v.omni?'360°':'az '+(+v.az.toFixed(1))+'° apert. '+(+v.bw.toFixed(1))+'°'+(v.side?' + lobi laterali '+v.side+'° per lato':'')} · raggio ${$('rng').value} km · h ${$('hA').value} m`:'Nessuna cella: torna al passo 2.'}
 async function storInfo(){
  let t='';try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
   const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
@@ -1158,6 +1198,7 @@ const askPersist=()=>{try{navigator.storage&&navigator.storage.persist&&navigato
   else{setDataMode('d');go(5);importDemFiles(dems);if(cells.length)setTimeout(()=>importCellFile(cells[0]),100)}});
 }
 
+window.__tas={cells:()=>cellDots.length,dem:()=>demDrawn?demDrawn.length:0};
 // =================== PWA ===================
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false});
@@ -1167,7 +1208,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 // =================== avvio ===================
 $('reg').value='';selReg(false);
 const KEEP=['hT','rng','kref','cellsz','datum','hA'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
-setMode(store.get('cellmode')||'a');setDataMode(dataMode);go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
+setMode(store.get('cellmode')||'a');setAngMode(angMode,false);setDataMode(dataMode);go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
 refreshDemList();loadCells();
 }
 </script>
