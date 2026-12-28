@@ -193,13 +193,18 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <input id="pos" placeholder="43.11234, 12.38765 · 33 290123 4771234">
 <div class="utm" id="posUtm"></div>
 <button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
-<div class="row3">
-<div><label for="az">Azimut ° (N geo)</label><input id="az" inputmode="decimal" value="0"></div>
-<div><label for="bw">Apertura °</label><input id="bw" inputmode="decimal" value="120"></div>
-<div><label for="hA">H antenna m</label><input id="hA" inputmode="decimal" value="25"></div>
-</div>
-<label class="chk"><input type="checkbox" id="omni"> Azimut sconosciuto: calcola 360°</label>
+<div class="row"><div><label for="hA">Altezza antenna m</label><input id="hA" inputmode="decimal" value="25"></div><div></div></div>
 <button class="btn sec" id="btnSaveCell">Salva questa cella in archivio</button>
+</div>
+<div id="tagBox">
+<h2 style="margin-top:12px">Dal tagliandino dell'operatore</h2>
+<div class="row">
+<div><label for="az">Azimut ° (Nord geografico)</label><input id="az" inputmode="decimal" placeholder="es. 240"></div>
+<div><label for="bw">Apertura del lobo °</label><input id="bw" inputmode="decimal" placeholder="es. 65"></div>
+</div>
+<label class="chk"><input type="checkbox" id="omni"> Azimut non indicato: calcola 360°</label>
+<div class="note" id="azHint"></div>
+<div class="st" id="azErr" style="color:#a3121b"></div>
 </div>
 </section>
 </div>
@@ -677,12 +682,24 @@ async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);cellRegCac
 // ---- archivio celle: operatori, mappa, elenco
 let editCell=null;
 const OPS={TIM:'#0057b8',Vodafone:'#e30613',WindTre:'#f39200',Iliad:'#5c2d91',Altro:'#6b6b6b'};
-function opOf(c){const t=(c.op||'')+' '+(c.extra?Object.values(c.extra).join(' '):'');
- if(/\btim\b|telecom/i.test(c.op||''))return'TIM';if(/vodafone/i.test(c.op||''))return'Vodafone';if(/wind|\btre\b|h3g|3\s*italia/i.test(c.op||''))return'WindTre';if(/iliad/i.test(c.op||''))return'Iliad';
- const mnc=(String(c.cgi||'').match(/^\s*222\D*(\d{1,3})/)||[])[1]||(String(c.op||'').match(/^\s*(\d{1,3})\s*$/)||[])[1];
- if(mnc){const n=+mnc;if(n===1)return'TIM';if(n===10||n===6)return'Vodafone';if(n===88||n===99||n===38)return'WindTre';if(n===50)return'Iliad'}
- return c.op?'Altro':'Altro'}
-function tecOf(c){const t=(c.tec||'').toUpperCase();if(/5G|NR/.test(t))return'5G';if(/4G|LTE/.test(t))return'4G';if(/3G|UMTS|WCDMA/.test(t))return'3G';if(/2G|GSM|DCS/.test(t))return'2G';return t?c.tec:'—'}
+const opCache=new WeakMap();
+const MNC={1:'TIM',10:'Vodafone',6:'Vodafone',88:'WindTre',99:'WindTre',38:'WindTre',50:'Iliad'};
+function opOf(c){if(opCache.has(c))return opCache.get(c);const r=opOf0(c);opCache.set(c,r);return r}
+function opOf0(c){const t=String(c.op||'');
+ if(/\btim\b|telecom/i.test(t))return'TIM';if(/vodafone/i.test(t))return'Vodafone';if(/wind|\btre\b|h3g|3\s*italia/i.test(t))return'WindTre';if(/iliad/i.test(t))return'Iliad';
+ if(/^\s*\d{1,3}\s*$/.test(t)&&MNC[+t])return MNC[+t];
+ // CGI: "222-88-..." oppure tutto attaccato "2228833049..."
+ const cg=String(c.cgi||'').trim();let m=cg.match(/^222\D+(\d{1,3})\D/);let mnc=m?+m[1]:null;
+ if(mnc==null&&/^222\d{4,}$/.test(cg.replace(/\s/g,'')))mnc=+cg.replace(/\s/g,'').slice(3,5);
+ if(mnc!=null&&MNC[mnc])return MNC[mnc];
+ // altre colonne: CGI esadecimale (222F88...) e campi tipici H3G
+ const ex=c.extra||{};
+ for(const[k,v]of Object.entries(ex)){if(/hex/i.test(k)){const h=String(v).match(/^222F?(\d{2})/i);if(h&&MNC[+h[1]])return MNC[+h[1]]}
+  if(/cgi/i.test(k)&&!/hex/i.test(k)){const d=String(v).replace(/\D/g,'');if(/^222\d{4,}/.test(d)&&MNC[+d.slice(3,5)])return MNC[+d.slice(3,5)]}}
+ if(Object.entries(ex).some(([k,v])=>/h3g/i.test(k)&&String(v).trim()&&String(v).trim()!=='-'))return'WindTre';
+ return'Altro'}
+function tecOf(c){const t=(c.tec||'').toUpperCase();if(/5G|NR/.test(t))return'5G';if(/4G|LTE/.test(t))return'4G';if(/3G|UMTS|WCDMA/.test(t))return'3G';if(/2G|GSM|DCS/.test(t))return'2G';if(t)return c.tec;const n=+digits(c.ci);if(n>268435455)return'5G';if(n>65535)return'4G';return'—'}
+const tecGuess=c=>!c.tec&&tecOf(c)!=='—';
 const cellRegCache=new Map();
 function regOfCell(c){if(cellRegCache.has(c.id))return cellRegCache.get(c.id);let r0='';if(REGPOLY)for(const r of REG){if(c.lat<r[1]-.2||c.lat>r[3]+.2||c.lon<r[2]-.2||c.lon>r[4]+.2)continue;const rg=ringsOf(r);if(rg&&inRings(rg,c.lat,c.lon)){r0=r[0];break}}if(REGPOLY)cellRegCache.set(c.id,r0);return r0}
 // mappa
@@ -726,7 +743,7 @@ function renderCells(){
 }
 function cellDetail(c){const p=toUTM(c.lat,c.lon);const row=(k,v)=>v!==''&&v!=null&&!(typeof v==='number'&&!isFinite(v))?`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`:'';
  const ex=Object.entries(c.extra||{});
- return`<div class="ddet"><table class="kv">${row('Operatore',opOf(c)+(c.op&&c.op!==opOf(c)?' ('+c.op+')':''))}${row('Tecnologia',c.tec)}${row('CGI',c.cgi)}${row('LAC',c.lac)}${row('CI',c.ci)}${row('Indirizzo',c.ind)}${row('Regione',regOfCell(c))}${row('Coordinate',c.lat.toFixed(6)+', '+c.lon.toFixed(6))}${row('UTM '+zoneOf(c.lon)+'N','E '+p[0].toFixed(0)+'  N '+p[1].toFixed(0))}${row('Azimut',isFinite(c.az)?c.az+'°':'non noto')}${row('Apertura',isFinite(c.bw)?c.bw+'°':'')}${row('Altezza antenna',isFinite(c.h)?c.h+' m':'')}</table>
+ return`<div class="ddet"><table class="kv">${row('Operatore',opOf(c)+(c.op&&c.op!==opOf(c)?' ('+c.op+')':''))}${row('Tecnologia',c.tec||(tecGuess(c)?tecOf(c)+' (dedotta dal Cell ID)':''))}${row('CGI',c.cgi)}${row('LAC',c.lac)}${row('CI',c.ci)}${row('Indirizzo',c.ind)}${row('Regione',regOfCell(c))}${row('Coordinate',c.lat.toFixed(6)+', '+c.lon.toFixed(6))}${row('UTM '+zoneOf(c.lon)+'N','E '+p[0].toFixed(0)+'  N '+p[1].toFixed(0))}${row('Azimut',isFinite(c.az)?c.az+'°':'non noto')}${row('Apertura',isFinite(c.bw)?c.bw+'°':'')}${row('Altezza antenna',isFinite(c.h)?c.h+' m':'')}</table>
  ${ex.length?`<div class="k" style="margin:8px 0 2px;font-weight:600">Tutte le colonne del file (${ex.length})</div><table class="kv">${ex.map(([k,v])=>row(k,v)).join('')}</table>`:''}
  <div class="btns"><button class="btn" data-cu="${esc(c.id)}">Usa per il calcolo</button><button class="btn sec" data-cv="${esc(c.id)}">Vedi sulla mappa</button><button class="btn sec" data-ce="${esc(c.id)}">Modifica</button><button class="btn sec" data-cd="${esc(c.id)}">Elimina</button></div></div>`}
 function openCellDet(c){$('cellBox').open=true;$('cellQ').value=c.cgi||c.nome||'';$('cellReg').value='';$('cellOp').value='';$('cellTec').value='';cellDet=c.id;cellPage=1;renderCells();setTimeout(()=>{const el=$('cellList').querySelector('.ddet');if(el)el.scrollIntoView({block:'center'})},60)}
@@ -742,7 +759,8 @@ $('cellList').onclick=async e=>{const b=e.target.closest('[data-ct],[data-cmore]
  if(b.dataset.ce){const c=find(b.dataset.ce);useCell(c);editCell=c;setMode('m');go(2);$('posUtm').textContent+=' · modifica in corso: premi "Salva" per aggiornarla';return}
  if(b.dataset.cd){if(!confirm2(b,'Sicuro?'))return;await idb.del('celle',b.dataset.cd);cellDet=null;loadCells()}};
 
-const FIELDS=[['nome','Nome sito',/^nome|name|denom|^sito$|^site$/i],['cgi','CGI',/^cgi$|^cgi\b(?!_hex)|ecgi|global/i],['lac','LAC / TAC',/^(lac|tac)\b|lac\/tac|^lac|^tac/i],['ci','CI / Cell ID / ECI',/^(ci|cid|eci|nci)\b|cell.?id|identificativo.?cella|codice.?cella/i],['lat','Latitudine',/^lat/i],['lon','Longitudine',/^lon|lng/i],['est','UTM Est',/^(e|est|east|x|utm.?e)$/i],['nord','UTM Nord',/^(n|nord|north|y|utm.?n)$/i],['fuso','Fuso UTM',/fuso|^zone$|^zona$/i],['mgrs','MGRS',/mgrs/i],['az','Azimut',/azim|^az\b|orient/i],['h','Altezza antenna',/alt(ezza)?.?ant|height|^h.?ant|^altezza/i],['bw','Apertura (lobo)',/lobo|apert|beam|hpbw|ampiez/i],['op','Operatore',/oper|gestore|carrier|^mnc$|^rete$/i],['tec','Tecnologia',/tecn|tech|\brat\b|^tipo|^tec|^sistema$/i],['ind','Indirizzo',/indir|address/i],['com','Comune',/^comune|city|munic/i],['prov','Provincia',/^prov/i]];
+const FIELDS=[['nome','Nome sito',[/^nome/i,/name|denom|^sito$|^site$/i,/^codice.?cella$/i,/^sigla$/i]],['cgi','CGI',/^cgi$|^cgi\b(?!_hex)|ecgi|global/i],['lac','LAC / TAC',[/^lac$/i,/^lac\/tac$/i,/^tac$/i,/^lac|^tac/i]],['ci','CI / Cell ID / ECI',[/cell.?id|^(ci|cid|eci|nci)\b/i,/identificativo.?cella/i]],['lat','Latitudine',/^lat/i],['lon','Longitudine',/^lon|lng/i],['est','UTM Est',/^(e|est|east|x|utm.?e)$/i],['nord','UTM Nord',/^(n|nord|north|y|utm.?n)$/i],['fuso','Fuso UTM',/fuso|^zone$|^zona$/i],['mgrs','MGRS',/mgrs/i],['az','Azimut',/azim|^az\b|orient/i],['h','Altezza antenna',/alt(ezza)?.?ant|height|^h.?ant|^altezza/i],['bw','Apertura (lobo)',/lobo|apert|beam|hpbw|ampiez/i],['op','Operatore',/oper|gestore|carrier|^mnc$/i],['tec','Tecnologia',[/tecn|tech|\brat\b|^tipo|^tec|^sistema$/i,/^rete$/i]],['ind','Indirizzo',/indir|address/i],['com','Comune',/^comune|city|munic/i],['prov','Provincia',/^prov/i]];
+const colsFor=(hd,re)=>{const out=[];for(const r of(Array.isArray(re)?re:[re]))hd.forEach((h,ix)=>{if(!out.includes(ix)&&r.test(String(h).trim()))out.push(ix)});return out};
 const MGRS_C='ABCDEFGHJKLMNPQRSTUVWXYZ',MGRS_R='ABCDEFGHJKLMNPQRSTUV',MGRS_B='CDEFGHJKLMNPQRSTUVWX';
 function mgrsToLL(t){const m=String(t||'').replace(/\s/g,'').toUpperCase().match(/^(\d{1,2})([C-X])([A-HJ-NP-Z])([A-HJ-NP-V])(\d{2,10})$/);if(!m||m[5].length%2)return null;
  const z=+m[1],n=m[5].length/2,f=10**(5-n),e=(MGRS_C.indexOf(m[3])%8+1)*1e5+(+m[5].slice(0,n))*f;
@@ -762,7 +780,7 @@ async function importCellFile(f){
   if(rows.length<2)throw new Error('file vuoto');
   const hd=rows[0].map(String);pending=rows;
   $('dlgInfo').textContent=`${f.name}: ${rows.length-1} righe. Indica quale colonna corrisponde a ogni campo (servono coordinate lat/lon oppure UTM).`;
-  const used=new Set();$('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=hd.findIndex((h,ix)=>!used.has(ix)&&re.test(h.trim()));if(g>=0)used.add(g);return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
+  const used=new Set();$('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=colsFor(hd,re).find(ix=>!used.has(ix))??-1;if(g>=0)used.add(g);return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
   $('dlgFuso').value=defZone();$('dlg').showModal();
  }catch(err){$('cellSt').textContent='Errore import: '+err.message;popup('File celle non caricato',`<div class="bad">✗ ${esc(f.name)}: ${esc(err.message)}</div><p class="note">Formati accettati: .csv (separato da ; , o tab), .xlsx, .xls, .ods, con una riga di intestazione.</p>`)}
 }
@@ -772,7 +790,7 @@ $('dlgNo').onclick=()=>{$('dlg').close();pending=null};
 $('dlgOk').onclick=async()=>{
  const m={};$('dlgMap').querySelectorAll('select').forEach(s=>m[s.dataset.f]=+s.value);
  const hd0=pending[0].map(x=>String(x).trim()),cand={};
- for(const[k,,re]of FIELDS){cand[k]=[];if(m[k]>=0)cand[k].push(m[k]);hd0.forEach((h,ix)=>{if(ix!==m[k]&&re.test(h))cand[k].push(ix)})}
+ for(const[k,,re]of FIELDS){cand[k]=[];if(m[k]>=0)cand[k].push(m[k]);for(const ix of colsFor(hd0,re))if(ix!==m[k])cand[k].push(ix)}
  const g=(r,k)=>{for(const ix of cand[k]||[]){const v=String(r[ix]??'').trim();if(v&&!/^(null|n\/a|-)$/i.test(v))return v}return''};
  const out=[];let bad=0;const hd=pending[0].map(x=>String(x).trim());
  for(const r of pending.slice(1)){
@@ -827,19 +845,23 @@ function renderCard(){
  const p=parsePos($('pos').value);
  if(!selCell||!p){$('selCard').innerHTML=CELLS.length?'<div class="note">Cerca e tocca "Usa" sulla cella indicata dal tagliandino.</div>':'';return}
  const c=selCell;
- $('selCard').innerHTML=`<div class="card"><div class="k">Cella selezionata</div><b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||((c.lac||'')+(c.ci?'-'+c.ci:'')))}${c.ind?' · '+esc(c.ind):''}<br>${esc(fmtUTM(p[0],p[1]))}<br>Azimut ${$('omni').checked?'non noto (360°)':esc($('az').value)+'° · apertura '+esc($('bw').value)+'°'} · h antenna ${esc($('hA').value)} m<div class="btns"><button class="btn sec" id="cEdit">Modifica dati</button><button class="btn sec" id="cClear">Cambia cella</button></div></div>`;
+ $('selCard').innerHTML=`<div class="card"><div class="k">Cella selezionata</div><b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||((c.lac||'')+(c.ci?'-'+c.ci:'')))}${c.ind?' · '+esc(c.ind):''}<br>${esc(fmtUTM(p[0],p[1]))}<br>Altezza antenna ${esc($('hA').value)} m<div class="btns"><button class="btn sec" id="cEdit">Modifica dati</button><button class="btn sec" id="cClear">Cambia cella</button></div></div>`;
  $('cEdit').onclick=()=>setMode('m');$('cClear').onclick=()=>{selCell=null;$('q').value='';$('q').focus();renderCard()};
 }
 function useCell(c){selCell=c;
  $('name').value=c.nome||'';$('cgi').value=c.cgi||(c.lac&&c.ci?c.lac+'-'+c.ci:'');
  $('pos').value=c.lat.toFixed(6)+', '+c.lon.toFixed(6);
- if(isFinite(c.az)){$('az').value=c.az;$('omni').checked=false}else $('omni').checked=true;
- if(isFinite(c.h)&&c.h>0)$('hA').value=c.h;if(isFinite(c.bw)&&c.bw>0)$('bw').value=c.bw;
+ // azimut e lobo NON presi dall'archivio: fa fede il tagliandino
+ $('az').value='';$('bw').value='';$('omni').checked=false;$('azErr').textContent='';
+ const ref=[isFinite(c.az)?'azimut '+c.az+'°':'',isFinite(c.bw)&&c.bw>0?'lobo '+c.bw+'°':''].filter(Boolean).join(', ');
+ $('azHint').textContent=ref?`In archivio: ${ref} (solo riferimento, inserisci i valori del tagliandino)`:'';
+ if(isFinite(c.h)&&c.h>0)$('hA').value=c.h;
  $('hits').innerHTML='';$('q').value='';updPos(true);renderCard();
 }
 $('btnSaveCell').onclick=async()=>{
  const p=parsePos($('pos').value);if(!p){$('runSt').textContent='Inserisci prima le coordinate';return}
  const c={nome:$('name').value.trim(),cgi:$('cgi').value.trim(),lac:'',ci:'',op:'',tec:'',ind:'',lat:p[0],lon:p[1],az:$('omni').checked?NaN:num($('az').value),h:num($('hA').value),bw:num($('bw').value)};
+ if(editCell){if(!isFinite(c.az)&&!$('omni').checked)c.az=editCell.az;if(!isFinite(c.bw))c.bw=editCell.bw}
  if(editCell){Object.assign(c,{lac:editCell.lac,ci:editCell.ci,op:editCell.op,tec:editCell.tec,ind:editCell.ind,extra:editCell.extra});if(c.cgi===editCell.cgi)c.id=editCell.id}
  c.id=c.id||c.cgi||[c.nome,p[0].toFixed(5),p[1].toFixed(5),c.az].join('|');
  if(editCell&&editCell.id!==c.id)await idb.del('celle',editCell.id);editCell=null;
@@ -964,6 +986,7 @@ $('btnRun').onclick=async()=>{
  if(running)return;
  const st=(m,f)=>{$('runSt').textContent=m;if(f!==undefined)setBar('runBar',f)};
  const p=parsePos($('pos').value);if(!p)return st('Inserisci le coordinate dell\'antenna');
+ if(!tagOk())return st('Mancano azimut e/o apertura del lobo dal tagliandino: torna al passo 2.');
  const[lat,lon]=p,omni=$('omni').checked;
  const az=((num($('az').value)||0)%360+360)%360,bw=omni?360:Math.min(360,Math.max(1,num($('bw').value)||120));
  const R=Math.min(40,Math.max(0.3,num($('rng').value)||8))*1000,hA=num($('hA').value),hT=num($('hT').value),k=num($('kref').value);
@@ -1110,7 +1133,9 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
  if(scr===3)sumCell();if(scr===5)storInfo();{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;updDemVis();cellTemp=false;updCellVis();$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
-$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
+$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
+function tagOk(){if($('omni').checked)return true;const a=num($('az').value),b=num($('bw').value);const m=[];if(!(a>=0&&a<=360))m.push('azimut');if(!(b>0&&b<=360))m.push('apertura del lobo');$('azErr').textContent=m.length?'Inserisci '+m.join(' e ')+' dal tagliandino (oppure spunta "Azimut non indicato")':'';return!m.length}
+['az','bw','omni'].forEach(k=>$(k).addEventListener('input',()=>{if($('azErr').textContent)tagOk()}));
 function sumCell(){const p=parsePos($('pos').value);$('cellSum').textContent=p?`${$('name').value||$('cgi').value||'Cella'} · ${fmtUTM(p[0],p[1])} · ${$('omni').checked?'360°':'az '+$('az').value+'° apert. '+$('bw').value+'°'} · h ${$('hA').value} m`:'Nessuna cella: torna al passo 2.'}
 async function storInfo(){
  let t='';try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
@@ -1141,7 +1166,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 
 // =================== avvio ===================
 $('reg').value='';selReg(false);
-const KEEP=['hT','rng','kref','cellsz','datum','hA','bw'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
+const KEEP=['hT','rng','kref','cellsz','datum','hA'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
 setMode(store.get('cellmode')||'a');setDataMode(dataMode);go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
 refreshDemList();loadCells();
 }
