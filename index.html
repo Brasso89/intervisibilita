@@ -7,7 +7,7 @@
 <title>TAS · Intervisibilità</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -89,13 +89,14 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <div id="app">
 <div id="map"><div id="diag"></div></div>
 <div id="panel">
-<div id="top"><header><img src="logo.png" alt="" width="34" height="34" style="border-radius:50%;background:#fff;flex:none"><h1>TAS · Intervisibilità <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button><button id="btnGps">📍 Io</button></header>
+<div id="top"><header><img src="logo.png" alt="" width="34" height="34" style="flex:none;filter:drop-shadow(0 1px 2px #0005)"><h1>TAS · Intervisibilità <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button><button id="btnGps">📍 Io</button></header>
 <nav id="steps"><button data-go="1">1 Regione</button><button data-go="2">2 Cella</button><button data-go="3">3 Calcolo</button><button data-go="4">4 Risultati</button><button data-go="5">⚙ Dati</button></nav></div>
 
 <div class="scr" data-s="1">
 <section>
 <h2>Regione di intervento</h2>
 <label for="reg">Regione di intervento (obbligatoria)</label><select id="reg"></select>
+<p class="note">Puoi anche toccare la regione sulla mappa.</p>
 <div class="st" id="demSt"></div>
 <div class="bar" id="demBar"><div></div></div>
 <div class="btns">
@@ -307,7 +308,8 @@ const loadLib=src=>new Promise((res,rej)=>{const s=document.createElement('scrip
 const LIB={geotiff:'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',fflate:'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js'};
 
 // =================== mappa ===================
-const map=L.map('map').setView([42.6,12.6],6);
+const ITA=[[36.6,6.6],[47.1,18.6]];
+const map=L.map('map',{zoomSnap:0.25,zoomDelta:0.5});map.fitBounds(ITA,{padding:[4,4]});
 const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap, © OpenStreetMap'});
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18,attribution:'© Esri, Maxar, Earthstar Geographics'});
@@ -329,7 +331,7 @@ L.control.scale({imperial:false}).addTo(map);
 let tileErr=0,switched=false;
 const onTileErr=()=>{if(switched||++tileErr<8||map.hasLayer(sat))return;switched=true;setBase('Satellite');diag('Mappa non raggiungibile: passo al satellite.',6000)};
 topo.on('tileerror',onTileErr);osm.on('tileerror',onTileErr);
-setTimeout(()=>map.invalidateSize(),300);addEventListener('resize',()=>map.invalidateSize());
+setTimeout(()=>{map.invalidateSize();if($('reg').value==='')map.fitBounds(ITA,{padding:[4,4]})},300);addEventListener('resize',()=>{map.invalidateSize();if(!hasReg())map.fitBounds(ITA,{padding:[4,4]})});
 const showMap=full=>{if(innerWidth>760)return;$('app').classList.toggle('full',full);setTimeout(()=>map.invalidateSize(),60)};
 $('toggle').onclick=()=>showMap(!$('app').classList.contains('full'));
 
@@ -338,7 +340,10 @@ const REG=[['Abruzzo',41.68,13.01,42.91,14.80,33],['Basilicata',39.89,15.33,41.1
 const DEMZ=13,DEMCACHE='dem-z13',DEMURL=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 $('reg').innerHTML='<option value="">— Scegli la regione —</option>'+REG.map((r,i)=>`<option value="${i}">${esc(r[0])}</option>`).join('');
 let regRect=null,regMask=null,REGPOLY=null;
-fetch('regioni.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REGPOLY=j;if(hasReg())selReg(false)}).catch(()=>{});
+let allReg=null;
+function drawAll(){if(allReg){allReg.remove();allReg=null}if(!REGPOLY||hasReg())return;allReg=L.layerGroup();
+ REG.forEach((r,i)=>{const rg=ringsOf(r);if(!rg)return;L.polygon(rg,{color:'#ffe600',weight:1.5,fillColor:'#a3121b',fillOpacity:.12}).bindTooltip(r[0],{sticky:true}).on('click',()=>{$('reg').value=i;selReg(true)}).addTo(allReg)});allReg.addTo(map)}
+fetch('regioni.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REGPOLY=j;if(hasReg())selReg(false);else drawAll()}).catch(()=>{});
 const ringsOf=r=>REGPOLY&&REGPOLY[r[0]]?REGPOLY[r[0]].map(ring=>ring.map(p=>[p[1],p[0]])):null;
 function inRings(rings,lat,lon){let c=false;for(const g of rings)for(let i=0,j=g.length-1;i<g.length;j=i++){const[a,b]=g[i],[c2,d]=g[j];if((a>lat)!==(c2>lat)&&lon<(d-b)*(lat-a)/(c2-a)+b)c=!c}return c}const hasReg=()=>$('reg').value!=='';
 const store={get:k=>{try{return localStorage.getItem('tas_'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('tas_'+k,v)}catch{}}};
@@ -360,7 +365,8 @@ function selReg(fly){
  const ok=hasReg();$('reg').classList.toggle('need',!ok);['btnDemDl','btnDemDel'].forEach(k=>$(k).disabled=!ok);
  document.querySelectorAll('#steps button').forEach(b=>{if(+b.dataset.go>1&&+b.dataset.go<5)b.disabled=!ok});
  $('regName').textContent=ok?REG[$('reg').value][0]:'';
- if(!ok){map.setView([42.3,12.6],6);regStatus();if(typeof go==='function')go(1);return}
+ drawAll();
+ if(!ok){map.fitBounds(ITA,{padding:[4,4]});regStatus();if(typeof go==='function')go(1);return}
  const r=REG[$('reg').value];
  const rg=ringsOf(r)||[[[r[1],r[2]],[r[3],r[2]],[r[3],r[4]],[r[1],r[4]]]];
  regMask=L.polygon([[[89,-179],[89,179],[-89,179],[-89,-179]],...rg],{stroke:false,fillColor:'#000',fillOpacity:.5,interactive:false}).addTo(map);
