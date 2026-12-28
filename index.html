@@ -65,9 +65,9 @@ header h1 small{font-weight:400;opacity:.85;font-size:13px;margin-left:6px}
 select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 #steps button:disabled{opacity:.35}
 #demSec,#cellSec{scroll-margin-top:96px}
-#updBar{position:fixed;z-index:8000;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));background:#1b1b1b;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 4px 16px #0006;max-width:94vw}
+#updBar{white-space:nowrap;position:fixed;z-index:8000;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));background:#1b1b1b;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 4px 16px #0006;max-width:94vw}
 #updBar button{border:0;background:#ffe600;color:#000;font-weight:700;border-radius:8px;padding:8px 12px;font-size:14px}
-#mapInfo{background:#ffffffe6;border-radius:8px;padding:5px 10px;font:600 12px system-ui,sans-serif;color:#222;box-shadow:0 1px 4px #0004;max-width:70vw}
+#mapInfo{margin-top:8px!important;background:#ffffffe6;border-radius:8px;padding:5px 10px;font:600 12px system-ui,sans-serif;color:#222;box-shadow:0 1px 4px #0004;max-width:min(46vw,320px);line-height:1.35}
 #mapInfo:empty{display:none}
 #gate{position:fixed;inset:0;z-index:9000;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 #gate .gin{max-width:420px;width:100%;text-align:center}
@@ -195,7 +195,7 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <div id="gateInApp" hidden><p class="gs">Stai usando il browser interno di un'altra app (WhatsApp, Facebook…). Apri il link in <b>Chrome</b> (Android) o <b>Safari</b> (iPhone) per installarla.</p><button class="btn sec" id="gateCopy">Copia il link</button></div>
 <div id="gateDone" hidden><p class="gok">✓ App installata. Chiudi questa pagina e aprila dall'icona <b>TAS</b> sulla schermata Home.</p></div>
 </div></div>
-<div id="updBar" hidden><span>È disponibile una nuova versione dell'app.</span><button id="updBtn">Aggiorna ora</button></div>
+<div id="updBar" hidden><span>Nuova versione disponibile</span><button id="updBtn">Aggiorna</button></div>
 <div id="app">
 <div id="dropOv" hidden><div><b>Rilascia qui i file</b><br>DEM (.tif, .asc, .zip) oppure archivio celle (.csv, .xlsx)</div></div>
 <div id="map"><div id="diag"></div></div>
@@ -352,8 +352,8 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 ➕ <b>.prj / .tfw</b> – facoltativi, insieme al file con lo stesso nome<br>
 ✖ <span class="k">.las/.laz, .hgt, .img, .xyz, .dem, immagini a colori</span><br>
 <span class="k">Qualsiasi risoluzione (1, 5, 10 m…). Sistemi: UTM WGS84 / ETRS89 / RDN2008 / ED50, Gauss-Boaga, geografiche.</span></div></details>
-<details class="dgrp"><summary><span><b>Dove trovo i DEM?</b></span></summary><div class="ddet" style="font-size:14px">Usa quelli del Comando (5 m, LiDAR) oppure TINITALY 10 m, gratuito dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Puoi caricare direttamente gli .zip scaricati. Meglio farlo dal PC: i file sono grandi. Restano solo su questo dispositivo.</div></details>
-<details class="dgrp"><summary><span><b>Opzioni avanzate</b></span></summary><div class="ddet"><label for="demCrs">Sistema da usare se il file non lo indica</label><select id="demCrs"></select></div></details>
+<details class="dgrp"><summary><span><b>Dove trovo i DEM?</b></span></summary><div class="ddet" style="font-size:14px">Usa quelli del Comando (5 m, LiDAR) oppure TINITALY 10 m, gratuito dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Puoi caricare direttamente gli .zip scaricati. Funziona anche dal telefono: i file vengono letti a pezzi. Restano solo su questo dispositivo.</div></details>
+<details class="dgrp"><summary><span><b>Opzioni avanzate</b></span></summary><div class="ddet"><label for="demCrs">Sistema da usare se il file non lo indica</label><select id="demCrs"></select><label class="chk"><input type="checkbox" id="demCrop" checked> Importa solo la parte dentro la regione scelta (+15 km): risparmia spazio</label></div></details>
 </section>
 <section class="note" id="infoSec">
 Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di Global Mapper), azimut corretto per la convergenza del meridiano, curvatura terrestre con coefficiente scelto. DEM online: Terrain Tiles AWS (SRTM / EU-DEM, circa 30 m). Confini regionali: ISTAT (versione generalizzata, CC BY). Il risultato è una stima: il telefono può agganciare anche per riflessione o diffrazione fuori dalle zone colorate. Altezza antenna e apertura, se non note, sono valori tipici.
@@ -468,7 +468,7 @@ function parse1(t){const m=String(t).match(/(\d{1,3})\s*[°º:\s]\s*(\d{1,2})\s*
 // =================== IndexedDB ===================
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('tas-intervisibilita',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['celle','demmeta','demdata','risultati'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const run=async(s,m,f)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(s,m),st=t.objectStore(s);const q=f(st);t.oncomplete=()=>res(q&&'result'in q?q.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
- return{all:s=>run(s,'readonly',st=>st.getAll()),get:(s,k)=>run(s,'readonly',st=>st.get(k)),put:(s,v)=>run(s,'readwrite',st=>{(Array.isArray(v)?v:[v]).forEach(x=>st.put(x))}),del:(s,k)=>run(s,'readwrite',st=>{st.delete(k)}),clear:s=>run(s,'readwrite',st=>{st.clear()})};
+ return{all:s=>run(s,'readonly',st=>st.getAll()),get:(s,k)=>run(s,'readonly',st=>st.get(k)),put:(s,v)=>run(s,'readwrite',st=>{(Array.isArray(v)?v:[v]).forEach(x=>st.put(x))}),del:(s,k)=>run(s,'readwrite',st=>{st.delete(k)}),delPrefix:(s,p)=>run(s,'readwrite',st=>{st.delete(IDBKeyRange.bound(p,p+'\uffff'))}),clear:s=>run(s,'readwrite',st=>{st.clear()})};
 })();
 const loadLib=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Impossibile caricare '+src));document.head.appendChild(s)});
 const LIB={jspdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',geotiff:'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',fflate:'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js'};
@@ -476,7 +476,7 @@ const LIB={jspdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js
 // =================== mappa ===================
 const mq=matchMedia('(max-width:760px)');
 const ITA=[[36.6,6.6],[47.1,18.6]];
-const fpad=(p=6)=>{const P=document.getElementById('panel');const sheet=matchMedia('(max-width:760px)').matches&&!document.getElementById('app').classList.contains('full')&&P?P.offsetHeight:0;return{paddingTopLeft:[p,p],paddingBottomRight:[p,p+sheet]}};
+const fpad=(p=6)=>{const P=document.getElementById('panel');const A=document.getElementById('app'),sheet=matchMedia('(max-width:760px)').matches&&!A.classList.contains('full')&&!A.classList.contains('big')&&P?Math.min(P.offsetHeight,innerHeight*0.6):0;return{paddingTopLeft:[p,p],paddingBottomRight:[p,p+sheet]}};
 const map=L.map('map',{zoomSnap:0.25,zoomDelta:0.5});map.fitBounds(ITA,fpad(4));
 const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap, © OpenStreetMap'});
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
@@ -494,7 +494,7 @@ const BaseCtl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','bsel');
  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b)setBase(b.dataset.b);else if(b.dataset.g)gps();else setLab(!map.hasLayer(lab))};return d}});
 new BaseCtl({position:'topright'}).addTo(map);
-const InfoCtl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div');d.id='mapInfo';L.DomEvent.disableClickPropagation(d);return d}});new InfoCtl({position:'bottomleft'}).addTo(map);
+const InfoCtl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div');d.id='mapInfo';L.DomEvent.disableClickPropagation(d);return d}});new InfoCtl({position:'topleft'}).addTo(map);
 setBase(LS.get('tas_base')||'Satellite');setLab(LS.get('tas_lab')!=='0');
 L.control.scale({imperial:false}).addTo(map);
 let tileErr=0,switched=false;
@@ -669,8 +669,8 @@ $('demList').onclick=async e=>{const b=e.target.closest('[data-dt],[data-dv],[da
  if(b.dataset.dt){demDet=demDet===b.dataset.dt?null:b.dataset.dt;return renderDemList()}
  if(b.dataset.more){demMore[b.dataset.more]=(demMore[b.dataset.more]||1)+1;demOpen.add(b.dataset.more);return renderDemList()}
  if(b.dataset.dv){const m=demMetas.find(x=>x.id===b.dataset.dv);if(!m)return;showMap(true);setTimeout(()=>{map.fitBounds(L.polygon(polyOf(m)).getBounds(),fpad(30));demPopup(m)},300);return}
- if(b.dataset.dd){if(!confirm2(b,'Sicuro?'))return;const id=b.dataset.dd;await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id);return refreshDemList()}
- if(b.dataset.gd){e.stopPropagation();const g=b.dataset.gd,q=$('demQ').value.trim().toLowerCase(),rf=$('demReg').value,ids=demMetas.filter(m=>(m.from||'File singoli')===g&&(!q||m.name.toLowerCase().includes(q))&&(!rf||regionsOf(m).includes(rf))).map(m=>m.id);if(!confirm2(b,`Elimina ${ids.length}?`))return;for(const id of ids){await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id)}refreshDemList()}};
+ if(b.dataset.dd){if(!confirm2(b,'Sicuro?'))return;const id=b.dataset.dd;await idb.del('demmeta',id);await delDemData(id);demMem.clear();return refreshDemList()}
+ if(b.dataset.gd){e.stopPropagation();const g=b.dataset.gd,q=$('demQ').value.trim().toLowerCase(),rf=$('demReg').value,ids=demMetas.filter(m=>(m.from||'File singoli')===g&&(!q||m.name.toLowerCase().includes(q))&&(!rf||regionsOf(m).includes(rf))).map(m=>m.id);if(!confirm2(b,`Elimina ${ids.length}?`))return;for(const id of ids){await idb.del('demmeta',id);await delDemData(id)}demMem.clear();refreshDemList()}};
 // data mode
 let dataMode=LS.get('tas_datamode')||'c';
 function setDataMode(m){dataMode=m;LS.set('tas_datamode',m);const sc=document.querySelector('.scr[data-s="5"]');sc.classList.remove('c','d');sc.classList.add(m);
@@ -687,63 +687,95 @@ function epsgFromPrj(t){if(!t)return null;const z=(t.match(/zone[_\s]*(3[23])/i)
 const MAXPX=isTouch?6e7:4e8;
 const tooBig=(w,h)=>{if(w*h>MAXPX)throw new Error(isTouch?`troppo grande per il telefono (${w}×${h} pixel): importalo dal PC`:`troppo grande (${w}×${h} pixel): dividilo in blocchi più piccoli`)};
 function parseTfw(t){if(!t)return null;const v=t.trim().split(/\s+/).map(num);if(v.length<6||v.some(x=>!isFinite(x)))return null;if(Math.abs(v[1])>1e-9||Math.abs(v[2])>1e-9)throw new Error('il .tfw indica un raster ruotato: non supportato');return{dx:Math.abs(v[0]),dy:Math.abs(v[3]),x0:v[4]-v[0]/2,y0:v[5]-v[3]/2}}
-async function importDem(name,buf,prj,from,tfw){
- let w,h,x0,y0,dx,dy,arr,nod,epsg,how='';
+const CHK=1024;
+const delDemData=async id=>{await idb.del('demdata',id).catch(()=>{});await idb.delPrefix('demdata',id+'#').catch(()=>{})};
+// finestra da importare: tutta, oppure solo la regione scelta + 15 km
+function cropWin(epsg,x0,y0,dx,dy,w,h){
+ if(!$('demCrop').checked||!hasReg())return[0,0,w,h,false];
+ const r=REG[$('reg').value],dLa=BUF/111320,dLo=BUF/(111320*Math.cos(rad((r[1]+r[3])/2))),pts=[];
+ for(let a=0;a<=4;a++)for(let b=0;b<=4;b++){const la=r[1]-dLa+(r[3]-r[1]+2*dLa)*a/4,lo=r[2]-dLo+(r[4]-r[2]+2*dLo)*b/4;pts.push(proj4('EPSG:4326',epsg,[lo,la]))}
+ const u0=Math.floor((Math.min(...pts.map(p=>p[0]))-x0)/dx),u1=Math.ceil((Math.max(...pts.map(p=>p[0]))-x0)/dx),v0=Math.floor((y0-Math.max(...pts.map(p=>p[1])))/dy),v1=Math.ceil((y0-Math.min(...pts.map(p=>p[1])))/dy);
+ const c=[Math.max(0,u0),Math.max(0,v0),Math.min(w,u1),Math.min(h,v1)];
+ if(c[2]<=c[0]||c[3]<=c[1])throw new Error('fuori dalla regione scelta ('+r[0]+'): non importato');
+ return[...c,c[0]>0||c[1]>0||c[2]<w||c[3]<h]}
+async function importDem(name,blob,prj,from,tfw){
+ let W0,H0,x0,y0,dx,dy,nod,epsg,how='',readWin;
  if(/\.(tif|tiff)$/i.test(name)){
   try{if(!window.GeoTIFF)await loadLib(LIB.geotiff)}catch{throw new Error('serve la connessione per leggere i GeoTIFF la prima volta')}
-  let tf,im;try{tf=await GeoTIFF.fromArrayBuffer(buf);im=await tf.getImage()}catch{throw new Error('file .tif danneggiato o non è un GeoTIFF')}
+  let tf,im;try{tf=await GeoTIFF.fromBlob(blob);im=await tf.getImage()}catch{throw new Error('file .tif danneggiato o non è un GeoTIFF')}
   if(im.getSamplesPerPixel()>1&&im.getSamplesPerPixel()!==2)throw new Error('ha più bande (sembra un\'immagine, non un DEM)');
-  w=im.getWidth();h=im.getHeight();tooBig(w,h);
+  W0=im.getWidth();H0=im.getHeight();
   let geo=null;try{const o=im.getOrigin(),rs=im.getResolution();geo={x0:o[0],y0:o[1],dx:Math.abs(rs[0]),dy:Math.abs(rs[1])}}catch{}
   if(!geo){geo=parseTfw(tfw);if(!geo)throw new Error('GeoTIFF senza coordinate: manca la georeferenziazione (servono i tag GeoTIFF oppure il file .tfw con lo stesso nome)')}
   ({x0,y0,dx,dy}=geo);if(!(dx>0&&dy>0))throw new Error('dimensione del pixel non valida nel file');
   nod=im.getGDALNoData();epsg=epsgFromKeys(im.getGeoKeys());how=epsg?'dal file':'';
   if(!epsg){epsg=epsgFromPrj(prj);how=epsg?'dal .prj':''}
   if(!epsg){epsg=$('demCrs').value;how='scelto da te'}
-  try{arr=(await im.readRasters({samples:[0]}))[0]}catch(er){throw new Error(/memory|allocation|Array buffer/i.test(String(er))?'memoria insufficiente per questo file: importalo dal PC o dividilo':'compressione o formato interno del GeoTIFF non supportato (prova a salvarlo senza compressione o con LZW/Deflate)')}
+  readWin=async(a,b,c,d)=>{try{return(await im.readRasters({window:[a,b,c,d],samples:[0]}))[0]}catch(er){throw new Error(/memory|allocation|Array buffer/i.test(String(er))?'memoria insufficiente per questo file':'compressione o formato interno del GeoTIFF non supportato (prova a salvarlo senza compressione o con LZW/Deflate)')}};
  }else if(/\.asc$/i.test(name)){
-  const txt=new TextDecoder().decode(buf);const hd={};let pos=0;
+  if(isTouch&&blob.size>250*1048576)throw new Error(`file .asc troppo grande per il telefono (${(blob.size/1048576).toFixed(0)} MB): convertilo in GeoTIFF, che si importa a pezzi`);
+  let txt;try{txt=await blob.text()}catch{throw new Error('memoria insufficiente per questo file .asc: convertilo in GeoTIFF')}
+  const hd={};let pos=0;
   for(const l of txt.slice(0,3000).split(/\n/)){const m=l.trim().match(/^([a-z_]+)\s+(-?[\d.eE+-]+)$/i);if(!m)break;hd[m[1].toLowerCase()]=num(m[2]);pos+=l.length+1}
   if(!hd.ncols||!hd.nrows||!hd.cellsize)throw new Error('intestazione ESRI ASCII non valida');
-  w=hd.ncols;h=hd.nrows;tooBig(w,h);dx=dy=hd.cellsize;x0=hd.xllcorner??(hd.xllcenter-dx/2);y0=(hd.yllcorner??(hd.yllcenter-dy/2))+h*dy;nod=hd.nodata_value;
+  W0=hd.ncols;H0=hd.nrows;dx=dy=hd.cellsize;x0=hd.xllcorner??(hd.xllcenter-dx/2);y0=(hd.yllcorner??(hd.yllcenter-dy/2))+H0*dy;nod=hd.nodata_value;
   epsg=epsgFromPrj(prj);how=epsg?'dal .prj':'scelto da te';if(!epsg)epsg=$('demCrs').value;
-  let v;try{v=txt.slice(pos).trim().split(/\s+/)}catch{throw new Error('memoria insufficiente per questo file: importalo dal PC')}if(v.length<w*h)throw new Error('file incompleto');arr=new Float32Array(w*h);for(let i=0;i<arr.length;i++)arr[i]=+v[i];
+  let v;try{v=txt.slice(pos).trim().split(/\s+/)}catch{throw new Error('memoria insufficiente per questo file .asc: convertilo in GeoTIFF')}if(v.length<W0*H0)throw new Error('file incompleto');
+  const all=new Float32Array(W0*H0);for(let i=0;i<all.length;i++)all[i]=+v[i];v=null;txt=null;
+  readWin=async(a,b,c,d)=>{const w=c-a,o=new Float32Array(w*(d-b));for(let r=b;r<d;r++)o.set(all.subarray(r*W0+a,r*W0+c),(r-b)*w);return o};
  }else throw new Error('formato non supportato');
  if(epsg!=='EPSG:4326'&&!DEFS[epsg])throw new Error('sistema di riferimento '+epsg+' non supportato');
  if(epsg!=='EPSG:4326'&&Math.abs(x0)<400&&dx<1)throw new Error('le coordinate sembrano geografiche: scegli "WGS84 geografiche" nel menu e riprova');
- const dup=demMetas.find(m=>m.w===w&&m.h===h&&Math.abs(m.x0-x0)<1e-6&&Math.abs(m.y0-y0)<1e-6&&m.epsg===epsg);
+ if(W0*H0>4e9)throw new Error('raster troppo grande');
+ // controllo Italia sull'intero file
+ {const c=[[x0,y0],[x0+W0*dx,y0],[x0+W0*dx,y0-H0*dy],[x0,y0-H0*dy]].map(p=>proj4(epsg,'EPSG:4326',p));if(Math.min(...c.map(p=>p[1]))>50||Math.max(...c.map(p=>p[1]))<30||Math.min(...c.map(p=>p[0]))>25||Math.max(...c.map(p=>p[0]))<0)throw new Error('il DEM non cade in Italia: controlla il sistema di riferimento ('+(CRS_LABEL[epsg]||epsg)+')')}
+ const[u0,v0,u1,v1,cropped]=cropWin(epsg,x0,y0,dx,dy,W0,H0),w=u1-u0,h=v1-v0,X0=x0+u0*dx,Y0=y0-v0*dy;
+ const dup=demMetas.find(m=>m.w===w&&m.h===h&&Math.abs(m.x0-X0)<1e-6&&Math.abs(m.y0-Y0)<1e-6&&m.epsg===epsg);
  if(dup)return`${name}: già caricato (${dup.name}), saltato`;
- const data=new Uint16Array(w*h);let zmin=Infinity,zmax=-Infinity,nv=0;
- for(let i=0;i<data.length;i++){const v=arr[i];if(v===nod||!isFinite(v)||v<-500||v>9000){data[i]=0;continue}data[i]=enc(v);nv++;if(v<zmin)zmin=v;if(v>zmax)zmax=v}
- if(!nv)throw new Error('nessuna quota valida nel file');
- const cor=[[x0,y0],[x0+w*dx,y0],[x0+w*dx,y0-h*dy],[x0,y0-h*dy]].map(p=>proj4(epsg,'EPSG:4326',p));
- const poly=cor.map(p=>[p[1],p[0]]);
+ const id=name+'_'+Date.now(),nx=Math.ceil(w/CHK),ny=Math.ceil(h/CHK);let zmin=Infinity,zmax=-Infinity,nv=0,done=0;
+ askPersist();
+ try{for(let cy=0;cy<ny;cy++)for(let cx=0;cx<nx;cx++){
+  const a=u0+cx*CHK,b=v0+cy*CHK,c=Math.min(u1,a+CHK),d=Math.min(v1,b+CHK),arr=await readWin(a,b,c,d),data=new Uint16Array(arr.length);
+  for(let q=0;q<arr.length;q++){const z=arr[q];if(z===nod||!isFinite(z)||z<-500||z>9000)continue;data[q]=enc(z);nv++;if(z<zmin)zmin=z;if(z>zmax)zmax=z}
+  await idb.put('demdata',{id:id+'#'+cy+'_'+cx,data,w:c-a,h:d-b});done++;
+  impSt(`Importo ${name}: ${Math.round(done/(nx*ny)*100)}%${cropped?' (solo la regione scelta + 15 km)':''}`);await tick()}}
+ catch(er){await delDemData(id);throw er}
+ if(!nv){await delDemData(id);throw new Error(cropped?'nessuna quota valida nella parte dentro la regione scelta':'nessuna quota valida nel file')}
+ const poly=[[X0,Y0],[X0+w*dx,Y0],[X0+w*dx,Y0-h*dy],[X0,Y0-h*dy]].map(p=>proj4(epsg,'EPSG:4326',p)).map(p=>[p[1],p[0]]);
  const bb=[Math.min(...poly.map(p=>p[0])),Math.min(...poly.map(p=>p[1])),Math.max(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[1]))];
- if(bb[0]<30||bb[2]>50||bb[1]<0||bb[3]>25)throw new Error('il DEM non cade in Italia: controlla il sistema di riferimento ('+(CRS_LABEL[epsg]||epsg)+')');
- const id=name+'_'+Date.now(),meta={id,name,epsg,x0,y0,dx,dy,w,h,bb,poly,date:Date.now(),from:from||'',zmin,zmax};
+ const meta={id,name,epsg,x0:X0,y0:Y0,dx,dy,w,h,bb,poly,date:Date.now(),from:from||'',zmin,zmax,chunks:{size:CHK,nx,ny},cropped};
  meta.res=resM(meta);meta.area=nv*meta.res*meta.res/1e6;
- askPersist();await idb.put('demdata',{id,data});await idb.put('demmeta',meta);demMetas.push(meta);
- return`${name}: caricato, ${meta.res.toFixed(1)} m, sistema ${CRS_LABEL[epsg]||epsg} (${how})`;
+ await idb.put('demmeta',meta);demMetas.push(meta);
+ return`${name}: caricato, ${meta.res.toFixed(1)} m, sistema ${CRS_LABEL[epsg]||epsg} (${how})${cropped?', ritagliato sulla regione':''}`;
 }
+// zip letto a flusso: ogni file interno diventa un Blob, senza tenere tutto in memoria
+async function unzipBlobs(file,want){
+ if(!window.fflate)await loadLib(LIB.fflate);
+ const out={},uz=new fflate.Unzip();uz.register(fflate.UnzipInflate);uz.register(fflate.UnzipPassThrough);let bad=null;
+ uz.onfile=f=>{if(!want(f.name))return;let parts=[],cur=0,acc=new Blob([]);
+  f.ondata=(err,d,final)=>{if(err){bad=err;return}parts.push(d.slice());cur+=d.length;if(cur>16e6||final){acc=new Blob([acc,...parts]);parts=[];cur=0}if(final)out[f.name]=acc};f.start()};
+ const rd=file.stream().getReader();
+ for(;;){const{done,value}=await rd.read();if(done){uz.push(new Uint8Array(0),true);break}uz.push(value);if(bad)throw bad}
+ if(bad)throw bad;return out}
+try{const v=localStorage.getItem('tas_demcrop');if(v!==null)$('demCrop').checked=v==='1'}catch{}
+$('demCrop').onchange=()=>{try{localStorage.setItem('tas_demcrop',$('demCrop').checked?'1':'0')}catch{}};
 $('demShow').onchange=e=>{demChk=e.target.checked;updDemVis()};
 $('demFile').onchange=e=>{const f=[...e.target.files];e.target.value='';importDemFiles(f)};
 async function importDemFiles(files){const log=[];
  const prjs={},tfws={};for(const f of files){if(/\.prj$/i.test(f.name))prjs[f.name.replace(/\.prj$/i,'').toLowerCase()]=await f.text();if(/\.(tfw|tifw)$/i.test(f.name))tfws[f.name.replace(/\.[^.]+$/,'').toLowerCase()]=await f.text()}
  for(const f of files){
   if(/\.(prj|tfw|tifw|aux\.xml|xml|ovr)$/i.test(f.name))continue;
-  const MB=f.size/1048576;if(isTouch&&MB>(/\.zip$/i.test(f.name)?120:250)){log.push(`${f.name}: troppo grande per il telefono (${MB.toFixed(0)} MB): importalo dal PC`);continue}
   try{
    impSt(`Importo ${f.name}…`);await tick();
    if(/\.zip$/i.test(f.name)){
-    try{if(!window.fflate)await loadLib(LIB.fflate)}catch{log.push(`${f.name}: serve la connessione per aprire gli zip la prima volta`);continue}
-    let z;try{z=fflate.unzipSync(new Uint8Array(await f.arrayBuffer()))}catch(er){log.push(`${f.name}: archivio zip danneggiato o troppo grande da aprire${isTouch?' sul telefono: usa il PC':''}`);continue}const ks=Object.keys(z);
-    const zp={},zt={};for(const k of ks){const b=k.replace(/^.*\//,'').replace(/\.[^.]+$/,'').toLowerCase();if(/\.prj$/i.test(k))zp[b]=new TextDecoder().decode(z[k]);if(/\.(tfw|tifw)$/i.test(k))zt[b]=new TextDecoder().decode(z[k])}
-    const dems=ks.filter(k=>/\.(tif|tiff|asc)$/i.test(k)&&!/__MACOSX/.test(k));
+    let z;try{z=await unzipBlobs(f,n=>/\.(tif|tiff|asc|prj|tfw|tifw)$/i.test(n)&&!/__MACOSX/.test(n))}catch(er){log.push(`${f.name}: ${/fflate|carica/i.test(String(er&&er.message))?'serve la connessione per aprire gli zip la prima volta':'archivio zip danneggiato o non leggibile'}`);continue}
+    const ks=Object.keys(z),zp={},zt={};for(const k of ks){const b=k.replace(/^.*\//,'').replace(/\.[^.]+$/,'').toLowerCase();if(/\.prj$/i.test(k))zp[b]=await z[k].text();if(/\.(tfw|tifw)$/i.test(k))zt[b]=await z[k].text()}
+    const dems=ks.filter(k=>/\.(tif|tiff|asc)$/i.test(k));
     if(!dems.length){log.push(`${f.name}: nell'archivio non c'è nessun .tif o .asc`);continue}
-    for(const k of dems){const nm=k.replace(/^.*\//,'');impSt(`Importo da ${f.name}: ${dems.indexOf(k)+1} di ${dems.length}…`);await tick();
-     try{log.push(await importDem(nm,z[k].buffer.slice(z[k].byteOffset,z[k].byteOffset+z[k].byteLength),zp[nm.replace(/\.[^.]+$/,'').toLowerCase()],f.name,zt[nm.replace(/\.[^.]+$/,'').toLowerCase()]))}catch(err){log.push(`${nm}: ${err.message}`)}}
+    for(const k of dems){const nm=k.replace(/^.*\//,''),b=nm.replace(/\.[^.]+$/,'').toLowerCase();impSt(`Importo da ${f.name}: ${dems.indexOf(k)+1} di ${dems.length}…`);await tick();
+     try{log.push(await importDem(nm,z[k],zp[b],f.name,zt[b]))}catch(err){log.push(`${nm}: ${err.message}`)}z[k]=null}
    }else if(/\.(tif|tiff|asc)$/i.test(f.name)){
-    {const b=f.name.replace(/\.[^.]+$/,'').toLowerCase();log.push(await importDem(f.name,await f.arrayBuffer(),prjs[b],'',tfws[b]))}
+    {const b=f.name.replace(/\.[^.]+$/,'').toLowerCase();log.push(await importDem(f.name,f,prjs[b],'',tfws[b]))}
    }else if(/\.(las|laz)$/i.test(f.name))log.push(`${f.name}: nuvola di punti LiDAR, serve il DEM già in raster (.tif o .asc)`);
    else log.push(`${f.name}: formato non supportato. Usa .tif, .tiff, .asc o .zip`);
   }catch(err){log.push(`${f.name}: ${/[àèéìòù]|non |serve|file|troppo/i.test(err.message)?err.message:'errore di lettura ('+err.message+')'}`)}
@@ -1044,13 +1076,19 @@ async function fillGrid(G,st){
  const use=demMetas.filter(m=>m.bb[0]<bb[2]&&m.bb[2]>bb[0]&&m.bb[1]<bb[3]&&m.bb[3]>bb[1]).sort((a,b)=>resM(a)-resM(b));
  for(const m of use){
   st('Leggo DEM '+m.name+'…');await tick();
-  let data=demMem.get(m.id);if(!data){data=(await idb.get('demdata',m.id)).data;demMem.clear();demMem.set(m.id,data)}
   const tf=m.epsg===epsg?(e,n)=>[e,n]:fitGrid(E0,N1,E1,N0,(e,n)=>proj4(epsg,m.epsg,[e,n]));
+  let val;
+  if(m.chunks){const S=m.chunks.size,pp=[];for(let a=0;a<=4;a++)for(let b=0;b<=4;b++)pp.push(tf(E0+(E1-E0)*a/4,N1+(N0-N1)*b/4));
+   const cx0=Math.max(0,Math.floor(((Math.min(...pp.map(p=>p[0]))-m.x0)/m.dx-2)/S)),cx1=Math.min(m.chunks.nx-1,Math.floor(((Math.max(...pp.map(p=>p[0]))-m.x0)/m.dx+2)/S)),cy0=Math.max(0,Math.floor(((m.y0-Math.max(...pp.map(p=>p[1])))/m.dy-2)/S)),cy1=Math.min(m.chunks.ny-1,Math.floor(((m.y0-Math.min(...pp.map(p=>p[1])))/m.dy+2)/S));
+   if(cx1<cx0||cy1<cy0)continue;const ch=new Map();
+   for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){const k=m.id+'#'+cy+'_'+cx;let o=demMem.get(k);if(!o){o=await idb.get('demdata',k);if(o){if(demMem.size>48)demMem.clear();demMem.set(k,o)}}if(o)ch.set(cy*1e5+cx,o)}
+   val=(a,b)=>{const cy=(b/S)|0,cx=(a/S)|0,o=ch.get(cy*1e5+cx);return o?o.data[(b-cy*S)*o.w+(a-cx*S)]:0};
+  }else{let data=demMem.get(m.id);if(!data){const o=await idb.get('demdata',m.id);data=o&&o.data;if(!data)continue;demMem.clear();demMem.set(m.id,data)}val=(a,b)=>data[b*m.w+a]}
   let n=0;
   for(let j=0;j<Hd;j++){const N=N0-(j+0.5)*cell;for(let i=0;i<Wd;i++){const k=j*Wd+i;if(dem[k]===dem[k]&&!isNaN(dem[k]))continue;
    const[x,y]=tf(E0+(i+0.5)*cell,N);let u=(x-m.x0)/m.dx-0.5,v=(m.y0-y)/m.dy-0.5;
-   if(u<0||v<0||u>=m.w-1||v>=m.h-1)continue;const a=u|0,b=v|0,fu=u-a,fv=v-b,q=b*m.w+a;
-   const c00=data[q],c10=data[q+1],c01=data[q+m.w],c11=data[q+m.w+1];if(!c00||!c10||!c01||!c11)continue;
+   if(u<0||v<0||u>=m.w-1||v>=m.h-1)continue;const a=u|0,b=v|0,fu=u-a,fv=v-b;
+   const c00=val(a,b),c10=val(a+1,b),c01=val(a,b+1),c11=val(a+1,b+1);if(!c00||!c10||!c01||!c11)continue;
    dem[k]=(((c00*(1-fu)+c10*fu)*(1-fv)+(c01*(1-fu)+c11*fu)*fv)-1)/10-100;n++}}
   if(n)src.push(`${m.name} (${resM(m).toFixed(0)} m)`);
  }
@@ -1198,6 +1236,7 @@ $('btnOv').onclick=async()=>{
  attachAt(r);for(const o of results){o.cur=false;o.sel=false;if(o.on){o.on=false;o.grp&&o.grp.remove()}}
  drawResult(r);results.push(r);renderList();saveResult(r);
  $('ovSt').textContent=`Fatto: ${r.area.toFixed(2)} km² in vista da tutte le ${rs.length} celle`+(rs.length>2&&np?` · ${r.areaL.toFixed(2)} km² da almeno 2`:'')+'.';
+ setBig(false);showMap(true);
 };
 function drawOverlap(r){
  const{E0,N0,cell,Wd,Hd,epsg}=r.G,E1=E0+Wd*cell,N1=N0-Hd*cell,cor=[[E0,N0],[E1,N0],[E0,N1],[E1,N1]].map(p=>fromUTM(p[0],p[1],epsg));
@@ -1496,7 +1535,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false;if(!$('gate').hidden&&$('gateDone').hidden)gate()});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
 gate();
-const APP_VER='1.6.0';
+const APP_VER='1.7.0';
 if('serviceWorker'in navigator&&location.protocol==='https:'){
  const had=!!navigator.serviceWorker.controller;let shown=false;
  const showUpd=()=>{if(shown||!had)return;shown=true;$('updBar').hidden=false};
