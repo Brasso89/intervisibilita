@@ -83,6 +83,12 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 .sw{display:grid;grid-template-columns:1fr 1fr;background:#eee;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
 .sw button{border:0;background:transparent;border-radius:8px;min-height:40px;font:600 14px system-ui,sans-serif;color:#555;cursor:pointer}
 .sw button{-webkit-tap-highlight-color:transparent}
+.antIco{display:flex;align-items:center;justify-content:center}
+.antIco span{width:18px;height:18px;border-radius:50%;background:#ffe600;border:2.5px solid #000;box-shadow:0 1px 4px #0007}
+.antIco.drag span{width:24px;height:24px;outline:3px solid #ffffffcc;cursor:grab}
+.antIco.drag:active span{cursor:grabbing;transform:scale(1.15)}
+.armed,.btn.armed,.btn.sec.armed{background:#d31d1d!important;color:#fff!important;border-color:#d31d1d!important;animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 0 #d31d1d66}to{box-shadow:0 0 0 6px #d31d1d00}}
 .sw button.on{background:var(--red);color:#fff;box-shadow:0 1px 3px #0003}
 .card{border:2px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;background:#fff8f8}
 .card b{font-size:15px}.card .k{color:var(--mut);font-size:12px}
@@ -225,14 +231,13 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <button class="btn sec" id="btnGoImport">Importa archivio celle</button></div>
 </div>
 <div id="modeM">
-<div class="row">
-<div><label for="name">Nome cella</label><input id="name" placeholder="Cella 1"></div>
-<div><label for="cgi">CGI / LAC-CI</label><input id="cgi" placeholder="222-01-…"></div>
-</div>
+<label for="name">Nome cella</label><input id="name" placeholder="Cella 1">
+<input type="hidden" id="cgi">
 <label for="pos">Coordinate antenna (gradi, g°m's" o UTM)</label>
 <input id="pos" placeholder="43.11234, 12.38765 · 33 290123 4771234">
 <div class="utm" id="posUtm"></div>
 <button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
+<div class="note">Dopo averla posizionata puoi trascinarla sulla mappa per correggerla.</div>
 <button class="btn sec" id="btnSaveCell">Salva questa cella in archivio</button>
 </div>
 <div id="tagBox">
@@ -330,6 +335,7 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <div style="padding:4px 10px 10px">
 <div class="row"><div><label for="demReg">Regione</label><select id="demReg"></select></div><div><label for="demQ">Nome file</label><input id="demQ" placeholder="Cerca…" autocomplete="off"></div></div>
 <div id="demList"></div></div></details>
+<button class="btn sec" id="demDelAll" hidden>Elimina tutti i DEM caricati</button>
 <details class="dgrp"><summary><span><b>Formati accettati</b></span></summary><div class="ddet" style="font-size:14px;line-height:1.6">
 ✔ <b>.tif / .tiff</b> – GeoTIFF con le quote<br>
 ✔ <b>.asc</b> – ESRI ASCII Grid<br>
@@ -350,6 +356,19 @@ Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di
 <button id="openBtn">▲ Menu</button>
 </div>
 
+<dialog id="saveDlg"><div class="in">
+<h3>Salva la cella in archivio</h3>
+<p class="note" id="svInfo"></p>
+<div class="row"><div><label for="svNome">Nome sito *</label><input id="svNome"></div><div><label for="svCgi">CGI *</label><input id="svCgi" placeholder="222-01-12345-6789"></div></div>
+<div class="row"><div><label for="svOp">Operatore *</label><select id="svOp"><option value="">— scegli —</option><option>TIM</option><option>Vodafone</option><option>WindTre</option><option>Iliad</option><option>Altro</option></select></div>
+<div><label for="svTec">Tecnologia *</label><select id="svTec"><option value="">— scegli —</option><option>2G</option><option>3G</option><option>4G</option><option>5G</option></select></div></div>
+<div class="row"><div><label for="svLac">LAC / TAC</label><input id="svLac" inputmode="numeric"></div><div><label for="svCi">Cell ID / ECI</label><input id="svCi" inputmode="numeric"></div></div>
+<label for="svInd">Indirizzo e comune</label><input id="svInd" placeholder="Via…, Comune (PG)">
+<div class="row"><div><label for="svH">Altezza antenna m *</label><input id="svH" inputmode="decimal"></div><div><label for="svAz">Azimut ° (riferimento)</label><input id="svAz" inputmode="decimal"></div></div>
+<div class="row"><div><label for="svBw">Apertura ° (riferimento)</label><input id="svBw" inputmode="decimal"></div><div></div></div>
+<div class="st" id="svErr" style="color:#a3121b"></div>
+<div class="dlgfoot"><div class="btns"><button class="btn sec" id="svNo">Annulla</button><button class="btn" id="svOk">Salva in archivio</button></div></div>
+</div></dialog>
 <dialog id="msgDlg"><div class="in"><h3 id="msgT"></h3><div id="msgB" style="font-size:14px;white-space:pre-line"></div><button class="btn" id="msgOk">Ho capito</button></div></dialog>
 <dialog id="dlg"><div class="in">
 <h3>Importa celle</h3>
@@ -608,6 +627,7 @@ async function refreshDemList(){
  dem10();drawDemLayer();renderDemList()}
 function renderDemList(){
  const q=$('demQ').value.trim().toLowerCase();
+ $('demDelAll').hidden=!demMetas.length;
  if(!demMetas.length){$('demSum').innerHTML='<div class="card" style="border-color:#cfe3f5;background:#f2f7fc">Nessun DEM caricato su questo dispositivo.<br><span class="k">Il calcolo usa il DEM online a 30 m. Aggiungi i tuoi file per una precisione maggiore.</span></div>';$('demBox').hidden=true;return}
  $('demBox').hidden=false;
  const res=[...new Set(demMetas.map(m=>resM(m).toFixed(0)))].sort((a,b)=>a-b).join('/'),km=demMetas.reduce((a,m)=>a+(m.area||0),0);
@@ -631,9 +651,10 @@ function demDetail(m){const rg=regionsOf(m);
  <div class="btns"><button class="btn sec" data-dv="${esc(m.id)}">Vedi sulla mappa</button><button class="btn sec" data-dd="${esc(m.id)}">Elimina</button></div></div>`}
 const fitTo=(ll)=>{if(!ll.length)return;const b=L.latLngBounds(ll);setTimeout(()=>map.fitBounds(b,{...fpad(30),maxZoom:14}),50)};
 $('demReg').onchange=()=>{$('demReg').dataset.touched='1';renderDemList();drawDemLayer();fitTo(demDrawn.flatMap(polyOf))};
-let demQt;$('demQ').oninput=()=>{renderDemList();clearTimeout(demQt);demQt=setTimeout(()=>{drawDemLayer();fitTo(demDrawn.flatMap(polyOf))},400)};
+let demQt;$('demDelAll').onclick=async e=>{const n=demMetas.length;if(!n)return;if(!confirm2(e.currentTarget,`Tocca di nuovo: elimino ${n} DEM`))return;await idb.clear('demmeta');await idb.clear('demdata');demMem.clear();await refreshDemList();impSt(`Eliminati ${n} DEM.`)};
+$('demQ').oninput=()=>{renderDemList();clearTimeout(demQt);demQt=setTimeout(()=>{drawDemLayer();fitTo(demDrawn.flatMap(polyOf))},400)};
 $('demList').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.g){d.open?demOpen.add(d.dataset.g):demOpen.delete(d.dataset.g)}},true);
-const confirm2=(b,txt)=>{if(b.dataset.c==='1')return true;const o=b.textContent;b.dataset.c='1';b.textContent=txt;setTimeout(()=>{b.dataset.c='';b.textContent=o},4000);return false};
+const confirm2=(b,txt)=>{if(b.dataset.c==='1'){clearTimeout(b._ct);b.dataset.c='';b.classList.remove('armed');if(b._o!=null)b.textContent=b._o;return true}b._o=b.textContent;b.dataset.c='1';b.classList.add('armed');b.textContent=txt;b._ct=setTimeout(()=>{b.dataset.c='';b.classList.remove('armed');b.textContent=b._o},4000);return false};
 $('demList').onclick=async e=>{const b=e.target.closest('[data-dt],[data-dv],[data-dd],[data-gd],[data-more]');if(!b)return;e.preventDefault();
  if(b.dataset.dt){demDet=demDet===b.dataset.dt?null:b.dataset.dt;return renderDemList()}
  if(b.dataset.more){demMore[b.dataset.more]=(demMore[b.dataset.more]||1)+1;demOpen.add(b.dataset.more);return renderDemList()}
@@ -879,7 +900,7 @@ $('dlgOk').onclick=async()=>{
  $('cellSt').textContent=`✓ ${out.length} celle ${rep?'importate (archivio sostituito)':'importate o aggiornate'}${dup?` · ${dup} doppie eliminate`:''}${varGroups.length?` · ⚠ ${varGroups.length} CGI con varianti`:''}${bad?` · ✗ ${bad} righe scartate`:''}`;
  if(backToCell&&out.length){backToCell=false;setTimeout(()=>{go(2);setMode('a');$('q').focus()},800)}
 };
-$('btnCellDel').onclick=async()=>{if($('btnCellDel').dataset.c!=='1'){$('btnCellDel').dataset.c='1';$('btnCellDel').textContent='Tocca di nuovo per confermare';setTimeout(()=>{$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio'},4000);return}await idb.clear('celle');$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio';loadCells()};
+$('btnCellDel').onclick=async e=>{if(!confirm2(e.currentTarget,'Tocca di nuovo: elimino TUTTE le celle'))return;await idb.clear('celle');loadCells();$('cellSt').textContent='Archivio celle svuotato.'};
 $('btnCellExp').onclick=()=>{if(!CELLS.length)return;const k=['nome','cgi','lac','ci','op','tec','ind','lat','lon','az','h','bw'];const ex=[...new Set(CELLS.flatMap(c=>Object.keys(c.extra||{})))];const q=v=>{v=v??'';v=typeof v==='number'&&!isFinite(v)?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};saveFile('archivio_celle.csv',[[...k,...ex.map(x=>'orig_'+x)].map(q).join(';'),...CELLS.map(c=>[...k.map(x=>q(c[x])),...ex.map(x=>q((c.extra||{})[x]))].join(';'))].join('\n'),'text/csv')};
 const digits=s=>String(s||'').replace(/\D/g,'');
 function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=/[g-z]/i.test(q)?'':digits(q);
@@ -888,7 +909,7 @@ function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=/[
 function showHits(list){$('hits').innerHTML=list.map((c,i)=>`<div class="hit"><span>${c.nvar>1?'<span class="vtag">variante '+((String(c.id).split('#')[1])||1)+' di '+c.nvar+'</span> ':''}<b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||(c.lac+'-'+c.ci))} · az ${isFinite(c.az)?c.az:'?'}° · ${esc(c.ind||'')}</span><button data-h="${i}">Usa</button></div>`).join('')||(CELLS.length?'<div class="note">Nessuna cella trovata.</div>':'');$('hits')._l=list}
 $('q').oninput=()=>showHits(findCells($('q').value));
 $('hits').onclick=e=>{const i=e.target.dataset.h;if(i!==undefined)useCell($('hits')._l[i])};
-function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard();else tagVis();if(typeof updCellVis==='function')try{updCellVis()}catch{}}
+function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard();else tagVis();if(parsePos($('pos').value))updPos(false);if(typeof updCellVis==='function')try{updCellVis()}catch{}}
 $('cellMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
 let backToCell=false;
 $('btnGoImport').onclick=()=>{backToCell=true;setDataMode('c');go(5)};
@@ -912,14 +933,29 @@ function useCell(c){selCell=c;
  applySuggest(c);
  $('hits').innerHTML='';$('q').value='';updPos(true);renderCard();try{drawCellLayer()}catch{}
 }
-$('btnSaveCell').onclick=async()=>{
- const p=parsePos($('pos').value);if(!p){$('runSt').textContent='Inserisci prima le coordinate';return}
- const c={nome:$('name').value.trim(),cgi:$('cgi').value.trim(),lac:'',ci:'',op:'',tec:'',ind:'',lat:p[0],lon:p[1],az:$('omni').checked?NaN:num($('az').value),h:num($('hA').value),bw:num($('bw').value)};
- if(editCell){if(!isFinite(c.az)&&!$('omni').checked)c.az=editCell.az;if(!isFinite(c.bw))c.bw=editCell.bw}
- if(editCell){Object.assign(c,{lac:editCell.lac,ci:editCell.ci,op:editCell.op,tec:editCell.tec,ind:editCell.ind,extra:editCell.extra});if(c.cgi===editCell.cgi)c.id=editCell.id}
- c.id=c.id||c.cgi||[c.nome,p[0].toFixed(5),p[1].toFixed(5),c.az].join('|');
- if(editCell&&editCell.id!==c.id)await idb.del('celle',editCell.id);editCell=null;
- await idb.put('celle',c);await loadCells();selCell=c;$('posUtm').textContent+=' · salvata in archivio';
+$('btnSaveCell').onclick=()=>{
+ const p=parsePos($('pos').value);if(!p){$('posUtm').textContent='Inserisci prima le coordinate o tocca la mappa';return}
+ const e=editCell||{},v=tagVals();
+ $('svInfo').textContent=`Posizione: ${p[0].toFixed(6)}, ${p[1].toFixed(6)} · ${fmtUTM(p[0],p[1])}. Completa i dati mancanti (* obbligatori).`;
+ $('svNome').value=$('name').value.trim()||e.nome||'';$('svCgi').value=$('cgi').value.trim()||e.cgi||'';
+ $('svOp').value=e.cgi||e.op?opOf(e):'';if($('svOp').value==='')$('svOp').value='';const tg=e.tec?tecOf(e):'';$('svTec').value=['2G','3G','4G','5G'].includes(tg)?tg:'';
+ $('svLac').value=e.lac||'';$('svCi').value=e.ci||'';$('svInd').value=e.ind||'';$('svH').value=$('hA').value||'';
+ $('svAz').value=v.omni||!isFinite(v.az)?(isFinite(e.az)?e.az:''):+v.az.toFixed(1);$('svBw').value=isFinite(v.bw)?+v.bw.toFixed(1):(isFinite(e.bw)?e.bw:'');
+ $('svErr').textContent='';$('saveDlg').showModal();
+ // operatore dedotto dal CGI mentre lo scrivi
+ $('svCgi').oninput=()=>{const v=$('svCgi').value;if(!$('svOp').value){const o=opOf({cgi:v});if(o!=='Altro')$('svOp').value=o}const m=v.match(/^\s*222\D+\d{1,3}\D+(\d+)\D+(\d+)\s*$/);if(m){if(!$('svLac').value)$('svLac').value=m[1];if(!$('svCi').value)$('svCi').value=m[2]}};$('svCgi').oninput();
+};
+$('svNo').onclick=()=>$('saveDlg').close();
+$('svOk').onclick=async()=>{
+ const p=parsePos($('pos').value),m=[];
+ if(!$('svNome').value.trim())m.push('nome sito');if(!$('svCgi').value.trim())m.push('CGI');if(!$('svOp').value)m.push('operatore');if(!$('svTec').value)m.push('tecnologia');if(!(num($('svH').value)>0))m.push('altezza antenna');
+ if(m.length){$('svErr').textContent='Mancano: '+m.join(', ');return}
+ const c={nome:$('svNome').value.trim(),cgi:$('svCgi').value.trim(),lac:$('svLac').value.trim(),ci:$('svCi').value.trim(),op:$('svOp').value,tec:$('svTec').value,ind:$('svInd').value.trim(),lat:p[0],lon:p[1],az:num($('svAz').value),h:num($('svH').value),bw:num($('svBw').value),extra:(editCell&&editCell.extra)||{}};
+ c.key=(digits(c.cgi)||c.nome)+'|'+opOf(c);c.id=c.key;
+ const old=CELLS.filter(x=>x.id===c.id||(editCell&&x.id===editCell.id));for(const o of old)await idb.del('celle',o.id);
+ askPersist();await idb.put('celle',c);editCell=null;$('saveDlg').close();
+ $('name').value=c.nome;$('cgi').value=c.cgi;$('hA').value=c.h;await loadCells();selCell=c;
+ $('posUtm').textContent=`${p[0].toFixed(6)}, ${p[1].toFixed(6)} · ${fmtUTM(p[0],p[1])} · ✓ salvata in archivio${old.length?' (aggiornata)':''}`;
 };
 
 // =================== tagliandino ===================
@@ -945,18 +981,22 @@ const parseTag=()=>{
 
 // =================== posizione SRB ===================
 let picking=false,srbMk=null,meMk=null;
+function manualMoved(){if($('cellMode').classList.contains('m')&&!editCell&&selCell){selCell=null;$('cgi').value=''}}
 function updPos(fly){
  const p=parsePos($('pos').value);
  if(!p){$('posUtm').textContent='';return}
  $('posUtm').textContent=`${p[0].toFixed(6)}, ${p[1].toFixed(6)} · ${fmtUTM(p[0],p[1])}`;
- if(srbMk)srbMk.remove();srbMk=L.circleMarker(p,{radius:8,color:'#000',weight:2,fillColor:'#ffe600',fillOpacity:1}).addTo(map).bindTooltip('Antenna');
+ const man=$('cellMode').classList.contains('m');
+ if(srbMk)srbMk.remove();
+ srbMk=L.marker(p,{draggable:man,autoPan:true,icon:L.divIcon({className:'antIco'+(man?' drag':''),html:'<span></span>',iconSize:[man?34:20,man?34:20],iconAnchor:[man?17:10,man?17:10]})}).addTo(map).bindTooltip(man?'Antenna – tieni premuto e trascina per spostarla':'Antenna');
+ if(man){srbMk.on('dragstart',()=>srbMk.closeTooltip());srbMk.on('dragend',()=>{manualMoved();const q=srbMk.getLatLng();$('pos').value=q.lat.toFixed(6)+', '+q.lng.toFixed(6);updPos(false);try{angInfo()}catch{}})}
  if(fly)map.setView(p,Math.max(map.getZoom(),12));
 }
-$('pos').onchange=()=>updPos(true);
+$('pos').onchange=()=>{manualMoved();updPos(true)};
 $('btnPick').onclick=()=>{picking=!picking;$('btnPick').classList.toggle('on',picking);$('btnPick').textContent=picking?'Ora tocca la mappa…':'Tocca la mappa per posizionare l\'antenna';if(picking)showMap(true)};
 map.on('click',e=>{
  const p=e.latlng;
- if(picking){picking=false;$('btnPick').classList.remove('on');$('btnPick').textContent='Tocca la mappa per posizionare l\'antenna';$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
+ if(picking){picking=false;$('btnPick').classList.remove('on');$('btnPick').textContent='Tocca la mappa per posizionare l\'antenna';manualMoved();$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
  let h=`<b>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</b><br>${fmtUTM(p.lat,p.lng)}`;
  for(const r of results.filter(r=>r.on)){const v=r.at(p.lat,p.lng);const d=distLL(r.lat,r.lon,p.lat,p.lng);
   h+=`<br><span style="color:${r.col}">■</span> ${esc(r.name)}: ${(d/1000).toFixed(2)} km, az ${brgLL(r.lat,r.lon,p.lat,p.lng).toFixed(0)}° – ${v===2?'<b>IN VISTA</b>':v===4?'<b>in vista (lobo laterale)</b>':v===1?'non in vista':v===3?'DEM mancante':'fuori settore'}`}
