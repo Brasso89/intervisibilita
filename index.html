@@ -37,6 +37,7 @@ textarea{height:64px;font-size:13px}
 .bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:6px}
 .bar div{height:100%;width:0;background:var(--red)}
 .res{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.res .rsel{width:22px;height:22px;flex:none;accent-color:var(--red)}
 .res i{width:14px;height:14px;border-radius:3px;flex:none}
 .res span{flex:1}
 .res button,.hit button{border:0;background:#e9e9e9;border-radius:6px;padding:7px 9px;font-size:13px;cursor:pointer}
@@ -50,6 +51,11 @@ details summary{cursor:pointer;font-weight:600;color:var(--red);font-size:14px}
 #diag{display:none;position:absolute;z-index:2000;left:8px;right:8px;top:8px;background:#fff3cd;color:#5c4400;border:1px solid #e0c060;border-radius:8px;padding:10px;font-size:14px}
 #toggle{position:absolute;z-index:1000;right:10px;bottom:24px;display:none;background:var(--red);color:#fff;border:0;border-radius:22px;padding:11px 15px;font-weight:600;box-shadow:0 2px 8px #0005}
 dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:90vh}
+#dlg{width:min(760px,96vw);max-height:94vh}
+#dlg .in{max-height:94vh;padding-bottom:0}
+.dlgfoot{position:sticky;bottom:0;background:#fff;padding:8px 0 12px;margin-top:8px;border-top:1px solid #eee;z-index:2}
+#dlg .map2{grid-template-columns:1fr 1.4fr}
+@media(min-width:700px){#dlg .map2{grid-template-columns:repeat(2,minmax(0,1fr) minmax(0,1.3fr))}}
 dialog .in{padding:14px;overflow:auto;max-height:80vh}
 dialog h3{margin:0 0 8px}
 .map2{display:grid;grid-template-columns:1fr 1.3fr;gap:6px;align-items:center;font-size:13px}
@@ -59,12 +65,24 @@ header h1 small{font-weight:400;opacity:.85;font-size:13px;margin-left:6px}
 select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 #steps button:disabled{opacity:.35}
 #demSec,#cellSec{scroll-margin-top:96px}
+#gate{position:fixed;inset:0;z-index:9000;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#gate .gin{max-width:420px;width:100%;text-align:center}
+#gate img{filter:drop-shadow(0 2px 6px #0006)}
+#gate h1{font-size:26px;margin:12px 0 6px}
+#gate p{font-size:16px;line-height:1.45}
+#gate .btn{background:#fff;color:var(--red);font-size:18px;min-height:52px;margin-top:16px}
+#gate .btn.sec{background:#ffffff26;color:#fff}
+#gate .gs{font-size:14px;opacity:.92}
+#gate .gok{background:#fff;color:#1a7f37;border-radius:12px;padding:14px;font-weight:600}
+#gate .gsteps{text-align:left;background:#ffffff1f;border-radius:12px;padding:14px 14px 14px 34px;font-size:16px;line-height:1.6;margin:16px 0 8px}
+#gate .ico{display:inline-block;border:1.5px solid #fff;border-radius:5px;padding:0 4px;font-size:13px}
 .srcs{display:grid;gap:8px}
 .src{display:grid;grid-template-columns:28px 1fr;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px}
 .src>b{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
 .src strong{font-size:14px}.src .btn{margin-top:6px}
 .sw{display:grid;grid-template-columns:1fr 1fr;background:#eee;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
 .sw button{border:0;background:transparent;border-radius:8px;min-height:40px;font:600 14px system-ui,sans-serif;color:#555;cursor:pointer}
+.sw button{-webkit-tap-highlight-color:transparent}
 .sw button.on{background:var(--red);color:#fff;box-shadow:0 1px 3px #0003}
 .card{border:2px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;background:#fff8f8}
 .card b{font-size:15px}.card .k{color:var(--mut);font-size:12px}
@@ -156,6 +174,17 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 </style>
 </head>
 <body>
+<div id="gate" hidden>
+<div class="gin">
+<img src="logo-v2.png" alt="" width="96" height="96">
+<h1>TAS · Intervisibilità</h1>
+<p>Sul telefono l'app va installata: funziona anche senza campo e conserva in modo sicuro archivio celle e DEM.</p>
+<div id="gateAndroid" hidden><button class="btn" id="gateInstall">Installa l'app</button><p class="gs" id="gateWait">Se il pulsante non risponde: menu <b>⋮</b> del browser → <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</p></div>
+<div id="gateIOS" hidden><ol class="gsteps"><li>Tocca <b>Condividi</b> <span class="ico">⬆︎</span> nella barra di Safari</li><li>Scegli <b>Aggiungi alla schermata Home</b></li><li>Tocca <b>Aggiungi</b>, poi apri l'app dall'icona TAS</li></ol><p class="gs">Su iPhone funziona solo da <b>Safari</b>.</p></div>
+<div id="gateOther" hidden><ol class="gsteps"><li>Apri il menu del browser (<b>⋮</b> o <b>≡</b>)</li><li>Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b></li><li>Apri l'app dall'icona TAS</li></ol></div>
+<div id="gateInApp" hidden><p class="gs">Stai usando il browser interno di un'altra app (WhatsApp, Facebook…). Apri il link in <b>Chrome</b> (Android) o <b>Safari</b> (iPhone) per installarla.</p><button class="btn sec" id="gateCopy">Copia il link</button></div>
+<div id="gateDone" hidden><p class="gok">✓ App installata. Chiudi questa pagina e aprila dall'icona <b>TAS</b> sulla schermata Home.</p></div>
+</div></div>
 <div id="app">
 <div id="dropOv" hidden><div><b>Rilascia qui i file</b><br>DEM (.tif, .asc, .zip) oppure archivio celle (.csv, .xlsx)</div></div>
 <div id="map"><div id="diag"></div></div>
@@ -247,19 +276,22 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 
 <div class="scr" data-s="4">
 <section>
-<h2>Risultati</h2>
+<h2>Calcolo attuale</h2>
 <div id="list"><div class="note">Nessun calcolo ancora.</div></div>
 <button class="btn sec" data-go="2">+ Calcola un'altra cella</button>
+<details class="dgrp" id="histBox"><summary><span><b id="histT">Storico calcoli</b></span></summary><div style="padding:4px 10px 10px"><div id="hist"></div>
+<button class="btn sec" id="histClr">Svuota storico</button></div></details>
 </section>
 <section>
 <h2>Esporta</h2>
-<label for="datum">Datum per GeoTIFF</label>
-<select id="datum"><option value="326">WGS84 / UTM (EPSG 326xx)</option><option value="258">ETRS89 / UTM (EPSG 258xx)</option></select>
-<button class="btn" id="btnTif">GeoTIFF per Global Mapper</button>
-<div class="btns">
-<button class="btn sec" id="btnKml">KML</button>
-<button class="btn sec" id="btnGeo">GeoJSON</button>
-</div>
+<div id="datumBox"><label for="datum">Datum per GeoTIFF</label>
+<select id="datum"><option value="326">WGS84 / UTM (EPSG 326xx)</option><option value="258">ETRS89 / UTM (EPSG 258xx)</option></select></div>
+<div class="note" id="expSel"></div>
+<label>Formato</label>
+<div class="sw" id="expFmt" style="grid-template-columns:repeat(4,1fr)"><button data-f="pdf">PDF A4</button><button data-f="tif" class="on">GeoTIFF</button><button data-f="kml">KML</button><button data-f="geo">GeoJSON</button></div>
+<div class="note" id="expFmtInfo">GeoTIFF in UTM per Global Mapper.</div>
+<div class="btns"><button class="btn" id="btnShare">Condividi</button><button class="btn sec" id="btnSave">Salva sul dispositivo</button></div>
+<div hidden><button id="btnPdf"></button><button id="btnTif"></button><button id="btnKml"></button><button id="btnGeo"></button></div>
 <div class="st" id="expSt"></div>
 </section>
 </div>
@@ -323,11 +355,9 @@ Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di
 <h3>Importa celle</h3>
 <p class="note" id="dlgInfo"></p>
 <div id="dlgMap" class="map2"></div>
-<label>Cosa fare con le celle già in archivio</label>
-<div class="sw" id="impMode"><button data-m="add" class="on">Aggiungi / aggiorna</button><button data-m="rep">Sostituisci tutto</button></div>
 <label for="dlgFuso">Fuso per coordinate UTM senza fuso</label>
 <select id="dlgFuso"><option value="33">33</option><option value="32">32</option></select>
-<div class="btns"><button class="btn sec" id="dlgNo">Annulla</button><button class="btn" id="dlgOk">Importa</button></div>
+<div class="dlgfoot"><div class="sw" id="impMode"><button data-m="add" class="on">Aggiungi / aggiorna</button><button data-m="rep">Sostituisci tutto</button></div><div class="btns"><button class="btn sec" id="dlgNo">Annulla</button><button class="btn" id="dlgOk">Importa</button></div></div>
 </div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -408,12 +438,12 @@ function parsePos(t){
 
 function parse1(t){const m=String(t).match(/(\d{1,3})\s*[°º:\s]\s*(\d{1,2})\s*['’′:\s]\s*(\d{1,2}(?:[.,]\d+)?)/);if(m)return(+m[1])+(+m[2])/60+num(m[3])/3600;return num(t)}
 // =================== IndexedDB ===================
-const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('tas-intervisibilita',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('celle',{keyPath:'id'});d.createObjectStore('demmeta',{keyPath:'id'});d.createObjectStore('demdata',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('tas-intervisibilita',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['celle','demmeta','demdata','risultati'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const run=async(s,m,f)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(s,m),st=t.objectStore(s);const q=f(st);t.oncomplete=()=>res(q&&'result'in q?q.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
  return{all:s=>run(s,'readonly',st=>st.getAll()),get:(s,k)=>run(s,'readonly',st=>st.get(k)),put:(s,v)=>run(s,'readwrite',st=>{(Array.isArray(v)?v:[v]).forEach(x=>st.put(x))}),del:(s,k)=>run(s,'readwrite',st=>{st.delete(k)}),clear:s=>run(s,'readwrite',st=>{st.clear()})};
 })();
 const loadLib=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Impossibile caricare '+src));document.head.appendChild(s)});
-const LIB={geotiff:'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',fflate:'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js'};
+const LIB={jspdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',geotiff:'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',fflate:'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js'};
 
 // =================== mappa ===================
 const mq=matchMedia('(max-width:760px)');
@@ -858,12 +888,13 @@ function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=/[
 function showHits(list){$('hits').innerHTML=list.map((c,i)=>`<div class="hit"><span>${c.nvar>1?'<span class="vtag">variante '+((String(c.id).split('#')[1])||1)+' di '+c.nvar+'</span> ':''}<b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||(c.lac+'-'+c.ci))} · az ${isFinite(c.az)?c.az:'?'}° · ${esc(c.ind||'')}</span><button data-h="${i}">Usa</button></div>`).join('')||(CELLS.length?'<div class="note">Nessuna cella trovata.</div>':'');$('hits')._l=list}
 $('q').oninput=()=>showHits(findCells($('q').value));
 $('hits').onclick=e=>{const i=e.target.dataset.h;if(i!==undefined)useCell($('hits')._l[i])};
-function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard();if(typeof updCellVis==='function')try{updCellVis()}catch{}}
+function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard();else tagVis();if(typeof updCellVis==='function')try{updCellVis()}catch{}}
 $('cellMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
 let backToCell=false;
 $('btnGoImport').onclick=()=>{backToCell=true;setDataMode('c');go(5)};
 let selCell=null;
-function renderCard(){
+function tagVis(){const a=$('cellMode').classList.contains('a');$('tagBox').hidden=a&&!(selCell&&parsePos($('pos').value))}
+function renderCard(){tagVis();
  $('noCells').hidden=CELLS.length>0;$('qBox').hidden=!CELLS.length;$('cellSt2').hidden=!CELLS.length;
  const p=parsePos($('pos').value);
  if(!selCell||!p){$('selCard').innerHTML=CELLS.length?'<div class="note">Cerca e tocca "Usa" sulla cella indicata dal tagliandino.</div>':'';return}
@@ -1032,8 +1063,9 @@ $('btnRun').onclick=async()=>{
   const col='#00b050';let nv=0,nm=0,nt=0,nl=0;for(const v of out.vis){if(v===2)nv++;if(v===4)nl++;if(v===3)nm++;if(v)nt++}const miss=nt?nm/nt:0;
   const name=$('name').value.trim()||$('cgi').value.trim()||('Cella '+(results.length+1));
   const r={miss,name,cgi:$('cgi').value.trim(),lat,lon,az,bw,side,R,hA,hT,k,conv,src,areaL:nl*cell*cell/1e6,z0:out.z0,G,vis:out.vis,col,area:nv*cell*cell/1e6,on:true,date:new Date()};
-  r.at=(la,lo)=>{const[e,nn2]=toUTM(la,lo,epsg),i=Math.floor((e-E0)/cell),j=Math.floor((N0-nn2)/cell);return i<0||j<0||i>=Wd||j>=Hd?0:r.vis[j*Wd+i]};
-  drawResult(r);results.push(r);renderList();
+  r.id='r'+Date.now();r.sel=true;attachAt(r);
+  for(const o of results){o.cur=false;if(o.on){o.on=false;o.grp&&o.grp.remove()}o.sel=false}r.cur=true;
+  drawResult(r);results.push(r);renderList();saveResult(r);
   if(miss>0.001)diag(`Attenzione: manca il DEM per il ${(miss*100).toFixed(1)}% dell'area (tratteggio grigio). Lì e dietro quelle zone il risultato non è affidabile: collegati alla rete o scarica la regione confinante.`,12000);
   st(`${miss>0.001?'⚠ DEM mancante '+(miss*100).toFixed(1)+'% · ':''}Fatto: ${r.area.toFixed(2)} km² in vista${side?' + '+r.areaL.toFixed(2)+' km² nei lobi laterali':''} · celle ${cell} m · quota antenna ${r.z0.toFixed(0)} m s.l.m. · DEM: ${src.join(', ')}`,1);
   go(4);showMap(true);
@@ -1041,6 +1073,11 @@ $('btnRun').onclick=async()=>{
  finally{running=false;$('btnRun').disabled=false}
 };
 
+function attachAt(r){const{E0,N0,cell,Wd,Hd,epsg}=r.G;r.at=(la,lo)=>{const[e,n2]=toUTM(la,lo,epsg),i=Math.floor((e-E0)/cell),j=Math.floor((N0-n2)/cell);return i<0||j<0||i>=Wd||j>=Hd?0:r.vis[j*Wd+i]}}
+const RKEYS=['id','name','cgi','lat','lon','az','bw','side','R','hA','hT','k','conv','src','z0','G','vis','col','area','areaL','miss','date'];
+function saveResult(r){const o={};for(const k of RKEYS)o[k]=r[k];idb.put('risultati',o).catch(()=>{})}
+async function loadResults(){const a=await idb.all('risultati').catch(()=>[]);a.sort((x,y)=>new Date(x.date)-new Date(y.date));
+ for(const o of a){if(results.some(r=>r.id===o.id))continue;const r={...o,date:new Date(o.date),on:false,sel:false,cur:false};attachAt(r);results.unshift(r)}renderList()}
 function drawResult(r){
  const{E0,N0,cell,Wd,Hd,epsg}=r.G,E1=E0+Wd*cell,N1=N0-Hd*cell;
  const cor=[[E0,N0],[E1,N0],[E0,N1],[E1,N1]].map(p=>fromUTM(p[0],p[1],epsg));
@@ -1064,19 +1101,31 @@ function drawResult(r){
  if(r.bw<360)L.polyline([[r.lat,r.lon],dest(r.lat,r.lon,r.az,r.R)],{color:r.col,weight:1.5}).addTo(grp);
  if(r.side&&r.bw<360){const s0=r.az-r.bw/2-r.side,ps=[[r.lat,r.lon]];for(let b=s0;b<=s0+r.bw+2*r.side+0.01;b+=Math.max(1,(r.bw+2*r.side)/60))ps.push(dest(r.lat,r.lon,b,r.R));ps.push([r.lat,r.lon]);L.polyline(ps,{color:LATCOL,weight:1.5,opacity:.9,dashArray:'4 6'}).addTo(grp)}
  L.circleMarker([r.lat,r.lon],{radius:7,color:'#000',weight:2,fillColor:r.col,fillOpacity:1}).bindTooltip(r.name).addTo(grp);
- grp.addTo(map);r.grp=grp;map.fitBounds(L.polyline(pts).getBounds(),{padding:[20,20]});
+ r.grp=grp;r.on=true;grp.addTo(map);map.fitBounds(L.polyline(pts).getBounds(),{padding:[20,20]});
 }
+function resRow(r){const i=results.indexOf(r),dt=r.date.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+ return`<div class="res"><input type="checkbox" class="rsel" data-s="${i}" ${r.sel?'checked':''} aria-label="Seleziona per esportare"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b> <span class="k">${dt}</span><br>${r.bw>=360?'360°':'az '+(+r.az.toFixed(1))+'° apert. '+(+r.bw.toFixed(1))+'°'+(r.side?' +'+r.side+'° lat.':'')}, ${r.R/1000} km, h ${r.hA}+${r.hT} m · ${r.area.toFixed(2)} km²${r.miss>0.001?' · <b style="color:#a3121b">⚠ DEM mancante '+(r.miss*100).toFixed(1)+'%</b>':''}</span><button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}" aria-label="Elimina">✕</button></div>`}
 function renderList(){
- $('list').innerHTML=results.length?results.map((r,i)=>`<div class="res"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b><br>${r.bw>=360?'360°':'az '+(+r.az.toFixed(1))+'° apert. '+(+r.bw.toFixed(1))+'°'+(r.side?' +'+r.side+'° lat.':'')}, ${r.R/1000} km, h ${r.hA}+${r.hT} m · ${r.area.toFixed(2)} km²${r.miss>0.001?' · <b style="color:#a3121b">⚠ DEM mancante '+(r.miss*100).toFixed(1)+'%</b>':''}</span><button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}">✕</button></div>`).join(''):'<div class="note">Nessun calcolo ancora.</div>';
+ const cur=results.filter(r=>r.cur),old=results.filter(r=>!r.cur).sort((a,b)=>b.date-a.date);
+ $('list').innerHTML=cur.length?cur.map(resRow).join(''):'<div class="note">Nessun calcolo in questa sessione.</div>';
+ $('hist').innerHTML=old.length?old.map(resRow).join(''):'<div class="note">Nessun calcolo salvato.</div>';
+ $('histT').textContent=`Storico calcoli (${old.length})`;$('histClr').hidden=!old.length;
+ const n=results.filter(r=>r.sel).length;$('expSel').textContent=n?`Da esportare: ${n} calcol${n===1?'o':'i'} selezionat${n===1?'o':'i'} (spunta ☑ accanto ai calcoli).`:'Spunta ☑ i calcoli da esportare.';
 }
-$('list').onclick=e=>{const t=e.target.dataset.t,d=e.target.dataset.d;
- if(t!==undefined){const r=results[t];r.on=!r.on;r.on?r.grp.addTo(map):r.grp.remove();renderList()}
- if(d!==undefined){results[d].grp.remove();results.splice(d,1);renderList()}};
+const onResClick=async e=>{const b=e.target;
+ if(b.classList.contains('rsel')){results[+b.dataset.s].sel=b.checked;renderList();return}
+ const t=b.dataset.t,d=b.dataset.d;
+ if(t!==undefined){const r=results[t];if(!r.grp)drawResult(r);else{r.on=!r.on;r.on?r.grp.addTo(map):r.grp.remove();if(r.on)map.fitBounds(r.grp.getLayers()[1].getBounds(),{padding:[20,20]})}renderList();if(r.on)showMap(true)}
+ if(d!==undefined){if(!confirm2(b,'?'))return;const r=results[d];r.grp&&r.grp.remove();results.splice(d,1);await idb.del('risultati',r.id).catch(()=>{});renderList()}};
+$('list').addEventListener('click',onResClick);$('hist').addEventListener('click',onResClick);
+$('histClr').onclick=async e=>{if(!confirm2(e.target,'Conferma: svuota storico'))return;for(const r of results.filter(r=>!r.cur)){r.grp&&r.grp.remove();await idb.del('risultati',r.id).catch(()=>{})}for(let k=results.length-1;k>=0;k--)if(!results[k].cur)results.splice(k,1);renderList()};
 
 // =================== esportazione ===================
 const stamp=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`};
 const safe=s=>String(s).replace(/[^\w\-]+/g,'_').slice(0,40);
+let collect=null;
 function saveFile(name,data,type){
+ if(collect){const b=data instanceof Blob?data:new Blob([data],{type});collect.push(new File([b],name,{type}));return}
  const blob=data instanceof Blob?data:new Blob([data],{type});
  if(isTouch&&navigator.canShare){const f=new File([blob],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>dl(blob,name));return}}
  dl(blob,name);
@@ -1103,7 +1152,7 @@ function geotiff(w,h,rgba,E0,N0,cell,epsgCode,deflate){
  return u8;
 }
 $('btnTif').onclick=async()=>{
- const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
+ const rs=results.filter(r=>r.sel);if(!rs.length)return $('expSt').textContent='Nessun calcolo selezionato: spunta ☑ quelli da esportare';
  try{if(!window.fflate)await loadLib(LIB.fflate)}catch(e){return $('expSt').textContent=e.message}
  for(const r of rs){
   const{E0,N0,cell,Wd,Hd,epsg}=r.G;
@@ -1113,7 +1162,7 @@ $('btnTif').onclick=async()=>{
   const code=+($('datum').value+epsg.slice(-2));
   const tif=geotiff(w,h,px,E0+i0*cell,N0-j0*cell,cell,code,a=>fflate.zlibSync(a,{level:6}));
   saveFile(`intervis_${safe(r.name)}_${stamp(r.date)}.tif`,new Blob([tif],{type:'image/tiff'}),'image/tiff');
-  await new Promise(s=>setTimeout(s,600));
+  if(!collect)await new Promise(s=>setTimeout(s,600));
  }
  $('expSt').textContent=`GeoTIFF in UTM ${rs[0].G.epsg.slice(-2)}N (EPSG ${$('datum').value}${rs[0].G.epsg.slice(-2)}): verde = in vista nel lobo principale, rosso = in vista nei lobi laterali, grigio = DEM mancante, trasparente = non in vista.`;
 };
@@ -1126,7 +1175,7 @@ function runs(r,val=2){
  return out;
 }
 $('btnKml').onclick=()=>{
- const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
+ const rs=results.filter(r=>r.sel);if(!rs.length)return $('expSt').textContent='Nessun calcolo selezionato: spunta ☑ quelli da esportare';
  const kc=c=>'99'+c.slice(5,7)+c.slice(3,5)+c.slice(1,3);
  let k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Intervisibilita ${stamp(new Date())}</name>`;
  rs.forEach((r,n)=>{
@@ -1143,7 +1192,7 @@ $('btnKml').onclick=()=>{
  saveFile(`intervisibilita_${stamp(new Date())}.kml`,k+'</Document></kml>','application/vnd.google-earth.kml+xml');
 };
 $('btnGeo').onclick=()=>{
- const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
+ const rs=results.filter(r=>r.sel);if(!rs.length)return $('expSt').textContent='Nessun calcolo selezionato: spunta ☑ quelli da esportare';
  const fc={type:'FeatureCollection',features:[]};
  for(const r of rs){const pr={nome:r.name,cgi:r.cgi,azimut:r.bw>=360?null:r.az,apertura:r.bw,raggio_km:r.R/1000,lobi_laterali_gradi:r.side||0,h_antenna:r.hA,h_ricevitore:r.hT,quota_srb:+r.z0.toFixed(1),cella_m:r.G.cell,dem:r.src.join(', '),area_km2:+r.area.toFixed(3),dem_mancante_pct:+(r.miss*100).toFixed(2),data:r.date.toISOString()};
   fc.features.push({type:'Feature',properties:{tipo:'antenna',...pr},geometry:{type:'Point',coordinates:[+r.lon.toFixed(7),+r.lat.toFixed(7)]}});
@@ -1159,7 +1208,7 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===scr));
  $('prev').style.visibility=scr>1&&scr<5?'visible':'hidden';
  $('next').textContent=scr===2?'Avanti: parametri ›':scr===3?'Calcola ›':scr===4?'Vedi mappa':scr===5?'Torna al calcolo':'Avanti: cella ›';
- if(scr===3)sumCell();if(scr===5)storInfo();{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;cellTemp=false;try{drawDemLayer();drawCellLayer()}catch{}$('panel').scrollTop=0;store.set('scr',scr)}
+ if(scr===3)sumCell();if(scr===5)storInfo();if(scr===4){if(!window.fflate)loadLib(LIB.fflate).catch(()=>{});if(!window.jspdf)loadLib(LIB.jspdf).catch(()=>{})}{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;cellTemp=false;try{drawDemLayer();drawCellLayer()}catch{}$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
 $('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
@@ -1225,17 +1274,121 @@ const askPersist=()=>{try{navigator.storage&&navigator.storage.persist&&navigato
 }
 
 window.__tas={cells:()=>cellDots.length,dem:()=>demDrawn?demDrawn.length:0};
+// =================== esporta: condividi / salva ===================
+let expF='tif';const FINFO={pdf:'PDF A4 con cartina, legenda e parametri: una pagina per ogni calcolo selezionato. Si apre e si stampa ovunque.',tif:'GeoTIFF in UTM per Global Mapper (un file per ogni calcolo visibile).',kml:'KML per Google Earth, GPS e Global Mapper.',geo:'GeoJSON per QGIS e Global Mapper.'};
+$('expFmt').onclick=e=>{const b=e.target.closest('button');if(!b)return;expF=b.dataset.f;$('expFmt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('expFmtInfo').textContent=FINFO[expF];$('datumBox').hidden=expF!=='tif'};
+if(!navigator.share)$('btnShare').hidden=true;
+async function buildFiles(){collect=[];try{await({pdf:$('btnPdf'),tif:$('btnTif'),kml:$('btnKml'),geo:$('btnGeo')})[expF].onclick()}finally{const f=collect;collect=null;return f}}
+$('btnSave').onclick=async()=>{const fs=await buildFiles();if(!fs.length)return;for(const f of fs){dl(f,f.name);await new Promise(r=>setTimeout(r,500))}$('expSt').textContent=`Salvato: ${fs.map(f=>f.name).join(', ')}`};
+$('btnShare').onclick=async()=>{
+ const fs=await buildFiles();if(!fs.length)return;
+ const rs=results.filter(r=>r.sel),txt=rs.map(r=>`Intervisibilità ${r.name}${r.cgi?' ('+r.cgi+')':''}: az ${r.bw>=360?'360°':(+r.az.toFixed(1))+'° apert. '+(+r.bw.toFixed(1))+'°'}, raggio ${r.R/1000} km, ${r.area.toFixed(2)} km² in vista`).join('\n');
+ const tries=[fs];
+ // alcuni Android non accettano .kml/.geojson: si riprova come .json o .txt mantenendo il nome
+ if(expF==='kml'||expF==='geo')tries.push(fs.map(f=>new File([f],f.name+(expF==='geo'?'.json':'.txt'),{type:expF==='geo'?'application/json':'text/plain'})));
+ for(const t of tries){if(navigator.canShare&&!navigator.canShare({files:t}))continue;
+  try{await navigator.share({files:t,title:'Intervisibilità TAS',text:txt});$('expSt').textContent=t===fs?'Condiviso.':`Condiviso come ${t[0].name}: chi lo riceve deve togliere l'estensione finale (${expF==='geo'?'.json':'.txt'}) per aprirlo.`;return}
+  catch(er){if(er&&er.name==='AbortError')return;}}
+ for(const f of fs){dl(f,f.name);await new Promise(r=>setTimeout(r,500))}
+ popup('Condivisione non disponibile per questo formato',`<div class="bad">Il telefono non permette di condividere direttamente i file ${expF==='kml'?'.kml':expF==='geo'?'.geojson':'.tif'}.</div><div class="ok">✓ Il file è stato salvato nei Download: in WhatsApp o Telegram allegalo come <b>Documento</b>.</div>`)};
+
+// =================== PDF A4 con cartina ===================
+const TILEURL={Satellite:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',Topografica:'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',Stradale:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
+const LABURL=['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}','https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'];
+const ATTR={Satellite:'Esri, Maxar, Earthstar Geographics',Topografica:'OpenTopoMap, OpenStreetMap',Stradale:'OpenStreetMap'};
+async function tileImg(u){const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;return createImageBitmap(await r.blob())}
+function sectorPts(r,extra=0){const pts=[];if(r.bw>=360||r.bw+2*(extra)>=360){for(let b=0;b<=360;b+=3)pts.push(dest(r.lat,r.lon,b,r.R))}else{pts.push([r.lat,r.lon]);const s0=r.az-r.bw/2-extra;for(let b=s0;b<=s0+r.bw+2*extra+0.01;b+=Math.max(1,(r.bw+2*extra)/90))pts.push(dest(r.lat,r.lon,b,r.R));pts.push([r.lat,r.lon])}return pts}
+async function mapCanvas(r,CW,CH){
+ // estensione: settore (con lobi laterali) + margine, adattata al rapporto CW:CH
+ const pts=sectorPts(r,r.side||0);let la0=Math.min(...pts.map(p=>p[0])),la1=Math.max(...pts.map(p=>p[0])),lo0=Math.min(...pts.map(p=>p[1])),lo1=Math.max(...pts.map(p=>p[1]));
+ let z=17,x0,y0,x1,y1;
+ for(;z>6;z--){[x0,y0]=toPx(la1,lo0,z);[x1,y1]=toPx(la0,lo1,z);const w=(x1-x0)*1.15,h=(y1-y0)*1.15;if(w<=CW&&h<=CH)break}
+ const cx=(x0+x1)/2,cy=(y0+y1)/2;x0=cx-CW/2;y0=cy-CH/2;
+ const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const g=cv.getContext('2d');g.fillStyle='#e8e8e8';g.fillRect(0,0,CW,CH);
+ const base=curBase||'Satellite',jobs=[],layers=[TILEURL[base],...(map.hasLayer(lab)?LABURL:[])];let failed=0;
+ const tx0=Math.floor(x0/256),ty0=Math.floor(y0/256),tx1=Math.floor((x0+CW)/256),ty1=Math.floor((y0+CH)/256);
+ for(const tpl of layers){const imgs=[];for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const u=tpl.replace('{z}',z).replace('{x}',tx).replace('{y}',ty);imgs.push(tileImg(u).then(im=>({im,tx,ty})).catch(()=>{failed++;return null}))}
+  for(const t of await Promise.all(imgs))if(t)g.drawImage(t.im,t.tx*256-x0,t.ty*256-y0)}
+ // risultato
+ const{E0,N0,cell,Wd,Hd,epsg}=r.G,f=fitGrid(x0,y0,x0+CW,y0+CH,(x,y)=>{const ll=toLL(x,y,z);return toUTM(ll[0],ll[1],epsg)});
+ const ov=g.getImageData(0,0,CW,CH),d=ov.data,cG=[0,176,80],cL=[224,27,27];
+ for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const[e,n]=f(x0+i+.5,y0+j+.5),a=Math.floor((e-E0)/cell),b=Math.floor((N0-n)/cell);if(a<0||b<0||a>=Wd||b>=Hd)continue;const v=r.vis[b*Wd+a];if(v!==2&&v!==4&&v!==3)continue;
+  const q=(j*CW+i)*4,c=v===2?cG:v===4?cL:[120,120,120],al=v===3?.35:.55;d[q]=d[q]*(1-al)+c[0]*al;d[q+1]=d[q+1]*(1-al)+c[1]*al;d[q+2]=d[q+2]*(1-al)+c[2]*al}
+ g.putImageData(ov,0,0);
+ const P=(la,lo)=>{const[x,y]=toPx(la,lo,z);return[x-x0,y-y0]};
+ const line=(ps,col,w,dash)=>{g.save();g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();ps.forEach((p,k)=>{const[x,y]=P(p[0],p[1]);k?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore()};
+ line(sectorPts(r),'#ffffff',5);line(sectorPts(r),'#00b050',2.5,[14,8]);
+ if(r.side&&r.bw<360){line(sectorPts(r,r.side),'#ffffff',4);line(sectorPts(r,r.side),'#e01b1b',2,[6,8])}
+ if(r.bw<360)line([[r.lat,r.lon],dest(r.lat,r.lon,r.az,r.R)],'#00b050',2);
+ const[ax,ay]=P(r.lat,r.lon);g.fillStyle='#ffe600';g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.arc(ax,ay,9,0,7);g.fill();g.stroke();
+ // scala
+ const mpp=40075016.686*Math.cos(rad(r.lat))/W(z)*1;let sl=[50,100,200,250,500,1000,2000,2500,5000,10000,20000].find(m=>m/mpp>CW*0.18)||20000;const sp=sl/mpp;
+ g.fillStyle='#ffffffdd';g.fillRect(14,CH-50,sp+28,38);g.fillStyle='#000';g.fillRect(28,CH-28,sp,6);g.fillStyle='#fff';g.fillRect(28+sp/2,CH-27,sp/2-1,4);
+ g.font='bold 20px sans-serif';g.fillStyle='#000';g.fillText(sl>=1000?(sl/1000)+' km':sl+' m',28,CH-34);
+ // nord
+ g.fillStyle='#ffffffdd';g.fillRect(CW-62,14,48,62);g.fillStyle='#000';g.beginPath();g.moveTo(CW-38,22);g.lineTo(CW-50,54);g.lineTo(CW-38,46);g.lineTo(CW-26,54);g.closePath();g.fill();g.font='bold 18px sans-serif';g.fillText('N',CW-44,72);
+ g.font='13px sans-serif';g.fillStyle='#ffffffcc';const at='© '+ATTR[base]+' · DEM: '+r.src.join(', ');const tw=g.measureText(at).width;g.fillRect(CW-tw-12,CH-22,tw+12,22);g.fillStyle='#333';g.fillText(at,CW-tw-6,CH-7);
+ return{cv,failed,z}}
+async function logoData(){try{const r=await fetch('logo-v2.png');const b=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch{return null}}
+$('btnPdf').onclick=async()=>{
+ const rs=results.filter(r=>r.sel);if(!rs.length)return $('expSt').textContent='Nessun calcolo selezionato: spunta ☑ quelli da esportare';
+ $('expSt').textContent='Preparo il PDF…';
+ try{if(!window.jspdf)await loadLib(LIB.jspdf)}catch{return $('expSt').textContent='Serve la connessione per creare il primo PDF'}
+ const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),logo=await logoData();let warn=0;
+ for(let n=0;n<rs.length;n++){const r=rs[n];if(n)doc.addPage();
+  $('expSt').textContent=`Preparo il PDF: pagina ${n+1} di ${rs.length}…`;
+  doc.setFillColor(163,18,27);doc.rect(0,0,210,22,'F');if(logo)doc.addImage(logo,'PNG',8,3,16,16);
+  doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Intervisibilità speditiva da cella telefonica',28,11);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text('Vigili del Fuoco · Topografia Applicata al Soccorso',28,17);
+  doc.setFontSize(9);doc.text(r.date.toLocaleString('it-IT'),202,17,{align:'right'});
+  const{cv,failed}=await mapCanvas(r,1800,1500);if(failed)warn++;
+  doc.addImage(cv.toDataURL('image/jpeg',0.85),'JPEG',10,26,190,158.3);doc.setDrawColor(60);doc.setLineWidth(.3);doc.rect(10,26,190,158.3);
+  let y=190;doc.setTextColor(0);doc.setFontSize(9);
+  const leg=[[0,176,80,'In vista – lobo principale'],[224,27,27,'In vista – lobi laterali'],[150,150,150,'DEM mancante']].filter((x,i)=>i===0||(i===1&&r.side)||(i===2&&r.miss>0.001));
+  let lx=10;for(const[a,b,c,t]of leg){doc.setFillColor(a,b,c);doc.rect(lx,y-3,5,4,'F');doc.text(t,lx+7,y);lx+=62}
+  doc.setFillColor(255,230,0);doc.setDrawColor(0);doc.circle(lx+2,y-1,1.8,'FD');doc.text('Antenna',lx+6,y);
+  y+=7;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(r.name+(r.cgi?'  ('+r.cgi+')':''),10,y);
+  y+=2;doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+  const [E,N]=toUTM(r.lat,r.lon,r.G.epsg);
+  const rows=[['Coordinate antenna',`${r.lat.toFixed(6)}, ${r.lon.toFixed(6)} (WGS84)`],['UTM '+r.G.epsg.slice(-2)+'N',`E ${E.toFixed(0)}   N ${N.toFixed(0)}`],['Quota suolo antenna',r.z0.toFixed(1)+' m s.l.m.'],
+   ['Azimut / apertura',r.bw>=360?'non indicato (360°)':`${(+r.az.toFixed(1))}° / ${(+r.bw.toFixed(1))}°  (da ${(((r.az-r.bw/2)%360+360)%360).toFixed(0)}° a ${((r.az+r.bw/2)%360).toFixed(0)}°)`],
+   ...(r.side?[['Lobi laterali',`+${r.side}° per lato`]]:[]),['Raggio del lobo',r.R/1000+' km'],['Altezza antenna / ricevitore',`${r.hA} m / ${r.hT} m`],
+   ['Curvatura terrestre',r.k>0?(r.k>1.3?'sì, rifrazione radio 4/3':r.k>1.1?'sì, rifrazione ottica 7/6':'sì, senza rifrazione'):'no'],
+   ['Area in vista',`${r.area.toFixed(2)} km²${r.side?'  +  '+r.areaL.toFixed(2)+' km² nei lobi laterali':''}`],['DEM e passo calcolo',`${r.src.join(', ')} · ${r.G.cell} m`],
+   ...(r.miss>0.001?[['ATTENZIONE',`DEM mancante sul ${(r.miss*100).toFixed(1)}% dell'area: risultato non affidabile in quelle zone`]]:[])];
+  for(const[k,v]of rows){y+=5.6;doc.setTextColor(90);doc.text(k,10,y);doc.setTextColor(0);doc.text(String(v),62,y,{maxWidth:138})}
+  doc.setFontSize(7.5);doc.setTextColor(110);
+  doc.text('Stima speditiva della visibilità radio diretta dall\'antenna (calcolo viewshed su DEM). Il telefono può agganciare la cella anche per riflessione o diffrazione fuori dalle zone colorate. Azimut e apertura dal tagliandino dell\'operatore.',10,287,{maxWidth:150});
+  doc.text(`Pag. ${n+1}/${rs.length}`,200,290,{align:'right'});
+ }
+ const blob=doc.output('blob');saveFile(`intervisibilita_${stamp(new Date())}.pdf`,blob,'application/pdf');
+ $('expSt').textContent=`PDF pronto: ${rs.length} pagin${rs.length===1?'a':'e'} A4.`+(warn?' La cartina di sfondo non era raggiungibile in parte: serve la connessione (o le zone già viste in precedenza).':'');
+};
+
+// =================== installazione obbligatoria su telefono ===================
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),isInApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|Telegram/i.test(ua);
+const needGate=()=>isTouch&&mq.matches&&!isStandalone()&&!/^(localhost|127\.)/.test(location.hostname);
+function gate(){if(!needGate()){$('gate').hidden=true;return}$('gate').hidden=false;
+ ['gateAndroid','gateIOS','gateOther','gateInApp','gateDone'].forEach(k=>$(k).hidden=true);
+ if(isInApp)$('gateInApp').hidden=false;else if(isIOS)$('gateIOS').hidden=false;else if(deferred)$('gateAndroid').hidden=false;else $('gateOther').hidden=false}
+$('gateInstall').onclick=async()=>{if(!deferred)return gate();deferred.prompt();const c=await deferred.userChoice;deferred=null;if(c.outcome==='accepted'){['gateAndroid','gateOther'].forEach(k=>$(k).hidden=true);$('gateDone').hidden=false}else gate()};
+$('gateCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('gateCopy').textContent='Link copiato ✓'}catch{$('gateCopy').textContent=location.href}};
+addEventListener('appinstalled',()=>{if(!$('gate').hidden){['gateAndroid','gateOther'].forEach(k=>$(k).hidden=true);$('gateDone').hidden=false}});
+matchMedia('(display-mode: standalone)').addEventListener?.('change',gate);
+
 // =================== PWA ===================
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false;if(!$('gate').hidden&&$('gateDone').hidden)gate()});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
+gate();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // =================== avvio ===================
 $('reg').value='';selReg(false);
 const KEEP=['kref','cellsz','datum'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
 setMode(store.get('cellmode')||'a');setAngMode(angMode,false);if(!$('bw').value)applySuggest(null);krefUpd();setDataMode(dataMode);go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
-refreshDemList();loadCells();
+refreshDemList();loadCells();loadResults();
 }
 </script>
 </body>
