@@ -76,7 +76,8 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 .drow a{flex:1;color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drow small{color:var(--mut)}
 .drow button,.dgrp summary button{border:0;background:#eee;border-radius:6px;min-width:34px;height:30px;font-size:13px;cursor:pointer}
-#demSum{font-size:14px;margin:8px 0 4px}#cellMode.a~#modeA,#cellMode.m~#modeM{display:block}
+#demSum{font-size:14px;margin:8px 0 4px}
+.ddet{background:#f7f9ff;border-top:1px dashed var(--line);padding:8px 10px;font-size:13px}.ddet .btns .btn{min-height:38px;margin-top:6px;font-size:14px}#cellMode.a~#modeA,#cellMode.m~#modeM{display:block}
 .bsel{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .bsel .seg{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 5px #0006;overflow:hidden}
 .bsel button{border:0;background:#fff;color:#222;font:600 13px system-ui,sans-serif;padding:0 11px;height:36px;cursor:pointer;white-space:nowrap}
@@ -247,8 +248,10 @@ Sistemi: UTM WGS84 / ETRS89 / RDN2008 / ED50, Gauss-Boaga, geografiche WGS84. Qu
 <div class="st" id="demImpSt" style="white-space:pre-line"></div>
 <label class="chk"><input type="checkbox" id="demShow" checked> Mostra copertura totale sulla mappa</label>
 <div id="demSum"></div>
-<input id="demQ" placeholder="Cerca file DEM per nome" aria-label="Cerca file DEM" autocomplete="off" hidden>
-<div id="demList"></div>
+<details id="demBox" class="dgrp" hidden><summary><span><b id="demBoxT">Elenco file caricati</b></span></summary>
+<div style="padding:4px 10px 10px">
+<div class="row"><div><label for="demReg">Regione</label><select id="demReg"></select></div><div><label for="demQ">Nome file</label><input id="demQ" placeholder="Cerca…" autocomplete="off"></div></div>
+<div id="demList"></div></div></details>
 <p class="note">Meglio importarli dal PC: i file sono grandi. Restano su questo dispositivo.</p>
 </section>
 <section class="note" id="infoSec">
@@ -495,36 +498,51 @@ function drawDemLayer(){demLayer.clearLayers();if(!demMetas.length){demLayer.rem
 function demPopup(m,ll){const rg=regionsOf(m);L.popup().setLatLng(ll||L.polygon(polyOf(m)).getBounds().getCenter()).setContent(`<b>${esc(m.name)}</b><br>${resM(m).toFixed(1)} m · ${esc(CRS_LABEL[m.epsg]||m.epsg)}${m.area?`<br>${m.area.toFixed(1)} km²`:''}${m.zmin!=null?` · quote ${m.zmin.toFixed(0)}–${m.zmax.toFixed(0)} m`:''}${rg.length?`<br>${esc(rg.join(', '))}`:''}${m.from?`<br><span style="color:#666">da ${esc(m.from)}</span>`:''}`).openOn(map)}
 function updDemVis(){const on=demMetas.length&&((scr===5&&dataMode==='d'&&demChk)||demTemp);on?demLayer.addTo(map):demLayer.remove();$('demShow').checked=demChk}
 function setDemShow(v){demTemp=v;updDemVis()}
-function regionsOf(m){if(!REGPOLY)return[];const p=polyOf(m),out=[];
+const regCache={};function regionsOf(m){if(!REGPOLY)return[];if(regCache[m.id])return regCache[m.id];return regCache[m.id]=regionsOf0(m)}
+function regionsOf0(m){const p=polyOf(m),out=[];
  for(const r of REG){if(!(m.bb[0]<r[3]&&m.bb[2]>r[1]&&m.bb[1]<r[4]&&m.bb[3]>r[2]))continue;const rg=ringsOf(r);if(!rg){out.push(r[0]);continue}
   let hit=false;for(let a=0;a<=6&&!hit;a++)for(let b=0;b<=6&&!hit;b++){const la=m.bb[0]+(m.bb[2]-m.bb[0])*a/6,lo=m.bb[1]+(m.bb[3]-m.bb[1])*b/6;if(inRings(rg,la,lo)&&inRings([p],la,lo))hit=true}
   if(hit)out.push(r[0])}return out}
 function coverage(r){const rg=ringsOf(r)||[[[r[1],r[2]],[r[3],r[2]],[r[3],r[4]],[r[1],r[4]]]];const ps=demMetas.map(polyOf);let n=0,c=0;
  for(let a=0;a<50;a++)for(let b=0;b<50;b++){const la=r[1]+(r[3]-r[1])*(a+.5)/50,lo=r[2]+(r[4]-r[2])*(b+.5)/50;if(!inRings(rg,la,lo))continue;n++;if(ps.some(p=>inRings([p],la,lo)))c++}
  return n?c/n:0}
-let demOpen=new Set();
+let demOpen=new Set(),demMore={},demDet=null;const PAGE=20;
 async function refreshDemList(){
  demMetas=await idb.all('demmeta').catch(()=>[]);demMetas.sort((a,b)=>(a.name>b.name?1:-1));
  dem10();drawDemLayer();renderDemList()}
 function renderDemList(){
- const q=$('demQ').value.trim().toLowerCase();$('demQ').hidden=demMetas.length<6;
- if(!demMetas.length){$('demSum').innerHTML='';$('demList').innerHTML='<div class="note">Nessun DEM importato.</div>';return}
+ const q=$('demQ').value.trim().toLowerCase();
+ if(!demMetas.length){$('demSum').innerHTML='<div class="note">Nessun DEM importato.</div>';$('demBox').hidden=true;return}
+ $('demBox').hidden=false;
  const res=[...new Set(demMetas.map(m=>resM(m).toFixed(0)))].sort((a,b)=>a-b).join('/'),km=demMetas.reduce((a,m)=>a+(m.area||0),0);
- const rgs=[...new Set(demMetas.flatMap(regionsOf))];
+ const rgs=[...new Set(demMetas.flatMap(regionsOf))].sort();
  $('demSum').innerHTML=`<b>${demMetas.length} file</b> · ${res} m · ${Math.round(km).toLocaleString('it-IT')} km²${rgs.length?' · '+esc(rgs.join(', ')):''}`;
- const groups={};for(const m of demMetas){if(q&&!m.name.toLowerCase().includes(q))continue;const g=m.from||'File singoli';(groups[g]=groups[g]||[]).push(m)}
+ // filtro regione: di default quella scelta, se ha DEM
+ const sel=$('demReg'),cur=sel.value,def=hasReg()&&rgs.includes(REG[$('reg').value][0])?REG[$('reg').value][0]:'';
+ sel.innerHTML='<option value="">Tutte</option>'+rgs.map(r=>`<option${r===(sel.dataset.touched?cur:def)?' selected':''}>${esc(r)}</option>`).join('');
+ const rf=sel.value;
+ const list=demMetas.filter(m=>(!q||m.name.toLowerCase().includes(q))&&(!rf||regionsOf(m).includes(rf)));
+ $('demBoxT').textContent=`Elenco file caricati (${rf||q?list.length+' di ':''}${demMetas.length})`;
+ const groups={};for(const m of list){const g=m.from||'File singoli';(groups[g]=groups[g]||[]).push(m)}
  const keys=Object.keys(groups).sort();
  $('demList').innerHTML=keys.length?keys.map(g=>{const L_=groups[g],gr=[...new Set(L_.map(m=>resM(m).toFixed(0)))].join('/');const open=q||keys.length===1||demOpen.has(g);
   return`<details class="dgrp"${open?' open':''} data-g="${esc(g)}"><summary><span><b>${esc(g)}</b> · ${L_.length} file · ${gr} m</span><button data-gd="${esc(g)}" title="Elimina gruppo">🗑</button></summary>`+
-  L_.map(m=>`<div class="drow"><a href="#" data-dv="${esc(m.id)}">${esc(m.name)}</a><small>${resM(m).toFixed(1)} m</small><button data-dd="${esc(m.id)}" aria-label="Elimina">✕</button></div>`).join('')+'</details>'}).join(''):'<div class="note">Nessun file trovato.</div>';
+  L_.slice(0,(demMore[g]||1)*PAGE).map(m=>`<div class="drow"><a href="#" data-dt="${esc(m.id)}">${demDet===m.id?'▾':'▸'} ${esc(m.name)}</a><small>${resM(m).toFixed(1)} m</small></div>`+(demDet===m.id?demDetail(m):'')).join('')+
+  (L_.length>(demMore[g]||1)*PAGE?`<div class="drow"><button data-more="${esc(g)}" style="flex:1">Mostra altri ${Math.min(PAGE,L_.length-(demMore[g]||1)*PAGE)} di ${L_.length-(demMore[g]||1)*PAGE} (o usa la ricerca)</button></div>`:'')+'</details>'}).join(''):'<div class="note">Nessun file con questi filtri.</div>';
 }
+function demDetail(m){const rg=regionsOf(m);
+ return`<div class="ddet">Risoluzione <b>${resM(m).toFixed(1)} m</b> · ${esc(CRS_LABEL[m.epsg]||m.epsg)}${m.area?`<br>Area ${m.area.toFixed(1)} km²`:''}${m.zmin!=null?` · quote ${m.zmin.toFixed(0)}–${m.zmax.toFixed(0)} m`:''}${rg.length?`<br>Regioni: ${esc(rg.join(', '))}`:''}<br><span class="k">${m.w}×${m.h} pixel${m.date?' · importato il '+new Date(m.date).toLocaleDateString('it-IT'):''}${m.from?' da '+esc(m.from):''}</span>
+ <div class="btns"><button class="btn sec" data-dv="${esc(m.id)}">Vedi sulla mappa</button><button class="btn sec" data-dd="${esc(m.id)}">Elimina</button></div></div>`}
+$('demReg').onchange=()=>{$('demReg').dataset.touched='1';renderDemList()};
 $('demQ').oninput=renderDemList;
 $('demList').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.g){d.open?demOpen.add(d.dataset.g):demOpen.delete(d.dataset.g)}},true);
 const confirm2=(b,txt)=>{if(b.dataset.c==='1')return true;const o=b.textContent;b.dataset.c='1';b.textContent=txt;setTimeout(()=>{b.dataset.c='';b.textContent=o},4000);return false};
-$('demList').onclick=async e=>{const b=e.target.closest('[data-dv],[data-dd],[data-gd]');if(!b)return;e.preventDefault();
+$('demList').onclick=async e=>{const b=e.target.closest('[data-dt],[data-dv],[data-dd],[data-gd],[data-more]');if(!b)return;e.preventDefault();
+ if(b.dataset.dt){demDet=demDet===b.dataset.dt?null:b.dataset.dt;return renderDemList()}
+ if(b.dataset.more){demMore[b.dataset.more]=(demMore[b.dataset.more]||1)+1;demOpen.add(b.dataset.more);return renderDemList()}
  if(b.dataset.dv){const m=demMetas.find(x=>x.id===b.dataset.dv);if(!m)return;showMap(true);setTimeout(()=>{map.fitBounds(L.polygon(polyOf(m)).getBounds(),fpad(30));demPopup(m)},300);return}
  if(b.dataset.dd){if(!confirm2(b,'Sicuro?'))return;const id=b.dataset.dd;await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id);return refreshDemList()}
- if(b.dataset.gd){e.stopPropagation();const g=b.dataset.gd,ids=demMetas.filter(m=>(m.from||'File singoli')===g).map(m=>m.id);if(!confirm2(b,`Elimina ${ids.length}?`))return;for(const id of ids){await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id)}refreshDemList()}};
+ if(b.dataset.gd){e.stopPropagation();const g=b.dataset.gd,q=$('demQ').value.trim().toLowerCase(),rf=$('demReg').value,ids=demMetas.filter(m=>(m.from||'File singoli')===g&&(!q||m.name.toLowerCase().includes(q))&&(!rf||regionsOf(m).includes(rf))).map(m=>m.id);if(!confirm2(b,`Elimina ${ids.length}?`))return;for(const id of ids){await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id)}refreshDemList()}};
 // data mode
 let dataMode=LS.get('tas_datamode')||'c';
 function setDataMode(m){dataMode=m;LS.set('tas_datamode',m);const sc=document.querySelector('.scr[data-s="5"]');sc.classList.remove('c','d');sc.classList.add(m);
@@ -594,7 +612,7 @@ $('demFile').onchange=async e=>{
     const zp={},zt={};for(const k of ks){const b=k.replace(/^.*\//,'').replace(/\.[^.]+$/,'').toLowerCase();if(/\.prj$/i.test(k))zp[b]=new TextDecoder().decode(z[k]);if(/\.(tfw|tifw)$/i.test(k))zt[b]=new TextDecoder().decode(z[k])}
     const dems=ks.filter(k=>/\.(tif|tiff|asc)$/i.test(k)&&!/__MACOSX/.test(k));
     if(!dems.length){log.push(`${f.name}: nell'archivio non c'è nessun .tif o .asc`);continue}
-    for(const k of dems){const nm=k.replace(/^.*\//,'');impSt(`Importo ${nm} da ${f.name}…`);await tick();
+    for(const k of dems){const nm=k.replace(/^.*\//,'');impSt(`Importo da ${f.name}: ${dems.indexOf(k)+1} di ${dems.length}…`);await tick();
      try{log.push(await importDem(nm,z[k].buffer.slice(z[k].byteOffset,z[k].byteOffset+z[k].byteLength),zp[nm.replace(/\.[^.]+$/,'').toLowerCase()],f.name,zt[nm.replace(/\.[^.]+$/,'').toLowerCase()]))}catch(err){log.push(`${nm}: ${err.message}`)}}
    }else if(/\.(tif|tiff|asc)$/i.test(f.name)){
     {const b=f.name.replace(/\.[^.]+$/,'').toLowerCase();log.push(await importDem(f.name,await f.arrayBuffer(),prjs[b],'',tfws[b]))}
@@ -602,9 +620,14 @@ $('demFile').onchange=async e=>{
    else log.push(`${f.name}: formato non supportato. Usa .tif, .tiff, .asc o .zip`);
   }catch(err){log.push(`${f.name}: ${/[àèéìòù]|non |serve|file|troppo/i.test(err.message)?err.message:'errore di lettura ('+err.message+')'}`)}
  }
- impSt(log.join('\n'));refreshDemList();
- const bad=log.filter(l=>!/: caricato/.test(l)),ok=log.length-bad.length;
- if(bad.length)popup(bad.length===1&&!ok?'File non caricato':'Alcuni file non sono stati caricati',(ok?`<div class="ok">✓ ${ok} file caricati correttamente</div>`:'')+bad.map(l=>`<div class="bad">✗ ${esc(l)}</div>`).join('')+'<p class="note">Formati accettati: .tif, .tiff, .asc, .zip (con .prj / .tfw facoltativi).</p>');
+ refreshDemList();
+ const okL=log.filter(l=>/: caricato/.test(l)),bad=log.filter(l=>!/: caricato/.test(l));
+ // raggruppa per motivo, mostra al massimo 3 nomi per motivo
+ const by={};for(const l of bad){const k=l.indexOf(': ');const n=l.slice(0,k),why=l.slice(k+2).replace(/\(.*?\)/g,'').trim();(by[why]=by[why]||[]).push(n)}
+ const names=a=>a.slice(0,3).join(', ')+(a.length>3?` e altri ${a.length-3}`:'');
+ const okHow=[...new Set(okL.map(l=>(l.match(/caricato, ([^,]+)/)||[])[1]).filter(Boolean))].join(', ');
+ impSt((okL.length?`✓ ${okL.length} file caricati${okHow?' ('+okHow+')':''}`:'')+(bad.length?`${okL.length?' · ':''}✗ ${bad.length} non caricati`:'')+(okL.length===1&&!bad.length?'\n'+okL[0]:''));
+ if(bad.length)popup(bad.length===1&&!okL.length?'File non caricato':'Alcuni file non sono stati caricati',(okL.length?`<div class="ok">✓ ${okL.length} file caricati correttamente</div>`:'')+Object.entries(by).map(([w,a])=>`<div class="bad">✗ <b>${a.length} file</b>: ${esc(w)}<br><span class="k">${esc(names(a))}</span></div>`).join('')+'<p class="note">Formati accettati: .tif, .tiff, .asc, .zip (con .prj / .tfw facoltativi).</p>');
 };
 
 // =================== archivio celle ===================
