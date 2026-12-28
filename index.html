@@ -64,7 +64,19 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 .card{border:2px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;background:#fff8f8}
 .card b{font-size:15px}.card .k{color:var(--mut);font-size:12px}
 .card .btns{margin-top:4px}
-#modeA,#modeM{display:none}#cellMode.a~#modeA,#cellMode.m~#modeM{display:block}
+#modeA,#modeM{display:none}
+#dataMode.c~*{}
+.scr[data-s="5"].c #demSec,.scr[data-s="5"].d #cellSec{display:none}
+#msgDlg h3{color:var(--red)}#msgB .bad{color:#a3121b;margin:4px 0}#msgB .ok{color:#1a7f37;margin:4px 0}
+.dgrp{border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.dgrp>summary{list-style:none;padding:9px 10px;display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.dgrp>summary::before{content:'▸';color:var(--red)}.dgrp[open]>summary::before{content:'▾'}
+.dgrp>summary span{flex:1}
+.drow{display:flex;gap:8px;align-items:center;padding:5px 10px;border-top:1px dashed var(--line);font-size:13px}
+.drow a{flex:1;color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow small{color:var(--mut)}
+.drow button,.dgrp summary button{border:0;background:#eee;border-radius:6px;min-width:34px;height:30px;font-size:13px;cursor:pointer}
+#demSum{font-size:14px;margin:8px 0 4px}#cellMode.a~#modeA,#cellMode.m~#modeM{display:block}
 .bsel{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .bsel .seg{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 5px #0006;overflow:hidden}
 .bsel button{border:0;background:#fff;color:#222;font:600 13px system-ui,sans-serif;padding:0 11px;height:36px;cursor:pointer;white-space:nowrap}
@@ -204,8 +216,8 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 
 <div class="scr" data-s="5">
 <section>
-<h2>Memoria del dispositivo</h2>
-<div class="st" id="storSt"></div>
+<div class="note" id="storSt" style="margin:0 0 8px"></div>
+<div class="sw" id="dataMode"><button data-m="c">Archivio celle</button><button data-m="d">DEM</button></div>
 </section>
 <section id="cellSec">
 <h2>Archivio celle</h2>
@@ -221,23 +233,25 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <section id="demSec">
 <h2>DEM ad alta risoluzione</h2>
 <p class="note">Puoi importare i DEM che avete a disposizione (5 m, 10 m o LiDAR). TINITALY 10 m si scarica gratuitamente dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Scarica i blocchi della tua zona e importa direttamente gli .zip.</p>
-<div class="card" style="background:#f7f9ff;border-color:#00b3ff"><b>Formati accettati</b><br>
+<details class="card" style="background:#f7f9ff;border-color:#00b3ff"><summary><b>Formati accettati</b></summary>
 • <b>.tif / .tiff</b> GeoTIFF a una banda di quote<br>
 • <b>.asc</b> ESRI ASCII Grid (aggiungi il suo .prj se ce l'hai)<br>
 • <b>.prj / .tfw</b> facoltativi, da scegliere insieme al file con lo stesso nome<br>
 • <b>.zip</b> con dentro .tif o .asc (es. i blocchi TINITALY)<br>
 Sistemi: UTM WGS84 / ETRS89 / RDN2008 / ED50, Gauss-Boaga, geografiche WGS84. Qualsiasi risoluzione (1 m, 5 m, 10 m…).<br>
-<span class="k">Non accettati: .las/.laz (nuvole di punti), .hgt, .img, .xyz, .dem, immagini a colori.</span></div>
+<span class="k">Non accettati: .las/.laz (nuvole di punti), .hgt, .img, .xyz, .dem, immagini a colori.</span></details>
 <label for="demCrs">Sistema da usare se il file non lo indica</label>
 <select id="demCrs"></select>
 <label for="demFile">Scegli uno o più file</label>
 <input type="file" id="demFile" accept=".tif,.tiff,.asc,.zip,.prj,.tfw" multiple>
 <div class="st" id="demImpSt" style="white-space:pre-line"></div>
-<label class="chk"><input type="checkbox" id="demShow"> Mostra copertura DEM sulla mappa</label>
+<label class="chk"><input type="checkbox" id="demShow" checked> Mostra copertura totale sulla mappa</label>
+<div id="demSum"></div>
+<input id="demQ" placeholder="Cerca file DEM per nome" aria-label="Cerca file DEM" autocomplete="off" hidden>
 <div id="demList"></div>
 <p class="note">Meglio importarli dal PC: i file sono grandi. Restano su questo dispositivo.</p>
 </section>
-<section class="note">
+<section class="note" id="infoSec">
 Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di Global Mapper), azimut corretto per la convergenza del meridiano, curvatura terrestre con coefficiente scelto. DEM online: Terrain Tiles AWS (SRTM / EU-DEM, circa 30 m). Confini regionali: ISTAT (versione generalizzata, CC BY). Il risultato è una stima: il telefono può agganciare anche per riflessione o diffrazione fuori dalle zone colorate. Altezza antenna e apertura, se non note, sono valori tipici.
 </section>
 </div>
@@ -247,6 +261,7 @@ Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di
 <button id="openBtn">▲ Menu</button>
 </div>
 
+<dialog id="msgDlg"><div class="in"><h3 id="msgT"></h3><div id="msgB" style="font-size:14px;white-space:pre-line"></div><button class="btn" id="msgOk">Ho capito</button></div></dialog>
 <dialog id="dlg"><div class="in">
 <h3>Importa celle</h3>
 <p class="note" id="dlgInfo"></p>
@@ -422,7 +437,7 @@ function dem10(){if(!hasReg()){$('dem10St').innerHTML='';return}const r=REG[$('r
  if(!n.length){$('dem10St').textContent='Nessun DEM ad alta risoluzione caricato per questa regione.';return}
  const cv=coverage(r),res=[...new Set(n.map(m=>resM(m).toFixed(0)))].join('/');
  $('dem10St').innerHTML=`DEM alta risoluzione: <b>${n.length} file (${res} m)</b>, coprono ${cv<0.01?'<b>meno dell\'1%</b>':'il <b>'+(cv*100).toFixed(0)+'%</b>'} di ${esc(r[0])}. <a href="#" id="dem10See">Vedi sulla mappa</a>`;
- $('dem10See').onclick=ev=>{ev.preventDefault();setDemShow(true);showMap(true)}}
+ $('dem10See').onclick=ev=>{ev.preventDefault();setDemShow(true);showMap(true);const b=L.polygon(demMetas.map(polyOf)).getBounds();setTimeout(()=>map.fitBounds(b,fpad(30)),300)}}
 async function regStatus(){
  dem10();
  if(!hasReg()){$('demSt').textContent='Scegli la regione in cui stai operando per continuare.';setBar('demBar',0);return}
@@ -471,10 +486,15 @@ const resM=m=>m.res||(m.epsg==='EPSG:4326'?m.dx*111320*Math.cos(rad((m.bb[1]+m.b
 const polyOf=m=>m.poly||[[m.bb[1],m.bb[0]],[m.bb[3],m.bb[0]],[m.bb[3],m.bb[2]],[m.bb[1],m.bb[2]]];
 const impSt=t=>{$('demImpSt').textContent=t};
 // copertura sulla mappa
-const demLayer=L.layerGroup();let demShow=LS.get('tas_demshow')==='1';
-function drawDemLayer(){demLayer.clearLayers();for(const m of demMetas)L.polygon(polyOf(m),{color:'#00b3ff',weight:2,dashArray:'6 4',fillColor:'#00b3ff',fillOpacity:.12}).bindTooltip(`${m.name} · ${resM(m).toFixed(1)} m`,{sticky:true}).on('click',e=>{L.DomEvent.stop(e);L.popup().setLatLng(e.latlng).setContent(`<b>${esc(m.name)}</b><br>${resM(m).toFixed(1)} m · ${esc(CRS_LABEL[m.epsg]||m.epsg)}`).openOn(map)}).addTo(demLayer);
- if(demShow)demLayer.addTo(map);else demLayer.remove();$('demShow').checked=demShow;}
-function setDemShow(v){demShow=v;LS.set('tas_demshow',v?'1':'0');drawDemLayer()}
+const demLayer=L.layerGroup();let demChk=true,demTemp=false;
+function drawDemLayer(){demLayer.clearLayers();if(!demMetas.length){demLayer.remove();return}
+ // area totale: un solo poligono con riempimento "nonzero" = unione visiva
+ L.polygon(demMetas.map(polyOf),{stroke:false,fillColor:'#00b3ff',fillOpacity:.28,fillRule:'nonzero',interactive:false}).addTo(demLayer);
+ for(const m of demMetas)L.polygon(polyOf(m),{color:'#007acc',weight:.8,opacity:.7,fill:true,fillOpacity:0}).on('click',e=>{L.DomEvent.stop(e);demPopup(m,e.latlng)}).addTo(demLayer);
+ updDemVis()}
+function demPopup(m,ll){const rg=regionsOf(m);L.popup().setLatLng(ll||L.polygon(polyOf(m)).getBounds().getCenter()).setContent(`<b>${esc(m.name)}</b><br>${resM(m).toFixed(1)} m · ${esc(CRS_LABEL[m.epsg]||m.epsg)}${m.area?`<br>${m.area.toFixed(1)} km²`:''}${m.zmin!=null?` · quote ${m.zmin.toFixed(0)}–${m.zmax.toFixed(0)} m`:''}${rg.length?`<br>${esc(rg.join(', '))}`:''}${m.from?`<br><span style="color:#666">da ${esc(m.from)}</span>`:''}`).openOn(map)}
+function updDemVis(){const on=demMetas.length&&((scr===5&&dataMode==='d'&&demChk)||demTemp);on?demLayer.addTo(map):demLayer.remove();$('demShow').checked=demChk}
+function setDemShow(v){demTemp=v;updDemVis()}
 function regionsOf(m){if(!REGPOLY)return[];const p=polyOf(m),out=[];
  for(const r of REG){if(!(m.bb[0]<r[3]&&m.bb[2]>r[1]&&m.bb[1]<r[4]&&m.bb[3]>r[2]))continue;const rg=ringsOf(r);if(!rg){out.push(r[0]);continue}
   let hit=false;for(let a=0;a<=6&&!hit;a++)for(let b=0;b<=6&&!hit;b++){const la=m.bb[0]+(m.bb[2]-m.bb[0])*a/6,lo=m.bb[1]+(m.bb[3]-m.bb[1])*b/6;if(inRings(rg,la,lo)&&inRings([p],la,lo))hit=true}
@@ -482,17 +502,37 @@ function regionsOf(m){if(!REGPOLY)return[];const p=polyOf(m),out=[];
 function coverage(r){const rg=ringsOf(r)||[[[r[1],r[2]],[r[3],r[2]],[r[3],r[4]],[r[1],r[4]]]];const ps=demMetas.map(polyOf);let n=0,c=0;
  for(let a=0;a<50;a++)for(let b=0;b<50;b++){const la=r[1]+(r[3]-r[1])*(a+.5)/50,lo=r[2]+(r[4]-r[2])*(b+.5)/50;if(!inRings(rg,la,lo))continue;n++;if(ps.some(p=>inRings([p],la,lo)))c++}
  return n?c/n:0}
+let demOpen=new Set();
 async function refreshDemList(){
  demMetas=await idb.all('demmeta').catch(()=>[]);demMetas.sort((a,b)=>(a.name>b.name?1:-1));
- dem10();drawDemLayer();
- $('demList').innerHTML=demMetas.length?`<div class="note" style="margin-top:8px">${demMetas.length} file caricati su questo dispositivo:</div>`+demMetas.map(m=>{const rg=regionsOf(m);
-  return`<div class="card"><b>${esc(m.name)}</b><br>Risoluzione ${resM(m).toFixed(1)} m · ${esc(CRS_LABEL[m.epsg]||m.epsg)}${m.area?` · ${m.area.toFixed(1)} km²`:''}${m.zmin!=null?`<br>Quote ${m.zmin.toFixed(0)}–${m.zmax.toFixed(0)} m`:''}${rg.length?` · ${esc(rg.join(', '))}`:''}${m.date?`<br><span class="k">Importato il ${new Date(m.date).toLocaleDateString('it-IT')}${m.from?' da '+esc(m.from):''}</span>`:''}
-  <div class="btns"><button class="btn sec" data-dv="${esc(m.id)}">Vedi sulla mappa</button><button class="btn sec" data-dd="${esc(m.id)}">Elimina</button></div></div>`}).join(''):'<div class="note">Nessun DEM importato.</div>';
+ dem10();drawDemLayer();renderDemList()}
+function renderDemList(){
+ const q=$('demQ').value.trim().toLowerCase();$('demQ').hidden=demMetas.length<6;
+ if(!demMetas.length){$('demSum').innerHTML='';$('demList').innerHTML='<div class="note">Nessun DEM importato.</div>';return}
+ const res=[...new Set(demMetas.map(m=>resM(m).toFixed(0)))].sort((a,b)=>a-b).join('/'),km=demMetas.reduce((a,m)=>a+(m.area||0),0);
+ const rgs=[...new Set(demMetas.flatMap(regionsOf))];
+ $('demSum').innerHTML=`<b>${demMetas.length} file</b> · ${res} m · ${Math.round(km).toLocaleString('it-IT')} km²${rgs.length?' · '+esc(rgs.join(', ')):''}`;
+ const groups={};for(const m of demMetas){if(q&&!m.name.toLowerCase().includes(q))continue;const g=m.from||'File singoli';(groups[g]=groups[g]||[]).push(m)}
+ const keys=Object.keys(groups).sort();
+ $('demList').innerHTML=keys.length?keys.map(g=>{const L_=groups[g],gr=[...new Set(L_.map(m=>resM(m).toFixed(0)))].join('/');const open=q||keys.length===1||demOpen.has(g);
+  return`<details class="dgrp"${open?' open':''} data-g="${esc(g)}"><summary><span><b>${esc(g)}</b> · ${L_.length} file · ${gr} m</span><button data-gd="${esc(g)}" title="Elimina gruppo">🗑</button></summary>`+
+  L_.map(m=>`<div class="drow"><a href="#" data-dv="${esc(m.id)}">${esc(m.name)}</a><small>${resM(m).toFixed(1)} m</small><button data-dd="${esc(m.id)}" aria-label="Elimina">✕</button></div>`).join('')+'</details>'}).join(''):'<div class="note">Nessun file trovato.</div>';
 }
-$('demList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.dv){const m=demMetas.find(x=>x.id===b.dataset.dv);if(!m)return;setDemShow(true);showMap(true);setTimeout(()=>map.fitBounds(L.polygon(polyOf(m)).getBounds(),fpad(20)),300);return}
- if(b.dataset.dd){const id=b.dataset.dd;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Conferma elimina';setTimeout(()=>{b.dataset.c='';b.textContent='Elimina'},4000);return}
-  await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id);refreshDemList()}};
+$('demQ').oninput=renderDemList;
+$('demList').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.g){d.open?demOpen.add(d.dataset.g):demOpen.delete(d.dataset.g)}},true);
+const confirm2=(b,txt)=>{if(b.dataset.c==='1')return true;const o=b.textContent;b.dataset.c='1';b.textContent=txt;setTimeout(()=>{b.dataset.c='';b.textContent=o},4000);return false};
+$('demList').onclick=async e=>{const b=e.target.closest('[data-dv],[data-dd],[data-gd]');if(!b)return;e.preventDefault();
+ if(b.dataset.dv){const m=demMetas.find(x=>x.id===b.dataset.dv);if(!m)return;showMap(true);setTimeout(()=>{map.fitBounds(L.polygon(polyOf(m)).getBounds(),fpad(30));demPopup(m)},300);return}
+ if(b.dataset.dd){if(!confirm2(b,'Sicuro?'))return;const id=b.dataset.dd;await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id);return refreshDemList()}
+ if(b.dataset.gd){e.stopPropagation();const g=b.dataset.gd,ids=demMetas.filter(m=>(m.from||'File singoli')===g).map(m=>m.id);if(!confirm2(b,`Elimina ${ids.length}?`))return;for(const id of ids){await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id)}refreshDemList()}};
+// data mode
+let dataMode=LS.get('tas_datamode')||'c';
+function setDataMode(m){dataMode=m;LS.set('tas_datamode',m);const sc=document.querySelector('.scr[data-s="5"]');sc.classList.remove('c','d');sc.classList.add(m);
+ $('dataMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='d')demChk=true;updDemVis()}
+$('dataMode').onclick=e=>{const b=e.target.closest('button');if(b)setDataMode(b.dataset.m)};
+// popup messaggi
+function popup(title,html){$('msgT').textContent=title;$('msgB').innerHTML=html;try{$('msgDlg').showModal()}catch{$('msgDlg').setAttribute('open','')}}
+$('msgOk').onclick=()=>$('msgDlg').close();
 function epsgFromKeys(k){const c=k&&(k.ProjectedCSTypeGeoKey||k.GeographicTypeGeoKey);return c&&c!==32767&&(DEFS['EPSG:'+c]||c===4326)?'EPSG:'+c:null}
 function epsgFromPrj(t){if(!t)return null;const z=(t.match(/zone[_\s]*(3[23])/i)||[])[1];
  if(/Monte_?Mario|Gauss/i.test(t))return/Italy_?2|Est|East|lon(gitude)?_of_center",?\s*15/i.test(t)?'EPSG:3004':'EPSG:3003';
@@ -539,7 +579,7 @@ async function importDem(name,buf,prj,from,tfw){
  askPersist();await idb.put('demdata',{id,data});await idb.put('demmeta',meta);demMetas.push(meta);
  return`${name}: caricato, ${meta.res.toFixed(1)} m, sistema ${CRS_LABEL[epsg]||epsg} (${how})`;
 }
-$('demShow').onchange=e=>setDemShow(e.target.checked);
+$('demShow').onchange=e=>{demChk=e.target.checked;updDemVis()};
 $('demFile').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';const log=[];
  const prjs={},tfws={};for(const f of files){if(/\.prj$/i.test(f.name))prjs[f.name.replace(/\.prj$/i,'').toLowerCase()]=await f.text();if(/\.(tfw|tifw)$/i.test(f.name))tfws[f.name.replace(/\.[^.]+$/,'').toLowerCase()]=await f.text()}
@@ -563,6 +603,8 @@ $('demFile').onchange=async e=>{
   }catch(err){log.push(`${f.name}: ${/[àèéìòù]|non |serve|file|troppo/i.test(err.message)?err.message:'errore di lettura ('+err.message+')'}`)}
  }
  impSt(log.join('\n'));refreshDemList();
+ const bad=log.filter(l=>!/: caricato/.test(l)),ok=log.length-bad.length;
+ if(bad.length)popup(bad.length===1&&!ok?'File non caricato':'Alcuni file non sono stati caricati',(ok?`<div class="ok">✓ ${ok} file caricati correttamente</div>`:'')+bad.map(l=>`<div class="bad">✗ ${esc(l)}</div>`).join('')+'<p class="note">Formati accettati: .tif, .tiff, .asc, .zip (con .prj / .tfw facoltativi).</p>');
 };
 
 // =================== archivio celle ===================
@@ -582,7 +624,7 @@ $('cellFile').onchange=async e=>{
   $('dlgInfo').textContent=`${f.name}: ${rows.length-1} righe. Indica quale colonna corrisponde a ogni campo (servono coordinate lat/lon oppure UTM).`;
   $('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=hd.findIndex(h=>re.test(h.trim()));return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
   $('dlgFuso').value=defZone();$('dlg').showModal();
- }catch(err){$('cellSt').textContent='Errore import: '+err.message}
+ }catch(err){$('cellSt').textContent='Errore import: '+err.message;popup('File celle non caricato',`<div class="bad">✗ ${esc(f.name)}: ${esc(err.message)}</div><p class="note">Formati accettati: .csv (separato da ; , o tab), .xlsx, .xls, .ods, con una riga di intestazione.</p>`)}
 };
 function csvParse(t,sep){const out=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out}
 $('dlgNo').onclick=()=>{$('dlg').close();pending=null};
@@ -600,6 +642,8 @@ $('dlgOk').onclick=async()=>{
   out.push(c);
  }
  askPersist();await idb.put('celle',out);$('dlg').close();pending=null;await loadCells();
+ if(!out.length)popup('Nessuna cella importata',`<div class="bad">✗ Nessuna riga con coordinate valide${bad?' ('+bad+' righe scartate)':''}.</div><p class="note">Controlla di aver indicato le colonne giuste per latitudine/longitudine o per UTM Est/Nord.</p>`);
+ else if(bad)popup('Importazione parziale',`<div class="ok">✓ ${out.length} celle importate</div><div class="bad">✗ ${bad} righe scartate: coordinate mancanti o fuori Italia</div>`);
  $('cellSt').textContent=`Importate ${out.length} celle${bad?`, ${bad} righe scartate (coordinate mancanti)`:''}. Totale ${CELLS.length}.`;
  if(backToCell&&out.length){backToCell=false;setTimeout(()=>{go(2);setMode('a');$('q').focus()},800)}
 };
@@ -615,7 +659,7 @@ $('hits').onclick=e=>{const i=e.target.dataset.h;if(i!==undefined)useCell($('hit
 function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard()}
 $('cellMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
 let backToCell=false;
-$('btnGoImport').onclick=()=>{backToCell=true;go(5);setTimeout(()=>$('cellSec').scrollIntoView({behavior:'smooth'}),50)};
+$('btnGoImport').onclick=()=>{backToCell=true;setDataMode('c');go(5)};
 let selCell=null;
 function renderCard(){
  $('noCells').hidden=CELLS.length>0;$('qBox').hidden=!CELLS.length;$('cellSt2').hidden=!CELLS.length;
@@ -900,7 +944,7 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===scr));
  $('prev').style.visibility=scr>1&&scr<5?'visible':'hidden';
  $('next').textContent=scr===2?'Avanti: parametri ›':scr===3?'Calcola ›':scr===4?'Vedi mappa':scr===5?'Torna al calcolo':'Avanti: cella ›';
- if(scr===3)sumCell();if(scr===5)storInfo();$('panel').scrollTop=0;store.set('scr',scr)}
+ if(scr===3)sumCell();if(scr===5)storInfo();demTemp=false;updDemVis();$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
 $('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
@@ -910,7 +954,7 @@ async function storInfo(){
   const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
   t=(p?'Memoria permanente attiva: i dati restano finché non cancelli i dati del sito o disinstalli l\'app.':'Memoria non ancora permanente: installa l\'app sulla schermata Home; il browser potrebbe liberare spazio se il dispositivo è quasi pieno.')+(e?` Spazio usato ${(e.usage/1e6).toFixed(0)} MB su ${(e.quota/1e9).toFixed(1)} GB disponibili.`:'')}catch{t='Informazioni sulla memoria non disponibili.'}
  $('storSt').textContent=t}
-$('btnGo10').onclick=()=>{go(5);setTimeout(()=>$('demSec').scrollIntoView({behavior:'smooth'}),50)};
+$('btnGo10').onclick=()=>{setDataMode('d');go(5)};
 const askPersist=()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}};
 
 // =================== PWA ===================
@@ -922,7 +966,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 // =================== avvio ===================
 $('reg').value='';selReg(false);
 const KEEP=['hT','rng','kref','cellsz','datum','hA','bw'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
-setMode(store.get('cellmode')||'a');go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
+setMode(store.get('cellmode')||'a');setDataMode(dataMode);go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
 refreshDemList();loadCells();
 }
 </script>
