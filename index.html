@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#a3121b">
 <title>TAS · Intervisibilità</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -79,14 +79,22 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
  #app{flex-direction:column}
  #app>#top{flex:none;position:relative;z-index:1100;box-shadow:0 2px 6px #0003}
  #map{flex:1;height:auto}
- #panel{position:fixed;left:0;right:0;bottom:0;width:100%;height:62%;border:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px #0005;z-index:1050;transition:transform .25s ease}
+ #panel{position:fixed;left:0;right:0;bottom:0;width:100%;height:auto;max-height:52%;border:0;border-top:3px solid var(--red);border-radius:16px 16px 0 0;box-shadow:0 -4px 18px #0005;z-index:1050;transition:transform .25s ease}
  #panel.drag{transition:none}
  #app.full #panel{transform:translateY(calc(100% + 10px))}
- #grab{display:flex;position:sticky;top:0;z-index:6;background:var(--bg);height:34px;align-items:center;justify-content:center;touch-action:none;border-radius:16px 16px 0 0;cursor:grab}
+ #grab{display:flex;position:sticky;top:0;z-index:6;background:var(--bg);height:22px;align-items:center;justify-content:center;touch-action:none;border-radius:16px 16px 0 0;cursor:grab}
  #grab span{width:46px;height:5px;border-radius:3px;background:#bbb}
  #app.full #steps{display:none}
+ #app{height:100dvh}
+ header{padding-top:calc(10px + env(safe-area-inset-top))}
+ #panel section{padding:8px 14px}
+ #panel .st{min-height:0}
+ #panel .note{margin:6px 0}
+ #panel>.scr.on{flex:none}
+ #foot{padding:8px 14px calc(24px + env(safe-area-inset-bottom))}
+ #grab span{margin-top:2px}
  #panel{overscroll-behavior:contain}
- #openBtn{display:none;position:fixed;z-index:1060;left:50%;bottom:14px;transform:translateX(-50%);background:var(--red);color:#fff;border:0;border-radius:24px;padding:0 22px;height:46px;font:600 15px system-ui,sans-serif;box-shadow:0 2px 10px #0006;touch-action:none}
+ #openBtn{display:none;position:fixed;z-index:1060;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--red);color:#fff;border:0;border-radius:24px;padding:0 22px;height:46px;font:600 15px system-ui,sans-serif;box-shadow:0 2px 10px #0006;touch-action:none}
  #app.full #openBtn{display:block}
  #toggle{display:none!important}
 }
@@ -104,15 +112,14 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <div class="scr" data-s="1">
 <section>
 <h2>Regione di intervento</h2>
-<label for="reg">Regione di intervento (obbligatoria)</label><select id="reg"></select>
-<p class="note">Puoi anche toccare la regione sulla mappa.</p>
+<label for="reg">Regione (obbligatoria, o toccala sulla mappa)</label><select id="reg"></select>
 <div class="st" id="demSt"></div>
 <div class="bar" id="demBar"><div></div></div>
 <div class="btns">
 <button class="btn sec" id="btnDemDl">Scarica DEM regione (offline)</button>
 <button class="btn sec" id="btnDemDel">Elimina DEM regione</button>
 </div>
-<p class="note">DEM usato: Terrain Tiles AWS, circa 30 m, gratuito. Dopo aver individuato la cella vengono scaricati solo i pezzi che servono; il download della regione serve solo per lavorare senza campo e resta sul dispositivo.</p>
+<p class="note">DEM 30 m (AWS): dopo aver scelto la cella si scaricano solo i pezzi che servono. Il download della regione serve per lavorare senza campo.</p>
 <div class="st" id="dem10St"></div>
 <button class="btn sec" id="btnGo10">Carica DEM a 10 m (TINITALY) per maggiore precisione</button>
 </section>
