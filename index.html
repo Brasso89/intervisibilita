@@ -1342,35 +1342,35 @@ async function tileImg(u){const v=u+(u.includes('?')?'&':'?')+'pdf=1';let r;try{
  if(!r||!r.ok)throw 0;return createImageBitmap(await r.blob())}
 function sectorPts(r,extra=0){const pts=[];if(r.bw>=360||r.bw+2*(extra)>=360){for(let b=0;b<=360;b+=3)pts.push(dest(r.lat,r.lon,b,r.R))}else{pts.push([r.lat,r.lon]);const s0=r.az-r.bw/2-extra;for(let b=s0;b<=s0+r.bw+2*extra+0.01;b+=Math.max(1,(r.bw+2*extra)/90))pts.push(dest(r.lat,r.lon,b,r.R));pts.push([r.lat,r.lon])}return pts}
 async function mapCanvas(r,CW,CH){
- // estensione: settore (con lobi laterali) + margine, adattata al rapporto CW:CH
- const pts=sectorPts(r,r.side||0);let la0=Math.min(...pts.map(p=>p[0])),la1=Math.max(...pts.map(p=>p[0])),lo0=Math.min(...pts.map(p=>p[1])),lo1=Math.max(...pts.map(p=>p[1]));
- let z=17,x0,y0,x1,y1;
- for(;z>6;z--){[x0,y0]=toPx(la1,lo0,z);[x1,y1]=toPx(la0,lo1,z);const w=(x1-x0)*1.15,h=(y1-y0)*1.15;if(w<=CW&&h<=CH)break}
- const cx=(x0+x1)/2,cy=(y0+y1)/2;x0=cx-CW/2;y0=cy-CH/2;
- const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const g=cv.getContext('2d');g.fillStyle='#e8e8e8';g.fillRect(0,0,CW,CH);
- const base=curBase||'Satellite',jobs=[],layers=[TILEURL[base],...(map.hasLayer(lab)?LABURL:[])];let failed=0;
- const tx0=Math.floor(x0/256),ty0=Math.floor(y0/256),tx1=Math.floor((x0+CW)/256),ty1=Math.floor((y0+CH)/256);
+ // estensione: settore (con lobi laterali) + margine stretto, poi zoom frazionario per riempire il riquadro
+ const pts=sectorPts(r,r.side||0);const la0=Math.min(...pts.map(p=>p[0])),la1=Math.max(...pts.map(p=>p[0])),lo0=Math.min(...pts.map(p=>p[1])),lo1=Math.max(...pts.map(p=>p[1]));
+ let z=17;for(;z>6;z--){const[a,b]=toPx(la1,lo0,z),[c,d]=toPx(la0,lo1,z);if((c-a)*1.08<=CW&&(d-b)*1.08<=CH)break}
+ z=Math.min(18,z+1);
+ const[ax0,ay0]=toPx(la1,lo0,z),[ax1,ay1]=toPx(la0,lo1,z),k=Math.max(1,(ax1-ax0)*1.08/CW,(ay1-ay0)*1.08/CH);
+ const BW=Math.round(CW*k),BH=Math.round(CH*k),cx=(ax0+ax1)/2,cy=(ay0+ay1)/2,x0=cx-BW/2,y0=cy-BH/2;
+ const big=document.createElement('canvas');big.width=BW;big.height=BH;const g=big.getContext('2d');g.fillStyle='#e8e8e8';g.fillRect(0,0,BW,BH);
+ const base=curBase||'Satellite',layers=[TILEURL[base],...(map.hasLayer(lab)?LABURL:[])];let failed=0;
+ const tx0=Math.floor(x0/256),ty0=Math.floor(y0/256),tx1=Math.floor((x0+BW)/256),ty1=Math.floor((y0+BH)/256);
  for(const tpl of layers){const imgs=[];for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const u=tpl.replace('{z}',z).replace('{x}',tx).replace('{y}',ty);imgs.push(tileImg(u).then(im=>({im,tx,ty})).catch(()=>{failed++;return null}))}
   for(const t of await Promise.all(imgs))if(t)g.drawImage(t.im,t.tx*256-x0,t.ty*256-y0)}
- // risultato
- const{E0,N0,cell,Wd,Hd,epsg}=r.G,f=fitGrid(x0,y0,x0+CW,y0+CH,(x,y)=>{const ll=toLL(x,y,z);return toUTM(ll[0],ll[1],epsg)});
- const ov=g.getImageData(0,0,CW,CH),d=ov.data,cG=[0,176,80],cL=[224,27,27];
- for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const[e,n]=f(x0+i+.5,y0+j+.5),a=Math.floor((e-E0)/cell),b=Math.floor((N0-n)/cell);if(a<0||b<0||a>=Wd||b>=Hd)continue;const v=r.vis[b*Wd+a];if(v!==2&&v!==4&&v!==3)continue;
-  const q=(j*CW+i)*4,c=v===2?cG:v===4?cL:[120,120,120],al=v===3?.35:.55;d[q]=d[q]*(1-al)+c[0]*al;d[q+1]=d[q+1]*(1-al)+c[1]*al;d[q+2]=d[q+2]*(1-al)+c[2]*al}
+ const{E0,N0,cell,Wd,Hd,epsg}=r.G,f=fitGrid(x0,y0,x0+BW,y0+BH,(x,y)=>{const ll=toLL(x,y,z);return toUTM(ll[0],ll[1],epsg)});
+ const ov=g.getImageData(0,0,BW,BH),d=ov.data,cG=[0,176,80],cL=[224,27,27];
+ for(let j=0;j<BH;j++)for(let i=0;i<BW;i++){const[e,n]=f(x0+i+.5,y0+j+.5),a=Math.floor((e-E0)/cell),b=Math.floor((N0-n)/cell);if(a<0||b<0||a>=Wd||b>=Hd)continue;const v=r.vis[b*Wd+a];if(v!==2&&v!==4&&v!==3)continue;
+  const q=(j*BW+i)*4,c=v===2?cG:v===4?cL:[120,120,120],al=v===3?.35:.55;d[q]=d[q]*(1-al)+c[0]*al;d[q+1]=d[q+1]*(1-al)+c[1]*al;d[q+2]=d[q+2]*(1-al)+c[2]*al}
  g.putImageData(ov,0,0);
  const P=(la,lo)=>{const[x,y]=toPx(la,lo,z);return[x-x0,y-y0]};
- const line=(ps,col,w,dash)=>{g.save();g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();ps.forEach((p,k)=>{const[x,y]=P(p[0],p[1]);k?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore()};
+ const line=(ps,col,w,dash)=>{g.save();g.strokeStyle=col;g.lineWidth=w*k;g.setLineDash((dash||[]).map(v=>v*k));g.beginPath();ps.forEach((p,q)=>{const[x,y]=P(p[0],p[1]);q?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore()};
  line(sectorPts(r),'#ffffff',5);line(sectorPts(r),'#00b050',2.5,[14,8]);
  if(r.side&&r.bw<360){line(sectorPts(r,r.side),'#ffffff',4);line(sectorPts(r,r.side),'#e01b1b',2,[6,8])}
  if(r.bw<360)line([[r.lat,r.lon],dest(r.lat,r.lon,r.az,r.R)],'#00b050',2);
- const[ax,ay]=P(r.lat,r.lon);g.fillStyle='#ffe600';g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.arc(ax,ay,9,0,7);g.fill();g.stroke();
- // scala
- const mpp=40075016.686*Math.cos(rad(r.lat))/W(z)*1;let sl=[50,100,200,250,500,1000,2000,2500,5000,10000,20000].find(m=>m/mpp>CW*0.18)||20000;const sp=sl/mpp;
- g.fillStyle='#ffffffdd';g.fillRect(14,CH-50,sp+28,38);g.fillStyle='#000';g.fillRect(28,CH-28,sp,6);g.fillStyle='#fff';g.fillRect(28+sp/2,CH-27,sp/2-1,4);
- g.font='bold 20px sans-serif';g.fillStyle='#000';g.fillText(sl>=1000?(sl/1000)+' km':sl+' m',28,CH-34);
- // nord
- g.fillStyle='#ffffffdd';g.fillRect(CW-62,14,48,62);g.fillStyle='#000';g.beginPath();g.moveTo(CW-38,22);g.lineTo(CW-50,54);g.lineTo(CW-38,46);g.lineTo(CW-26,54);g.closePath();g.fill();g.font='bold 18px sans-serif';g.fillText('N',CW-44,72);
- g.font='13px sans-serif';g.fillStyle='#ffffffcc';const at='© '+ATTR[base]+' · DEM: '+r.src.join(', ');const tw=g.measureText(at).width;g.fillRect(CW-tw-12,CH-22,tw+12,22);g.fillStyle='#333';g.fillText(at,CW-tw-6,CH-7);
+ const[px,py]=P(r.lat,r.lon);g.fillStyle='#ffe600';g.strokeStyle='#000';g.lineWidth=3*k;g.beginPath();g.arc(px,py,9*k,0,7);g.fill();g.stroke();
+ // riquadro finale
+ const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const h=cv.getContext('2d');h.imageSmoothingQuality='high';h.drawImage(big,0,0,CW,CH);
+ const mpp=40075016.686*Math.cos(rad(r.lat))/W(z)*k;let sl=[50,100,200,250,500,1000,2000,2500,5000,10000,20000].find(m=>m/mpp>CW*0.18)||20000;const sp=sl/mpp;
+ h.fillStyle='#ffffffdd';h.fillRect(14,CH-50,sp+28,38);h.fillStyle='#000';h.fillRect(28,CH-28,sp,6);h.fillStyle='#fff';h.fillRect(28+sp/2,CH-27,sp/2-1,4);
+ h.font='bold 20px sans-serif';h.fillStyle='#000';h.fillText(sl>=1000?(sl/1000)+' km':sl+' m',28,CH-34);
+ h.fillStyle='#ffffffdd';h.fillRect(CW-62,14,48,62);h.fillStyle='#000';h.beginPath();h.moveTo(CW-38,22);h.lineTo(CW-50,54);h.lineTo(CW-38,46);h.lineTo(CW-26,54);h.closePath();h.fill();h.font='bold 18px sans-serif';h.fillText('N',CW-44,72);
+ h.font='13px sans-serif';h.fillStyle='#ffffffcc';const at='© '+ATTR[base]+' · DEM: '+r.src.join(', ');const tw=h.measureText(at).width;h.fillRect(CW-tw-12,CH-22,tw+12,22);h.fillStyle='#333';h.fillText(at,CW-tw-6,CH-7);
  return{cv,failed,z}}
 async function logoData(){try{const r=await fetch('logo-v2.png');const b=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch{return null}}
 $('btnPdf').onclick=async()=>{
