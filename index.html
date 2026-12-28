@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#a3121b">
-<title>TAS Intervisibilità SRB</title>
+<title>TAS · Intervisibilità</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -57,6 +57,7 @@ dialog h3{margin:0 0 8px}
 header h1 small{font-weight:400;opacity:.85;font-size:13px;margin-left:6px}
 select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 #steps button:disabled{opacity:.35}
+#demSec{scroll-margin-top:96px}
 .regtip{background:#a3121b;color:#fff;border:0;font-weight:700;font-size:15px;box-shadow:0 2px 6px #0006}.regtip:before{display:none}
 #steps button.on{background:var(--red);color:#fff}
 #steps button.ok:not(.on){color:var(--red)}
@@ -79,23 +80,22 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <div id="app">
 <div id="map"><div id="diag"></div></div>
 <div id="panel">
-<div id="top"><header><h1>TAS · Intervisibilità SRB <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button><button id="btnGps">📍 Io</button></header>
+<div id="top"><header><img src="logo.png" alt="" width="34" height="34" style="border-radius:50%;background:#fff;flex:none"><h1>TAS · Intervisibilità <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button><button id="btnGps">📍 Io</button></header>
 <nav id="steps"><button data-go="1">1 Regione</button><button data-go="2">2 Cella</button><button data-go="3">3 Calcolo</button><button data-go="4">4 Risultati</button><button data-go="5">⚙ Dati</button></nav></div>
 
 <div class="scr" data-s="1">
 <section>
 <h2>Regione di intervento</h2>
-<div class="row">
-<div><label for="reg">Regione di intervento (obbligatoria)</label><select id="reg"></select></div>
-<div><label for="fuso">Fuso UTM</label><select id="fuso"><option value="32">32 N</option><option value="33">33 N</option></select></div>
-</div>
+<label for="reg">Regione di intervento (obbligatoria)</label><select id="reg"></select>
 <div class="st" id="demSt"></div>
 <div class="bar" id="demBar"><div></div></div>
 <div class="btns">
 <button class="btn sec" id="btnDemDl">Scarica DEM regione (offline)</button>
 <button class="btn sec" id="btnDemDel">Elimina DEM regione</button>
 </div>
-<p class="note">Il DEM scaricato resta sul dispositivo: serve una volta sola per regione. DEM più precisi (TINITALY, LiDAR) si importano nella scheda ⚙ Dati.</p>
+<p class="note">DEM usato: Terrain Tiles AWS, circa 30 m, gratuito. Dopo aver individuato la cella vengono scaricati solo i pezzi che servono; il download della regione serve solo per lavorare senza campo e resta sul dispositivo.</p>
+<div class="st" id="dem10St"></div>
+<button class="btn sec" id="btnGo10">Carica DEM a 10 m (TINITALY) per maggiore precisione</button>
 </section>
 </div>
 
@@ -117,10 +117,10 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <div><label for="name">Nome cella</label><input id="name" placeholder="Cella 1"></div>
 <div><label for="cgi">CGI / LAC-CI</label><input id="cgi" placeholder="222-01-…"></div>
 </div>
-<label for="pos">Coordinate SRB (gradi decimali, g°m's" o UTM "33 290123 4771234")</label>
+<label for="pos">Coordinate antenna (gradi decimali, g°m's" o UTM "33 290123 4771234")</label>
 <input id="pos" placeholder="43.11234, 12.38765">
 <div class="utm" id="posUtm"></div>
-<button class="btn sec" id="btnPick">Tocca la mappa per posizionare la SRB</button>
+<button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
 <div class="row3">
 <div><label for="az">Azimut ° (N geo)</label><input id="az" inputmode="decimal" value="0"></div>
 <div><label for="bw">Apertura °</label><input id="bw" inputmode="decimal" value="120"></div>
@@ -184,8 +184,9 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 </div>
 <p class="note">L'archivio resta solo su questo dispositivo, non viene caricato online. Conserva il CSV esportato come copia di sicurezza.</p>
 </section>
-<section>
-<h2>DEM ad alta risoluzione</h2>
+<section id="demSec">
+<h2>DEM a 10 m e ad alta risoluzione</h2>
+<p class="note">TINITALY 10 m si scarica gratuitamente dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Scarica i blocchi della tua zona, estrai i file .tif e importali qui.</p>
 <p class="note">GeoTIFF (.tif) o ESRI ASCII (.asc), ad esempio TINITALY 10 m o LiDAR regionale. Dove copre l'area sostituisce il DEM online. Il sistema di riferimento si legge dal file; se manca usa quello scelto qui. Meglio importarli dal PC: i file sono grandi.</p>
 <label for="demCrs">Sistema se non indicato nel file</label>
 <select id="demCrs"></select>
@@ -193,7 +194,7 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <div id="demList"></div>
 </section>
 <section class="note">
-Calcolo: rete regolare in UTM, raggi dalla SRB a ogni cella (tipo viewshed di Global Mapper), azimut corretto per la convergenza del meridiano, curvatura terrestre con coefficiente scelto. DEM online: Terrain Tiles AWS (SRTM / EU-DEM, circa 30 m). Il risultato è una stima: il telefono può agganciare anche per riflessione o diffrazione fuori dalle zone colorate. Altezza antenna e apertura, se non note, sono valori tipici.
+Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di Global Mapper), azimut corretto per la convergenza del meridiano, curvatura terrestre con coefficiente scelto. DEM online: Terrain Tiles AWS (SRTM / EU-DEM, circa 30 m). Il risultato è una stima: il telefono può agganciare anche per riflessione o diffrazione fuori dalle zone colorate. Altezza antenna e apertura, se non note, sono valori tipici.
 </section>
 </div>
 
@@ -245,10 +246,11 @@ const DEFS={
 for(const k in DEFS)proj4.defs(k,DEFS[k]);
 const CRS_LABEL={'EPSG:32632':'WGS84 UTM 32N','EPSG:32633':'WGS84 UTM 33N','EPSG:25832':'ETRS89 UTM 32N','EPSG:25833':'ETRS89 UTM 33N','EPSG:7791':'RDN2008 UTM 32N','EPSG:7792':'RDN2008 UTM 33N','EPSG:3003':'Gauss-Boaga Ovest','EPSG:3004':'Gauss-Boaga Est','EPSG:23032':'ED50 UTM 32N','EPSG:23033':'ED50 UTM 33N','EPSG:4326':'WGS84 geografiche'};
 $('demCrs').innerHTML=Object.entries(CRS_LABEL).map(([k,v])=>`<option value="${k}">${v} (${k})</option>`).join('');
-const workEpsg=()=>'EPSG:326'+$('fuso').value;
-const toUTM=(lat,lon,ep=workEpsg())=>proj4('EPSG:4326',ep,[lon,lat]);
-const fromUTM=(e,n,ep=workEpsg())=>{const p=proj4(ep,'EPSG:4326',[e,n]);return[p[1],p[0]]};
-const fmtUTM=(lat,lon)=>{const[e,n]=toUTM(lat,lon);return`UTM ${$('fuso').value}N  E ${e.toFixed(0)}  N ${n.toFixed(0)}`};
+const zoneOf=lon=>lon<12?'32':'33';
+const defZone=()=>$('reg').value!==''?String(REG[$('reg').value][5]):'33';
+const toUTM=(lat,lon,ep='EPSG:326'+zoneOf(lon))=>proj4('EPSG:4326',ep,[lon,lat]);
+const fromUTM=(e,n,ep='EPSG:326'+defZone())=>{const p=proj4(ep,'EPSG:4326',[e,n]);return[p[1],p[0]]};
+const fmtUTM=(lat,lon)=>{const[e,n]=toUTM(lat,lon);return`UTM ${zoneOf(lon)}N  E ${e.toFixed(0)}  N ${n.toFixed(0)}`};
 
 // interpolazione polinomiale cubica tra due sistemi (per trasformazioni locali veloci)
 function fit3(pts){ // pts: [[u,v,x,y]]
@@ -277,7 +279,7 @@ function brgLL(a,b,c,d){const y=Math.sin(rad(d-b))*Math.cos(rad(c)),x=Math.cos(r
 function parsePos(t){
  t=String(t||'').trim();if(!t)return null;
  const u=t.match(/^(?:(3[23])\s*[A-Z]?\s+)?(\d{6}(?:[.,]\d+)?)\s*[,;\s]\s*(\d{7}(?:[.,]\d+)?)$/i);
- if(u){const f=u[1]||$('fuso').value;const p=proj4('EPSG:326'+f,'EPSG:4326',[num(u[2]),num(u[3])]);return[p[1],p[0]]}
+ if(u){const f=u[1]||defZone();const p=proj4('EPSG:326'+f,'EPSG:4326',[num(u[2]),num(u[3])]);return[p[1],p[0]]}
  const dms=[...t.matchAll(/(\d{1,3})\s*[°º:\s]\s*(\d{1,2})\s*['’′:\s]\s*(\d{1,2}(?:[.,]\d+)?)\s*["”″]?\s*([NSEWO])?/gi)];
  if(dms.length>=2){const v=dms.slice(0,2).map(m=>{let x=(+m[1])+(+m[2])/60+num(m[3])/3600;if(/[SWO]/i.test(m[4]||''))x=-x;return[x,(m[4]||'').toUpperCase()]});
   let lat=v[0][0],lon=v[1][0];if(/[EO]/.test(v[0][1])||/N/.test(v[1][1]))[lat,lon]=[lon,lat];return[lat,lon]}
@@ -324,7 +326,9 @@ $('reg').innerHTML='<option value="">— Scegli la regione —</option>'+REG.map
 let regRect=null,regMask=null;const hasReg=()=>$('reg').value!=='';
 const store={get:k=>{try{return localStorage.getItem('tas_'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('tas_'+k,v)}catch{}}};
 function regTiles(r){const[x0,y0]=toPx(r[3],r[2],DEMZ),[x1,y1]=toPx(r[1],r[4],DEMZ);const o=[];for(let y=Math.floor(y0/256);y<=Math.floor(y1/256);y++)for(let x=Math.floor(x0/256);x<=Math.floor(x1/256);x++)o.push([x,y]);return o}
+function dem10(){if(!hasReg()){$('dem10St').textContent='';return}const r=REG[$('reg').value];const n=demMetas.filter(m=>m.bb[0]<r[3]&&m.bb[2]>r[1]&&m.bb[1]<r[4]&&m.bb[3]>r[2]);$('dem10St').textContent=n.length?`DEM ad alta risoluzione caricati per questa regione: ${n.length} file (${Math.min(...n.map(m=>m.dx)).toFixed(0)} m). Vengono usati al posto dei 30 m dove coprono l'area.`:'Nessun DEM a 10 m caricato per questa regione.'}
 async function regStatus(){
+ dem10();
  if(!hasReg()){$('demSt').textContent='Scegli la regione in cui stai operando per continuare.';setBar('demBar',0);return}
  const r=REG[$('reg').value],t=regTiles(r);let have=0;
  try{const c=await caches.open(DEMCACHE);const keys=new Set((await c.keys()).map(q=>q.url));for(const[x,y]of t)if(keys.has(DEMURL(DEMZ,x,y)))have++}catch{}
@@ -333,17 +337,16 @@ async function regStatus(){
 }
 function selReg(fly){
  if(regRect){regRect.remove();regMask.remove();regRect=regMask=null}
- const ok=hasReg();$('reg').classList.toggle('need',!ok);['btnDemDl','btnDemDel','fuso'].forEach(k=>$(k).disabled=!ok);
+ const ok=hasReg();$('reg').classList.toggle('need',!ok);['btnDemDl','btnDemDel'].forEach(k=>$(k).disabled=!ok);
  document.querySelectorAll('#steps button').forEach(b=>{if(+b.dataset.go>1&&+b.dataset.go<5)b.disabled=!ok});
  $('regName').textContent=ok?REG[$('reg').value][0]:'';
  if(!ok){map.setView([42.3,12.6],6);regStatus();if(typeof go==='function')go(1);return}
- const r=REG[$('reg').value];$('fuso').value=store.get('fuso_'+r[0])||r[5];
+ const r=REG[$('reg').value];
  regMask=L.polygon([[[89,-179],[89,179],[-89,179],[-89,-179]],[[r[1],r[2]],[r[3],r[2]],[r[3],r[4]],[r[1],r[4]]]],{stroke:false,fillColor:'#000',fillOpacity:.45,interactive:false}).addTo(map);
  regRect=L.rectangle([[r[1],r[2]],[r[3],r[4]]],{color:'#ff2a2a',weight:4,fill:false,interactive:false}).addTo(map);
  regRect.bindTooltip(r[0],{permanent:true,direction:'center',className:'regtip'}).openTooltip();
  if(fly)map.flyToBounds(regRect.getBounds(),{padding:[16,16],duration:1.2});regStatus();updPos()}
 $('reg').onchange=()=>selReg(true);
-$('fuso').onchange=()=>{store.set('fuso_'+REG[$('reg').value][0],$('fuso').value);updPos()};
 let dlRunning=false;
 $('btnDemDl').onclick=async()=>{
  if(dlRunning){dlRunning=false;return}
@@ -367,7 +370,7 @@ let demMetas=[];const demMem=new Map();
 const enc=h=>Math.max(1,Math.min(65535,Math.round((h+100)*10)+1));
 async function refreshDemList(){
  demMetas=await idb.all('demmeta').catch(()=>[]);
- $('demList').innerHTML=demMetas.length?demMetas.map(m=>`<div class="hit"><span><b>${esc(m.name)}</b><br>${esc(CRS_LABEL[m.epsg]||m.epsg)}, ${m.dx.toFixed(1)} m, ${m.w}×${m.h}</span><button data-dd="${esc(m.id)}">✕</button></div>`).join(''):'<div class="note">Nessun DEM importato.</div>';
+ dem10();$('demList').innerHTML=demMetas.length?demMetas.map(m=>`<div class="hit"><span><b>${esc(m.name)}</b><br>${esc(CRS_LABEL[m.epsg]||m.epsg)}, ${m.dx.toFixed(1)} m, ${m.w}×${m.h}</span><button data-dd="${esc(m.id)}">✕</button></div>`).join(''):'<div class="note">Nessun DEM importato.</div>';
 }
 $('demList').onclick=async e=>{const id=e.target.dataset.dd;if(!id)return;await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id);refreshDemList()};
 function epsgFromKeys(k){const c=k&&(k.ProjectedCSTypeGeoKey||k.GeographicTypeGeoKey);return c&&c!==32767&&DEFS['EPSG:'+c]||c===4326?'EPSG:'+c:null}
@@ -417,7 +420,7 @@ $('cellFile').onchange=async e=>{
   const hd=rows[0].map(String);pending=rows;
   $('dlgInfo').textContent=`${f.name}: ${rows.length-1} righe. Indica quale colonna corrisponde a ogni campo (servono coordinate lat/lon oppure UTM).`;
   $('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=hd.findIndex(h=>re.test(h.trim()));return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
-  $('dlgFuso').value=$('fuso').value;$('dlg').showModal();
+  $('dlgFuso').value=defZone();$('dlg').showModal();
  }catch(err){$('cellSt').textContent='Errore import: '+err.message}
 };
 function csvParse(t,sep){const out=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out}
@@ -488,14 +491,14 @@ function updPos(fly){
  const p=parsePos($('pos').value);
  if(!p){$('posUtm').textContent='';return}
  $('posUtm').textContent=`${p[0].toFixed(6)}, ${p[1].toFixed(6)} · ${fmtUTM(p[0],p[1])}`;
- if(srbMk)srbMk.remove();srbMk=L.circleMarker(p,{radius:8,color:'#000',weight:2,fillColor:'#ffe600',fillOpacity:1}).addTo(map).bindTooltip('SRB');
+ if(srbMk)srbMk.remove();srbMk=L.circleMarker(p,{radius:8,color:'#000',weight:2,fillColor:'#ffe600',fillOpacity:1}).addTo(map).bindTooltip('Antenna');
  if(fly)map.setView(p,Math.max(map.getZoom(),12));
 }
 $('pos').onchange=()=>updPos(true);
-$('btnPick').onclick=()=>{picking=!picking;$('btnPick').classList.toggle('on',picking);$('btnPick').textContent=picking?'Ora tocca la mappa…':'Tocca la mappa per posizionare la SRB';if(picking)showMap(true)};
+$('btnPick').onclick=()=>{picking=!picking;$('btnPick').classList.toggle('on',picking);$('btnPick').textContent=picking?'Ora tocca la mappa…':'Tocca la mappa per posizionare l\'antenna';if(picking)showMap(true)};
 map.on('click',e=>{
  const p=e.latlng;
- if(picking){picking=false;$('btnPick').classList.remove('on');$('btnPick').textContent='Tocca la mappa per posizionare la SRB';$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
+ if(picking){picking=false;$('btnPick').classList.remove('on');$('btnPick').textContent='Tocca la mappa per posizionare l\'antenna';$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
  let h=`<b>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</b><br>${fmtUTM(p.lat,p.lng)}`;
  for(const r of results.filter(r=>r.on)){const v=r.at(p.lat,p.lng);const d=distLL(r.lat,r.lon,p.lat,p.lng);
   h+=`<br><span style="color:${r.col}">■</span> ${esc(r.name)}: ${(d/1000).toFixed(2)} km, az ${brgLL(r.lat,r.lon,p.lat,p.lng).toFixed(0)}° – ${v===2?'<b>IN VISTA</b>':v===1?'non in vista':'fuori settore'}`}
@@ -578,14 +581,14 @@ const results=[];let running=false;
 $('btnRun').onclick=async()=>{
  if(running)return;
  const st=(m,f)=>{$('runSt').textContent=m;if(f!==undefined)setBar('runBar',f)};
- const p=parsePos($('pos').value);if(!p)return st('Inserisci le coordinate della SRB');
+ const p=parsePos($('pos').value);if(!p)return st('Inserisci le coordinate dell\'antenna');
  const[lat,lon]=p,omni=$('omni').checked;
  const az=((num($('az').value)||0)%360+360)%360,bw=omni?360:Math.min(360,Math.max(1,num($('bw').value)||120));
  const R=Math.min(40,Math.max(0.3,num($('rng').value)||8))*1000,hA=num($('hA').value),hT=num($('hT').value),k=num($('kref').value);
  if(!isFinite(hA)||!isFinite(hT))return st('Controlla le altezze');
  running=true;$('btnRun').disabled=true;setBar('runBar',0);
  try{
-  const epsg=workEpsg(),[E,N]=toUTM(lat,lon,epsg);
+  const epsg='EPSG:326'+zoneOf(lon),[E,N]=toUTM(lat,lon,epsg);
   const fine=demMetas.filter(m=>m.bb[0]<lat&&m.bb[2]>lat&&m.bb[1]<lon&&m.bb[3]>lon).reduce((a,m)=>Math.min(a,m.dx),Infinity);
   let cell=num($('cellsz').value)||(isFinite(fine)?Math.max(5,fine):15);
   const cap=isTouch?7e6:2e7;if((2*R/cell)**2>cap){cell=Math.ceil(2*R/Math.sqrt(cap));}
@@ -596,13 +599,13 @@ $('btnRun').onclick=async()=>{
   const{dem,src}=await fillGrid(G,st);
   st('Calcolo intervisibilità…',0.3);
   const out=await runWorker({dem,Wd,Hd,cx:n+0.5,cy:n+0.5,cell,hA,hT,start:omni?0:az-bw/2+conv,bw,R,k},f=>setBar('runBar',0.3+0.65*f));
-  if(!isFinite(out.z0))throw new Error('quota della SRB non disponibile nel DEM');
+  if(!isFinite(out.z0))throw new Error('quota dell\'antenna non disponibile nel DEM');
   const col=COLORS[results.length%COLORS.length];let nv=0;for(const v of out.vis)if(v===2)nv++;
   const name=$('name').value.trim()||$('cgi').value.trim()||('Cella '+(results.length+1));
   const r={name,cgi:$('cgi').value.trim(),lat,lon,az,bw,R,hA,hT,k,conv,src,z0:out.z0,G,vis:out.vis,col,area:nv*cell*cell/1e6,on:true,date:new Date()};
   r.at=(la,lo)=>{const[e,nn2]=toUTM(la,lo,epsg),i=Math.floor((e-E0)/cell),j=Math.floor((N0-nn2)/cell);return i<0||j<0||i>=Wd||j>=Hd?0:r.vis[j*Wd+i]};
   drawResult(r);results.push(r);renderList();
-  st(`Fatto: ${r.area.toFixed(2)} km² in vista · celle ${cell} m · quota SRB ${r.z0.toFixed(0)} m s.l.m. · DEM: ${src.join(', ')}`,1);
+  st(`Fatto: ${r.area.toFixed(2)} km² in vista · celle ${cell} m · quota antenna ${r.z0.toFixed(0)} m s.l.m. · DEM: ${src.join(', ')}`,1);
   go(4);showMap(true);
  }catch(e){st('Errore: '+e.message)}
  finally{running=false;$('btnRun').disabled=false}
@@ -645,7 +648,7 @@ function saveFile(name,data,type){
  dl(blob,name);
 }
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
-const descr=r=>`Cella: ${r.name}${r.cgi?' ('+r.cgi+')':''}\nSRB: ${r.lat.toFixed(6)}, ${r.lon.toFixed(6)} - ${fmtUTM(r.lat,r.lon)}\nQuota suolo SRB: ${r.z0.toFixed(1)} m\nAzimut: ${r.bw>=360?'non noto (360°)':r.az+'° apertura '+r.bw+'°'}\nRaggio: ${r.R/1000} km\nAltezza antenna: ${r.hA} m - ricevitore: ${r.hT} m\nCurvatura: ${r.k>0?'k='+r.k:'no'}\nCella calcolo: ${r.G.cell} m - DEM: ${r.src.join(', ')}\nArea in vista: ${r.area.toFixed(3)} km²\nCalcolato: ${r.date.toLocaleString('it-IT')}`;
+const descr=r=>`Cella: ${r.name}${r.cgi?' ('+r.cgi+')':''}\nAntenna: ${r.lat.toFixed(6)}, ${r.lon.toFixed(6)} - ${fmtUTM(r.lat,r.lon)}\nQuota suolo antenna: ${r.z0.toFixed(1)} m\nAzimut: ${r.bw>=360?'non noto (360°)':r.az+'° apertura '+r.bw+'°'}\nRaggio: ${r.R/1000} km\nAltezza antenna: ${r.hA} m - ricevitore: ${r.hT} m\nCurvatura: ${r.k>0?'k='+r.k:'no'}\nCella calcolo: ${r.G.cell} m - DEM: ${r.src.join(', ')}\nArea in vista: ${r.area.toFixed(3)} km²\nCalcolato: ${r.date.toLocaleString('it-IT')}`;
 
 // GeoTIFF RGBA deflate, sistema UTM
 function geotiff(w,h,rgba,E0,N0,cell,epsgCode,deflate){
@@ -694,7 +697,7 @@ $('btnKml').onclick=()=>{
  let k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Intervisibilita ${stamp(new Date())}</name>`;
  rs.forEach((r,n)=>{
   k+=`<Style id="v${n}"><LineStyle><width>0</width></LineStyle><PolyStyle><color>${kc(r.col)}</color><outline>0</outline></PolyStyle></Style><Style id="s${n}"><LineStyle><color>ff${r.col.slice(5,7)+r.col.slice(3,5)+r.col.slice(1,3)}</color><width>2</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>`;
-  k+=`<Folder><name>${esc(r.name)}</name><description>${esc(descr(r))}</description><Placemark><name>SRB ${esc(r.name)}</name><description>${esc(descr(r))}</description><Point><coordinates>${r.lon},${r.lat},0</coordinates></Point></Placemark>`;
+  k+=`<Folder><name>${esc(r.name)}</name><description>${esc(descr(r))}</description><Placemark><name>Antenna ${esc(r.name)}</name><description>${esc(descr(r))}</description><Point><coordinates>${r.lon},${r.lat},0</coordinates></Point></Placemark>`;
   const sec=[];if(r.bw>=360)for(let b=0;b<=360;b+=2)sec.push(dest(r.lat,r.lon,b,r.R));else{sec.push([r.lat,r.lon]);const s=r.az-r.bw/2;for(let b=s;b<=s+r.bw+0.01;b+=Math.max(0.5,r.bw/90))sec.push(dest(r.lat,r.lon,b,r.R));sec.push([r.lat,r.lon])}
   k+=`<Placemark><name>Settore ${esc(r.name)}</name><styleUrl>#s${n}</styleUrl><LineString><coordinates>${sec.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join(' ')}</coordinates></LineString></Placemark>`;
   k+=`<Placemark><name>In vista ${esc(r.name)}</name><styleUrl>#v${n}</styleUrl><MultiGeometry>`;
@@ -707,7 +710,7 @@ $('btnGeo').onclick=()=>{
  const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
  const fc={type:'FeatureCollection',features:[]};
  for(const r of rs){const pr={nome:r.name,cgi:r.cgi,azimut:r.bw>=360?null:r.az,apertura:r.bw,raggio_km:r.R/1000,h_antenna:r.hA,h_ricevitore:r.hT,quota_srb:+r.z0.toFixed(1),cella_m:r.G.cell,dem:r.src.join(', '),area_km2:+r.area.toFixed(3),data:r.date.toISOString()};
-  fc.features.push({type:'Feature',properties:{tipo:'SRB',...pr},geometry:{type:'Point',coordinates:[+r.lon.toFixed(7),+r.lat.toFixed(7)]}});
+  fc.features.push({type:'Feature',properties:{tipo:'antenna',...pr},geometry:{type:'Point',coordinates:[+r.lon.toFixed(7),+r.lat.toFixed(7)]}});
   fc.features.push({type:'Feature',properties:{tipo:'in_vista',...pr},geometry:{type:'MultiPolygon',coordinates:runs(r).map(p=>[p.map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])])}})}
  saveFile(`intervisibilita_${stamp(new Date())}.geojson`,JSON.stringify(fc),'application/geo+json');
 };
@@ -729,6 +732,7 @@ async function storInfo(){
   const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
   t=(p?'Memoria permanente attiva: i dati restano finché non cancelli i dati del sito o disinstalli l\'app.':'Memoria non ancora permanente: installa l\'app sulla schermata Home; il browser potrebbe liberare spazio se il dispositivo è quasi pieno.')+(e?` Spazio usato ${(e.usage/1e6).toFixed(0)} MB su ${(e.quota/1e9).toFixed(1)} GB disponibili.`:'')}catch{t='Informazioni sulla memoria non disponibili.'}
  $('storSt').textContent=t}
+$('btnGo10').onclick=()=>{go(5);setTimeout(()=>$('demSec').scrollIntoView({behavior:'smooth'}),50)};
 const askPersist=()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}};
 
 // =================== PWA ===================
