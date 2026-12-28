@@ -1,5 +1,5 @@
 // Service worker TAS Intervisibilità: app offline, DEM e mappe in cache
-const V='tas-app-v3';
+const V='tas-app-v5';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
  'https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js','https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js',
