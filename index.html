@@ -59,6 +59,10 @@ header h1 small{font-weight:400;opacity:.85;font-size:13px;margin-left:6px}
 select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 #steps button:disabled{opacity:.35}
 #demSec,#cellSec{scroll-margin-top:96px}
+.srcs{display:grid;gap:8px}
+.src{display:grid;grid-template-columns:28px 1fr;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.src>b{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.src strong{font-size:14px}.src .btn{margin-top:6px}
 .sw{display:grid;grid-template-columns:1fr 1fr;background:#eee;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
 .sw button{border:0;background:transparent;border-radius:8px;min-height:40px;font:600 14px system-ui,sans-serif;color:#555;cursor:pointer}
 .sw button.on{background:var(--red);color:#fff;box-shadow:0 1px 3px #0003}
@@ -87,6 +91,8 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 label.btn{display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;margin-top:10px}
 .opch{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.opch span{font-size:12px;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,white);color:var(--c);font-weight:600}
+.sug{font-size:10px;font-weight:700;color:#1a7f37;background:#e6f4ea;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.sug[hidden]{display:none}
 .vtag{font-size:11px;background:#fff1d6;color:#8a5a00;border-radius:8px;padding:1px 6px;font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:3px 4px;border-bottom:1px solid #e6e6e6;vertical-align:top}table.kv td:first-child{color:var(--mut);width:40%}
@@ -162,15 +168,17 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <section>
 <h2>Regione di intervento</h2>
 <label for="reg">Regione (obbligatoria, o toccala sulla mappa)</label><select id="reg"></select>
-<div class="st" id="demSt"></div>
+<h2 style="margin-top:14px">Da dove prende il DEM il calcolo</h2>
+<p class="note" style="margin-top:0">In automatico, in quest'ordine. Dove il primo non copre, passa al successivo.</p>
+<div class="srcs">
+<div class="src"><b>1</b><div><strong>DEM ad alta risoluzione caricati da te</strong> (5 m, 10 m, LiDAR…)<div class="st" id="dem10St"></div>
+<button class="btn sec" id="btnGo10">Carica DEM ad alta risoluzione</button></div></div>
+<div class="src"><b>2</b><div><strong>DEM 30 m della regione salvato sul dispositivo</strong> (funziona senza campo)<div class="st" id="demSt"></div>
 <div class="bar" id="demBar"><div></div></div>
-<div class="btns">
-<button class="btn sec" id="btnDemDl">Scarica DEM regione</button>
-<button class="btn sec" id="btnDemDel">Elimina DEM regione</button>
+<div class="btns"><button class="btn sec" id="btnDemDl">Scarica DEM regione</button><button class="btn sec" id="btnDemDel">Elimina DEM regione</button></div></div></div>
+<div class="src"><b>3</b><div><strong>DEM 30 m online</strong> (Terrain Tiles AWS, da SRTM / EU-DEM)<div class="st">Usato con la connessione per le parti non coperte sopra: si scaricano solo i pezzi attorno alla cella.</div></div></div>
 </div>
-<p class="note">DEM 30 m (AWS): dopo aver scelto la cella si scaricano solo i pezzi che servono. Il download della regione serve per lavorare senza campo.</p>
-<div class="st" id="dem10St"></div>
-<button class="btn sec" id="btnGo10">Carica DEM ad alta risoluzione</button>
+<p class="note">A fine calcolo il messaggio indica quali DEM sono stati usati.</p>
 </section>
 </div>
 
@@ -196,7 +204,6 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <input id="pos" placeholder="43.11234, 12.38765 · 33 290123 4771234">
 <div class="utm" id="posUtm"></div>
 <button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
-<div class="row"><div><label for="hA">Altezza antenna m</label><input id="hA" inputmode="decimal" value="25"></div><div></div></div>
 <button class="btn sec" id="btnSaveCell">Salva questa cella in archivio</button>
 </div>
 <div id="tagBox">
@@ -204,16 +211,17 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <div class="sw" id="angMode"><button data-m="az" class="on">Azimut + apertura</button><button data-m="se">Angolo inizio + apertura</button></div>
 <div class="row" id="angAz">
 <div><label for="az">Azimut ° (Nord geografico)</label><input id="az" inputmode="decimal" placeholder="es. 240"></div>
-<div><label for="bw">Apertura del lobo °</label><input id="bw" inputmode="decimal" placeholder="es. 65"></div>
+<div><label for="bw">Apertura del lobo ° <span class="sug" id="bwSug">suggerito</span></label><input id="bw" inputmode="decimal" placeholder="60"></div>
 </div>
 <div class="row" id="angSE" hidden>
 <div><label for="angA">Angolo di inizio °</label><input id="angA" inputmode="decimal" placeholder="es. 207"></div>
 <div><label for="angB">Apertura del lobo ° (senso orario)</label><input id="angB" inputmode="decimal" placeholder="es. 65"></div>
 </div>
-<div class="row"><div><label for="rng">Raggio del lobo km</label><input id="rng" inputmode="decimal" value="8" placeholder="es. 8"></div><div class="note" style="align-self:end">Distanza massima del calcolo (max 40 km).</div></div>
+<div class="row"><div><label for="rng">Raggio del lobo km <span class="sug" id="rngSug">suggerito</span></label><input id="rng" inputmode="decimal" value="8"></div><div class="note" style="align-self:end" id="rngWhy">Distanza massima del calcolo (max 40 km).</div></div>
+<div class="row"><div><label for="hA">Altezza antenna m <span class="sug" id="hASug">dal CSV</span></label><input id="hA" inputmode="decimal" value="25"></div><div><label for="hT">Altezza ricevitore m <span class="sug" id="hTSug">suggerito</span></label><input id="hT" inputmode="decimal" value="2"></div></div>
 <div class="utm" id="angInfo"></div>
 <label class="chk"><input type="checkbox" id="sideOn"> Includi i lobi laterali</label>
-<div class="row" id="sideBox" hidden><div><label for="sideDeg">Gradi in più per lato</label><input id="sideDeg" inputmode="decimal" value="30"></div><div class="note" style="align-self:end">Calcolati a parte e mostrati in colore più chiaro.</div></div>
+<div class="row" id="sideBox" hidden><div><label for="sideDeg">Gradi in più per lato</label><input id="sideDeg" inputmode="decimal" value="30"></div><div class="note" style="align-self:end">Lobo principale in verde, lobi laterali in rosso.</div></div>
 <label class="chk"><input type="checkbox" id="omni"> Azimut non indicato: calcola 360°</label>
 <div class="note" id="azHint"></div>
 <div class="st" id="azErr" style="color:#a3121b"></div>
@@ -225,13 +233,12 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 <section>
 <h2>Parametri di calcolo</h2>
 <div class="utm" id="cellSum"></div>
+
 <div class="row">
-<div><label for="hT">Altezza ricevitore m</label><input id="hT" inputmode="decimal" value="1.5"></div><div></div>
-</div>
-<div class="row">
-<div><label for="kref">Curvatura terrestre</label><select id="kref"><option value="1.3333">Sì, rifrazione radio 4/3</option><option value="1.1667">Sì, rifrazione ottica 7/6</option><option value="1">Sì, senza rifrazione</option><option value="0">No</option></select></div>
+<div><label for="kref">Curvatura terrestre <span class="sug" id="krefSug">suggerita</span></label><select id="kref"><option value="1.3333">Radio 4/3 – suggerita per celle telefoniche</option><option value="1.1667">Ottica 7/6 – per la vista a occhio nudo</option><option value="1">Senza rifrazione – la più prudente</option><option value="0">No (Terra piatta) – solo per brevi distanze</option></select></div>
 <div><label for="cellsz">Risoluzione calcolo</label><select id="cellsz"><option value="0">Automatica</option><option value="5">5 m</option><option value="10">10 m</option><option value="15">15 m</option><option value="20">20 m</option><option value="30">30 m</option></select></div>
 </div>
+<div class="note" id="krefNote"></div>
 <button class="btn" id="btnRun">Calcola intervisibilità</button>
 <div class="bar" id="runBar"><div></div></div>
 <div class="st" id="runSt"></div>
@@ -494,16 +501,16 @@ function regTiles(r){
   o.push([x,y])}
  if(rg)regTileCache[key]=o;return o}
 function dem10(){if(!hasReg()){$('dem10St').innerHTML='';return}const r=REG[$('reg').value];const n=demMetas.filter(m=>m.bb[0]<r[3]&&m.bb[2]>r[1]&&m.bb[1]<r[4]&&m.bb[3]>r[2]);
- if(!n.length){$('dem10St').textContent='Nessun DEM ad alta risoluzione caricato per questa regione.';return}
+ if(!n.length){$('dem10St').textContent='Nessuno caricato per questa regione.';return}
  const cv=coverage(r),res=[...new Set(n.map(m=>resM(m).toFixed(0)))].join('/');
- $('dem10St').innerHTML=`DEM alta risoluzione: <b>${n.length} file (${res} m)</b>, coprono ${cv<0.01?'<b>meno dell\'1%</b>':'il <b>'+(cv*100).toFixed(0)+'%</b>'} di ${esc(r[0])}. <a href="#" id="dem10See">Vedi sulla mappa</a>`;
+ $('dem10St').innerHTML=`✓ <b>${n.length} file (${res} m)</b>, coprono ${cv<0.01?'<b>meno dell\'1%</b>':'il <b>'+(cv*100).toFixed(0)+'%</b>'} di ${esc(r[0])}. <a href="#" id="dem10See">Vedi sulla mappa</a>`;
  $('dem10See').onclick=ev=>{ev.preventDefault();setDemShow(true);showMap(true);const b=L.polygon(demMetas.map(polyOf)).getBounds();setTimeout(()=>map.fitBounds(b,fpad(30)),300)}}
 async function regStatus(){
  dem10();
  if(!hasReg()){$('demSt').textContent='Scegli la regione in cui stai operando per continuare.';setBar('demBar',0);return}
  const r=REG[$('reg').value],t=regTiles(r);let have=0;
  try{const c=await caches.open(DEMCACHE);const keys=new Set((await c.keys()).map(q=>q.url));for(const[x,y]of t)if(keys.has(DEMURL(DEMZ,x,y)))have++}catch{}
- $('demSt').textContent=have>=t.length?`DEM ${r[0]} disponibile offline, con fascia di 15 km oltre il confine (${t.length} tasselli).`:have?`DEM ${r[0]}: ${have}/${t.length} tasselli offline. Puoi completare il download.`:`DEM ${r[0]} (con fascia di 15 km oltre il confine) non scaricato: ${t.length} tasselli, circa ${Math.round(t.length*0.08)} MB. Senza download serve la connessione.`;
+ $('demSt').textContent=have>=t.length?`✓ ${r[0]} salvato sul dispositivo, con 15 km oltre il confine (${t.length} tasselli).`:have?`${r[0]}: ${have} di ${t.length} tasselli salvati. Puoi completare il download.`:`Non scaricato: ${t.length} tasselli (circa ${Math.round(t.length*0.08)} MB), con 15 km oltre il confine.`;
  setBar('demBar',have/t.length);
 }
 function selReg(fly){
@@ -723,7 +730,7 @@ function cellStyle(){const z=map.getZoom(),r=z<9?2:z<11?3:z<13?5:7;for(const d o
  if(z>=12){if(!cellLayer.hasLayer(azLines))cellLayer.addLayer(azLines)}else cellLayer.removeLayer(azLines)}
 map.on('zoomend',()=>{if(cellDots.length)cellStyle()});
 let cellDrawn=null,cellSig='';
-function drawCellLayer(force){const L0=scr===5&&dataMode==='c'?(cellFilt||CELLS):CELLS;const sig=L0.length+':'+(L0===CELLS?'all':L0.slice(0,5).map(c=>c.id).join());if(!force&&sig===cellSig&&cellDrawn)return updCellVis();cellSig=sig;cellDrawn=L0;
+function drawCellLayer(force){const L0=scr===5&&dataMode==='c'?(cellFilt||CELLS):(scr===2&&selCell?[selCell]:CELLS);const sig=L0.length+':'+(L0===CELLS?'all':L0.slice(0,5).map(c=>c.id).join());if(!force&&sig===cellSig&&cellDrawn)return updCellVis();cellSig=sig;cellDrawn=L0;
  cellLayer.clearLayers();azLines.clearLayers();cellDots.length=0;
  for(const c of L0){const col=OPS[opOf(c)];
   if(isFinite(c.az))L.polyline([[c.lat,c.lon],dest(c.lat,c.lon,c.az,400)],{renderer:cellRen,color:col,weight:3,interactive:false}).addTo(azLines);
@@ -862,7 +869,7 @@ function renderCard(){
  if(!selCell||!p){$('selCard').innerHTML=CELLS.length?'<div class="note">Cerca e tocca "Usa" sulla cella indicata dal tagliandino.</div>':'';return}
  const c=selCell;
  $('selCard').innerHTML=`<div class="card"><div class="k">Cella selezionata</div><b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||((c.lac||'')+(c.ci?'-'+c.ci:'')))}${c.ind?' · '+esc(c.ind):''}<br>${esc(fmtUTM(p[0],p[1]))}<br>Altezza antenna ${esc($('hA').value)} m<div class="btns"><button class="btn sec" id="cEdit">Modifica dati</button><button class="btn sec" id="cClear">Cambia cella</button></div></div>`;
- $('cEdit').onclick=()=>setMode('m');$('cClear').onclick=()=>{selCell=null;$('q').value='';$('q').focus();renderCard()};
+ $('cEdit').onclick=()=>setMode('m');$('cClear').onclick=()=>{selCell=null;$('q').value='';$('q').focus();renderCard();drawCellLayer()};
 }
 function useCell(c){selCell=c;
  $('name').value=c.nome||'';$('cgi').value=c.cgi||(c.lac&&c.ci?c.lac+'-'+c.ci:'');
@@ -871,8 +878,8 @@ function useCell(c){selCell=c;
  $('az').value='';$('bw').value='';$('angA').value='';$('angB').value='';$('omni').checked=false;$('azErr').textContent='';angInfo();
  const ref=[isFinite(c.az)?'azimut '+c.az+'°':'',isFinite(c.bw)&&c.bw>0?'lobo '+c.bw+'°':''].filter(Boolean).join(', ');
  $('azHint').textContent=ref?`In archivio: ${ref} (solo riferimento, inserisci i valori del tagliandino)`:'';
- if(isFinite(c.h)&&c.h>0)$('hA').value=c.h;
- $('hits').innerHTML='';$('q').value='';updPos(true);renderCard();
+ applySuggest(c);
+ $('hits').innerHTML='';$('q').value='';updPos(true);renderCard();try{drawCellLayer()}catch{}
 }
 $('btnSaveCell').onclick=async()=>{
  const p=parsePos($('pos').value);if(!p){$('runSt').textContent='Inserisci prima le coordinate';return}
@@ -996,6 +1003,7 @@ const workerURL=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}))
 const runWorker=(msg,onp)=>new Promise((res,rej)=>{const w=new Worker(workerURL);w.onmessage=e=>{if(e.data.vis){w.terminate();res(e.data)}else onp(e.data.p)};w.onerror=e=>{w.terminate();rej(new Error(e.message||'errore calcolo'))};w.postMessage(msg,[msg.dem.buffer])});
 
 // =================== calcolo ===================
+const LATCOL='#e01b1b';
 const COLORS=['#ff2a00','#0066ff','#00a651','#b400ff','#ff9900','#00b3b3'];
 const results=[];let running=false;
 $('btnRun').onclick=async()=>{
@@ -1021,7 +1029,7 @@ $('btnRun').onclick=async()=>{
   st('Calcolo intervisibilità…',0.3);
   const out=await runWorker({dem,Wd,Hd,cx:n+0.5,cy:n+0.5,cell,hA,hT,start:omni?0:az-bwT/2+conv,bw:bwT,main0:side,main1:side+bw,R,k},f=>setBar('runBar',0.3+0.65*f));
   if(!isFinite(out.z0))throw new Error('quota dell\'antenna non disponibile nel DEM');
-  const col=COLORS[results.length%COLORS.length];let nv=0,nm=0,nt=0,nl=0;for(const v of out.vis){if(v===2)nv++;if(v===4)nl++;if(v===3)nm++;if(v)nt++}const miss=nt?nm/nt:0;
+  const col='#00b050';let nv=0,nm=0,nt=0,nl=0;for(const v of out.vis){if(v===2)nv++;if(v===4)nl++;if(v===3)nm++;if(v)nt++}const miss=nt?nm/nt:0;
   const name=$('name').value.trim()||$('cgi').value.trim()||('Cella '+(results.length+1));
   const r={miss,name,cgi:$('cgi').value.trim(),lat,lon,az,bw,side,R,hA,hT,k,conv,src,areaL:nl*cell*cell/1e6,z0:out.z0,G,vis:out.vis,col,area:nv*cell*cell/1e6,on:true,date:new Date()};
   r.at=(la,lo)=>{const[e,nn2]=toUTM(la,lo,epsg),i=Math.floor((e-E0)/cell),j=Math.floor((N0-nn2)/cell);return i<0||j<0||i>=Wd||j>=Hd?0:r.vis[j*Wd+i]};
@@ -1041,11 +1049,11 @@ function drawResult(r){
  const[x0,y0]=toPx(la1,lo0,z),[x1,y1]=toPx(la0,lo1,z),w=Math.ceil(x1-x0),h=Math.ceil(y1-y0);
  const f=fitGrid(x0,y0,x0+w,y0+h,(x,y)=>{const ll=toLL(x,y,z);return toUTM(ll[0],ll[1],epsg)});
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h);
- const rgb=[1,3,5].map(i=>parseInt(r.col.slice(i,i+2),16));
+ const rgb=[1,3,5].map(i=>parseInt(r.col.slice(i,i+2),16)),rgbL=[1,3,5].map(i=>parseInt(LATCOL.slice(i,i+2),16));
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const[e,n]=f(x0+i+0.5,y0+j+0.5),a=Math.floor((e-E0)/cell),b=Math.floor((N0-n)/cell);
   if(a<0||b<0||a>=Wd||b>=Hd)continue;const v=r.vis[b*Wd+a],q=(j*w+i)*4;
   if(v===2){im.data[q]=rgb[0];im.data[q+1]=rgb[1];im.data[q+2]=rgb[2];im.data[q+3]=150}
-  else if(v===4){const h=((i-j)%8+8)%8<3;im.data[q]=rgb[0];im.data[q+1]=rgb[1];im.data[q+2]=rgb[2];im.data[q+3]=h?140:55}
+  else if(v===4){im.data[q]=rgbL[0];im.data[q+1]=rgbL[1];im.data[q+2]=rgbL[2];im.data[q+3]=135}
   else if(v===3){const h=((i+j)%10)<4;im.data[q]=h?60:150;im.data[q+1]=h?60:150;im.data[q+2]=h?60:150;im.data[q+3]=h?170:70}}
  g.putImageData(im,0,0);
  const nw=toLL(x0,y0,z),se=toLL(x0+w,y0+h,z);
@@ -1054,7 +1062,7 @@ function drawResult(r){
  const pts=[];if(r.bw>=360){for(let b=0;b<=360;b+=3)pts.push(dest(r.lat,r.lon,b,r.R))}else{pts.push([r.lat,r.lon]);const s=r.az-r.bw/2;for(let b=s;b<=s+r.bw+0.01;b+=Math.max(1,r.bw/60))pts.push(dest(r.lat,r.lon,b,r.R));pts.push([r.lat,r.lon])}
  L.polyline(pts,{color:r.col,weight:2,dashArray:'6 4'}).addTo(grp);
  if(r.bw<360)L.polyline([[r.lat,r.lon],dest(r.lat,r.lon,r.az,r.R)],{color:r.col,weight:1.5}).addTo(grp);
- if(r.side&&r.bw<360){const s0=r.az-r.bw/2-r.side,ps=[[r.lat,r.lon]];for(let b=s0;b<=s0+r.bw+2*r.side+0.01;b+=Math.max(1,(r.bw+2*r.side)/60))ps.push(dest(r.lat,r.lon,b,r.R));ps.push([r.lat,r.lon]);L.polyline(ps,{color:r.col,weight:1,opacity:.7,dashArray:'2 6'}).addTo(grp)}
+ if(r.side&&r.bw<360){const s0=r.az-r.bw/2-r.side,ps=[[r.lat,r.lon]];for(let b=s0;b<=s0+r.bw+2*r.side+0.01;b+=Math.max(1,(r.bw+2*r.side)/60))ps.push(dest(r.lat,r.lon,b,r.R));ps.push([r.lat,r.lon]);L.polyline(ps,{color:LATCOL,weight:1.5,opacity:.9,dashArray:'4 6'}).addTo(grp)}
  L.circleMarker([r.lat,r.lon],{radius:7,color:'#000',weight:2,fillColor:r.col,fillOpacity:1}).bindTooltip(r.name).addTo(grp);
  grp.addTo(map);r.grp=grp;map.fitBounds(L.polyline(pts).getBounds(),{padding:[20,20]});
 }
@@ -1100,14 +1108,14 @@ $('btnTif').onclick=async()=>{
  for(const r of rs){
   const{E0,N0,cell,Wd,Hd,epsg}=r.G;
   let i0=Wd,i1=-1,j0=Hd,j1=-1;for(let j=0;j<Hd;j++)for(let i=0;i<Wd;i++)if(r.vis[j*Wd+i]){if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j}
-  if(i1<0)continue;const w=i1-i0+1,h=j1-j0+1,px=new Uint8Array(w*h*4),rgb=[1,3,5].map(i=>parseInt(r.col.slice(i,i+2),16));
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=r.vis[(j+j0)*Wd+i+i0],q=(j*w+i)*4;if(v===2){px[q]=rgb[0];px[q+1]=rgb[1];px[q+2]=rgb[2];px[q+3]=255}else if(v===4){px[q]=rgb[0];px[q+1]=rgb[1];px[q+2]=rgb[2];px[q+3]=110}else if(v===3){px[q]=px[q+1]=px[q+2]=128;px[q+3]=120}}
+  if(i1<0)continue;const w=i1-i0+1,h=j1-j0+1,px=new Uint8Array(w*h*4),rgb=[1,3,5].map(i=>parseInt(r.col.slice(i,i+2),16)),rgbL=[1,3,5].map(i=>parseInt(LATCOL.slice(i,i+2),16));
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=r.vis[(j+j0)*Wd+i+i0],q=(j*w+i)*4;if(v===2){px[q]=rgb[0];px[q+1]=rgb[1];px[q+2]=rgb[2];px[q+3]=255}else if(v===4){px[q]=rgbL[0];px[q+1]=rgbL[1];px[q+2]=rgbL[2];px[q+3]=200}else if(v===3){px[q]=px[q+1]=px[q+2]=128;px[q+3]=120}}
   const code=+($('datum').value+epsg.slice(-2));
   const tif=geotiff(w,h,px,E0+i0*cell,N0-j0*cell,cell,code,a=>fflate.zlibSync(a,{level:6}));
   saveFile(`intervis_${safe(r.name)}_${stamp(r.date)}.tif`,new Blob([tif],{type:'image/tiff'}),'image/tiff');
   await new Promise(s=>setTimeout(s,600));
  }
- $('expSt').textContent=`GeoTIFF in UTM ${rs[0].G.epsg.slice(-2)}N (EPSG ${$('datum').value}${rs[0].G.epsg.slice(-2)}): colore pieno = in vista, colore chiaro = lobi laterali, grigio = DEM mancante, trasparente = non in vista.`;
+ $('expSt').textContent=`GeoTIFF in UTM ${rs[0].G.epsg.slice(-2)}N (EPSG ${$('datum').value}${rs[0].G.epsg.slice(-2)}): verde = in vista nel lobo principale, rosso = in vista nei lobi laterali, grigio = DEM mancante, trasparente = non in vista.`;
 };
 function runs(r,val=2){
  const{E0,N0,cell,Wd,Hd,epsg}=r.G,f=Math.max(1,Math.ceil(Math.max(Wd,Hd)/900)),w=Math.ceil(Wd/f),h=Math.ceil(Hd/f),out=[];
@@ -1129,7 +1137,7 @@ $('btnKml').onclick=()=>{
   k+=`<Placemark><name>In vista ${esc(r.name)}</name><styleUrl>#v${n}</styleUrl><MultiGeometry>`;
   for(const p of runs(r))k+='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+p.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>';
   k+='</MultiGeometry></Placemark>';
-  if(r.side){const lr=runs(r,4);if(lr.length){k+=`<Style id="l${n}"><LineStyle><width>0</width></LineStyle><PolyStyle><color>55${r.col.slice(5,7)+r.col.slice(3,5)+r.col.slice(1,3)}</color><outline>0</outline></PolyStyle></Style><Placemark><name>Lobi laterali ${esc(r.name)}</name><styleUrl>#l${n}</styleUrl><MultiGeometry>`;for(const p of lr)k+='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+p.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>';k+='</MultiGeometry></Placemark>'}}
+  if(r.side){const lr=runs(r,4);if(lr.length){k+=`<Style id="l${n}"><LineStyle><width>0</width></LineStyle><PolyStyle><color>99${LATCOL.slice(5,7)+LATCOL.slice(3,5)+LATCOL.slice(1,3)}</color><outline>0</outline></PolyStyle></Style><Placemark><name>Lobi laterali ${esc(r.name)}</name><styleUrl>#l${n}</styleUrl><MultiGeometry>`;for(const p of lr)k+='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+p.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>';k+='</MultiGeometry></Placemark>'}}
   k+='</Folder>';
  });
  saveFile(`intervisibilita_${stamp(new Date())}.kml`,k+'</Document></kml>','application/vnd.google-earth.kml+xml');
@@ -1155,6 +1163,24 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
 $('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
+// ---- valori suggeriti (si spengono appena li modifichi)
+const BANDS=[[/\bn?78\b|3[.,]?5\s*ghz|3500|3600|3700/i,'3500 MHz',2],[/\bn?28\b|\b700\b/i,'700 MHz',10],[/\bb?20\b|\b800\b/i,'800 MHz',10],[/\bb?8\b|\b900\b/i,'900 MHz',10],[/\bb?3\b|1800/i,'1800 MHz',5],[/\bb?1\b|2100/i,'2100 MHz',5],[/\bb?(7|38)\b|2600/i,'2600 MHz',3]];
+const TECR={'2G':15,'3G':12,'4G':8,'5G':5};
+function suggestRange(c){const txt=[c&&c.tec,...Object.entries((c&&c.extra)||{}).filter(([k])=>/rete|banda|band|freq|uarfcn|earfcn/i.test(k)).map(([,v])=>v)].filter(Boolean).join(' ');
+ const t=c?tecOf(c):'—';let km=TECR[t]||15,why=t!=='—'?`tecnologia ${t}`:'tecnologia non nota (valore più ampio)';
+ const bm=txt.match(/@\s*B?(\d{1,2})\b|\bB(\d{1,2})\b|\bn(\d{1,2})\b/i);const bandTxt=bm?('B'+(bm[1]||bm[2]||bm[3])):txt;
+ for(const[re,lab]of BANDS)if(re.test(bandTxt)){if(t!=='—')why=`${t} (${lab})`;break}
+ return{km,why}}
+function setSug(id,on){const e=$(id+'Sug');if(e)e.hidden=!on}
+const KNOTE={'1.3333':'Suggerita per questo caso: le onde radio dei telefoni vengono piegate dall\'atmosfera, si usa un raggio terrestre di 4/3 (come la correzione atmosferica di Global Mapper).','1.1667':'Per la visibilità a occhio nudo. Per le celle telefoniche è suggerita la radio 4/3.','1':'Terra curva senza effetto dell\'atmosfera: dà meno zone in vista, la scelta più prudente. Suggerita: radio 4/3.','0':'Ignora la curvatura: accettabile solo entro pochi km. Suggerita: radio 4/3.'};
+function krefUpd(){$('krefNote').textContent=KNOTE[$('kref').value]||'';setSug('kref',$('kref').value==='1.3333')}
+$('kref').addEventListener('change',krefUpd);
+['bw','rng','hA','hT'].forEach(k=>$(k).addEventListener('input',()=>setSug(k,false)));
+function applySuggest(c){
+ $('bw').value=60;setSug('bw',true);
+ const s=suggestRange(c);$('rng').value=s.km;setSug('rng',true);$('rngWhy').textContent=`Suggerito per ${s.why}. Indicativo: verifica sul tagliandino.`;
+ if(c&&isFinite(c.h)&&c.h>0){$('hA').value=c.h;$('hASug').textContent='dal CSV';setSug('hA',true)}else{setSug('hA',false)}
+ $('hT').value=2;setSug('hT',true);angInfo()}
 let angMode=store.get('angmode')||'az';
 function setAngMode(m,conv){const v=conv!==false?tagVals(true):null;angMode=m;store.set('angmode',m);
  $('angMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('angAz').hidden=m!=='az';$('angSE').hidden=m!=='se';
@@ -1207,8 +1233,8 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 
 // =================== avvio ===================
 $('reg').value='';selReg(false);
-const KEEP=['hT','rng','kref','cellsz','datum','hA'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
-setMode(store.get('cellmode')||'a');setAngMode(angMode,false);setDataMode(dataMode);go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
+const KEEP=['kref','cellsz','datum'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
+setMode(store.get('cellmode')||'a');setAngMode(angMode,false);if(!$('bw').value)applySuggest(null);krefUpd();setDataMode(dataMode);go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
 refreshDemList();loadCells();
 }
 </script>
