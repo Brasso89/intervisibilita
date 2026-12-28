@@ -57,7 +57,14 @@ dialog h3{margin:0 0 8px}
 header h1 small{font-weight:400;opacity:.85;font-size:13px;margin-left:6px}
 select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 #steps button:disabled{opacity:.35}
-#demSec{scroll-margin-top:96px}
+#demSec,#cellSec{scroll-margin-top:96px}
+.sw{display:grid;grid-template-columns:1fr 1fr;background:#eee;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
+.sw button{border:0;background:transparent;border-radius:8px;min-height:40px;font:600 14px system-ui,sans-serif;color:#555;cursor:pointer}
+.sw button.on{background:var(--red);color:#fff;box-shadow:0 1px 3px #0003}
+.card{border:2px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;background:#fff8f8}
+.card b{font-size:15px}.card .k{color:var(--mut);font-size:12px}
+.card .btns{margin-top:4px}
+#modeA,#modeM{display:none}#cellMode.a~#modeA,#cellMode.m~#modeM{display:block}
 .bsel{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .bsel .seg{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 5px #0006;overflow:hidden}
 .bsel button{border:0;background:#fff;color:#222;font:600 13px system-ui,sans-serif;padding:0 11px;height:36px;cursor:pointer;white-space:nowrap}
@@ -121,24 +128,24 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 </div>
 <p class="note">DEM 30 m (AWS): dopo aver scelto la cella si scaricano solo i pezzi che servono. Il download della regione serve per lavorare senza campo.</p>
 <div class="st" id="dem10St"></div>
-<button class="btn sec" id="btnGo10">Carica DEM a 10 m (TINITALY) per maggiore precisione</button>
+<button class="btn sec" id="btnGo10">Carica DEM ad alta risoluzione per maggiore precisione</button>
 </section>
 </div>
 
 <div class="scr" data-s="2">
 <section>
-<h2>Da tagliandino</h2>
-<textarea id="txt" placeholder="Incolla il testo del tagliandino: cerco CGI / LAC-CI nell'archivio, oppure coordinate e azimut"></textarea>
-<button class="btn sec" id="btnParse">Leggi tagliandino</button>
-</section>
-<section>
-<h2>Da archivio celle</h2>
-<input id="q" placeholder="CGI, LAC-CI, nome o indirizzo" aria-label="Cerca in archivio celle">
-<div id="hits"></div>
+<h2>Cella agganciata</h2>
+<div class="sw" id="cellMode"><button data-m="a">Da archivio celle</button><button data-m="m">Inserimento manuale</button></div>
+<div id="modeA">
 <div class="note" id="cellSt2"></div>
-</section>
-<section>
-<h2>Cella selezionata / inserimento manuale</h2>
+<div id="qBox"><label for="q">Cerca per CGI, LAC-CI, nome o indirizzo</label>
+<input id="q" placeholder="es. 222-01-12345-6789 o via Roma" autocomplete="off"></div>
+<div id="hits"></div>
+<div id="selCard"></div>
+<div id="noCells" hidden><p class="note">Nessuna cella importata su questo dispositivo. Importa il file delle celle (CSV o Excel) oppure usa l'inserimento manuale.</p>
+<button class="btn sec" id="btnGoImport">Importa archivio celle</button></div>
+</div>
+<div id="modeM">
 <div class="row">
 <div><label for="name">Nome cella</label><input id="name" placeholder="Cella 1"></div>
 <div><label for="cgi">CGI / LAC-CI</label><input id="cgi" placeholder="222-01-…"></div>
@@ -154,6 +161,7 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 </div>
 <label class="chk"><input type="checkbox" id="omni"> Azimut sconosciuto: calcola 360°</label>
 <button class="btn sec" id="btnSaveCell">Salva questa cella in archivio</button>
+</div>
 </section>
 </div>
 
@@ -199,7 +207,7 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <h2>Memoria del dispositivo</h2>
 <div class="st" id="storSt"></div>
 </section>
-<section>
+<section id="cellSec">
 <h2>Archivio celle</h2>
 <div class="st" id="cellSt"></div>
 <label for="cellFile">Importa CSV o Excel</label>
@@ -211,9 +219,9 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <p class="note">L'archivio resta solo su questo dispositivo, non viene caricato online. Conserva il CSV esportato come copia di sicurezza.</p>
 </section>
 <section id="demSec">
-<h2>DEM a 10 m e ad alta risoluzione</h2>
-<p class="note">TINITALY 10 m si scarica gratuitamente dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Scarica i blocchi della tua zona, estrai i file .tif e importali qui.</p>
-<p class="note">GeoTIFF (.tif) o ESRI ASCII (.asc), ad esempio TINITALY 10 m o LiDAR regionale. Dove copre l'area sostituisce il DEM online. Il sistema di riferimento si legge dal file; se manca usa quello scelto qui. Meglio importarli dal PC: i file sono grandi.</p>
+<h2>DEM ad alta risoluzione</h2>
+<p class="note">Puoi importare i DEM che avete a disposizione (5 m, 10 m o LiDAR). TINITALY 10 m si scarica gratuitamente dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Scarica i blocchi della tua zona, estrai i file .tif e importali qui.</p>
+<p class="note">GeoTIFF (.tif) o ESRI ASCII (.asc), qualsiasi risoluzione. Dove copre l'area sostituisce il DEM online. Il sistema di riferimento si legge dal file; se manca usa quello scelto qui. Meglio importarli dal PC: i file sono grandi.</p>
 <label for="demCrs">Sistema se non indicato nel file</label>
 <select id="demCrs"></select>
 <input type="file" id="demFile" accept=".tif,.tiff,.asc,.txt" multiple style="margin-top:8px">
@@ -400,7 +408,7 @@ function regTiles(r){
    if(!hit)continue}
   o.push([x,y])}
  if(rg)regTileCache[key]=o;return o}
-function dem10(){if(!hasReg()){$('dem10St').textContent='';return}const r=REG[$('reg').value];const n=demMetas.filter(m=>m.bb[0]<r[3]&&m.bb[2]>r[1]&&m.bb[1]<r[4]&&m.bb[3]>r[2]);$('dem10St').textContent=n.length?`DEM ad alta risoluzione caricati per questa regione: ${n.length} file (${Math.min(...n.map(m=>m.dx)).toFixed(0)} m). Vengono usati al posto dei 30 m dove coprono l'area.`:'Nessun DEM a 10 m caricato per questa regione.'}
+function dem10(){if(!hasReg()){$('dem10St').textContent='';return}const r=REG[$('reg').value];const n=demMetas.filter(m=>m.bb[0]<r[3]&&m.bb[2]>r[1]&&m.bb[1]<r[4]&&m.bb[3]>r[2]);$('dem10St').textContent=n.length?`DEM ad alta risoluzione caricati per questa regione: ${n.length} file (${Math.min(...n.map(m=>m.dx)).toFixed(0)} m). Vengono usati al posto dei 30 m dove coprono l'area.`:'Nessun DEM ad alta risoluzione caricato per questa regione.'}
 async function regStatus(){
  dem10();
  if(!hasReg()){$('demSt').textContent='Scegli la regione in cui stai operando per continuare.';setBar('demBar',0);return}
@@ -483,7 +491,7 @@ $('demFile').onchange=async e=>{
 
 // =================== archivio celle ===================
 let CELLS=[];
-async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);$('cellSt').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importa un CSV/Excel o salva celle a mano.';$('cellSt2').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importalo nella scheda ⚙ Dati.'}
+async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);$('cellSt').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importa un CSV/Excel o salva celle a mano.';$('cellSt2').textContent=CELLS.length?(CELLS.length===1?'1 cella':CELLS.length+' celle')+' in archivio su questo dispositivo.':'Archivio vuoto su questo dispositivo.';if($('cellMode').classList.contains('a'))renderCard()}
 const FIELDS=[['nome','Nome / sito',/nome|name|sito|site|denom/i],['cgi','CGI / ECGI',/cgi|global/i],['lac','LAC / TAC',/^(lac|tac|la|ta)\b|area/i],['ci','CI / Cell ID / ECI',/^(ci|cid|eci|nci)\b|cell.?id|cella/i],['lat','Latitudine',/lat/i],['lon','Longitudine',/lon|lng/i],['est','UTM Est',/^(e|est|east|x|utm.?e)\b/i],['nord','UTM Nord',/^(n|nord|north|y|utm.?n)\b/i],['fuso','Fuso UTM',/fuso|zone|zona/i],['az','Azimut',/azim|^az|orient|direz/i],['h','Altezza antenna',/alt|height|h.?ant/i],['bw','Apertura',/apert|beam|hpbw|ampiez/i],['op','Operatore',/oper|gestore|carrier|mnc/i],['tec','Tecnologia',/tecn|tech|rat|tipo|band/i],['ind','Indirizzo / comune',/indir|address|via|comune|local/i]];
 let pending=null;
 $('cellFile').onchange=async e=>{
@@ -517,6 +525,7 @@ $('dlgOk').onclick=async()=>{
  }
  askPersist();await idb.put('celle',out);$('dlg').close();pending=null;await loadCells();
  $('cellSt').textContent=`Importate ${out.length} celle${bad?`, ${bad} righe scartate (coordinate mancanti)`:''}. Totale ${CELLS.length}.`;
+ if(backToCell&&out.length){backToCell=false;setTimeout(()=>{go(2);setMode('a');$('q').focus()},800)}
 };
 $('btnCellDel').onclick=async()=>{if($('btnCellDel').dataset.c!=='1'){$('btnCellDel').dataset.c='1';$('btnCellDel').textContent='Tocca di nuovo per confermare';setTimeout(()=>{$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio'},4000);return}await idb.clear('celle');$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio';loadCells()};
 $('btnCellExp').onclick=()=>{if(!CELLS.length)return;const k=['nome','cgi','lac','ci','op','tec','ind','lat','lon','az','h','bw'];const q=v=>{v=v??'';v=typeof v==='number'&&!isFinite(v)?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};saveFile('archivio_celle.csv',[k.join(';'),...CELLS.map(c=>k.map(x=>q(c[x])).join(';'))].join('\n'),'text/csv')};
@@ -527,22 +536,35 @@ function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=di
 function showHits(list){$('hits').innerHTML=list.map((c,i)=>`<div class="hit"><span><b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||(c.lac+'-'+c.ci))} · az ${isFinite(c.az)?c.az:'?'}° · ${esc(c.ind||'')}</span><button data-h="${i}">Usa</button></div>`).join('')||(CELLS.length?'<div class="note">Nessuna cella trovata.</div>':'');$('hits')._l=list}
 $('q').oninput=()=>showHits(findCells($('q').value));
 $('hits').onclick=e=>{const i=e.target.dataset.h;if(i!==undefined)useCell($('hits')._l[i])};
-function useCell(c){
+function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard()}
+$('cellMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+let backToCell=false;
+$('btnGoImport').onclick=()=>{backToCell=true;go(5);setTimeout(()=>$('cellSec').scrollIntoView({behavior:'smooth'}),50)};
+let selCell=null;
+function renderCard(){
+ $('noCells').hidden=CELLS.length>0;$('qBox').hidden=!CELLS.length;$('cellSt2').hidden=!CELLS.length;
+ const p=parsePos($('pos').value);
+ if(!selCell||!p){$('selCard').innerHTML=CELLS.length?'<div class="note">Cerca e tocca "Usa" sulla cella indicata dal tagliandino.</div>':'';return}
+ const c=selCell;
+ $('selCard').innerHTML=`<div class="card"><div class="k">Cella selezionata</div><b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||((c.lac||'')+(c.ci?'-'+c.ci:'')))}${c.ind?' · '+esc(c.ind):''}<br>${esc(fmtUTM(p[0],p[1]))}<br>Azimut ${$('omni').checked?'non noto (360°)':esc($('az').value)+'° · apertura '+esc($('bw').value)+'°'} · h antenna ${esc($('hA').value)} m<div class="btns"><button class="btn sec" id="cEdit">Modifica dati</button><button class="btn sec" id="cClear">Cambia cella</button></div></div>`;
+ $('cEdit').onclick=()=>setMode('m');$('cClear').onclick=()=>{selCell=null;$('q').value='';$('q').focus();renderCard()};
+}
+function useCell(c){selCell=c;
  $('name').value=c.nome||'';$('cgi').value=c.cgi||(c.lac&&c.ci?c.lac+'-'+c.ci:'');
  $('pos').value=c.lat.toFixed(6)+', '+c.lon.toFixed(6);
  if(isFinite(c.az)){$('az').value=c.az;$('omni').checked=false}else $('omni').checked=true;
  if(isFinite(c.h)&&c.h>0)$('hA').value=c.h;if(isFinite(c.bw)&&c.bw>0)$('bw').value=c.bw;
- $('hits').innerHTML='';$('q').value='';updPos(true);
+ $('hits').innerHTML='';$('q').value='';updPos(true);renderCard();
 }
 $('btnSaveCell').onclick=async()=>{
  const p=parsePos($('pos').value);if(!p){$('runSt').textContent='Inserisci prima le coordinate';return}
  const c={nome:$('name').value.trim(),cgi:$('cgi').value.trim(),lac:'',ci:'',op:'',tec:'',ind:'',lat:p[0],lon:p[1],az:$('omni').checked?NaN:num($('az').value),h:num($('hA').value),bw:num($('bw').value)};
  c.id=c.cgi||[c.nome,p[0].toFixed(5),p[1].toFixed(5),c.az].join('|');
- await idb.put('celle',c);await loadCells();$('runSt').textContent='Cella salvata in archivio.';
+ await idb.put('celle',c);await loadCells();selCell=c;$('posUtm').textContent+=' · salvata in archivio';
 };
 
 // =================== tagliandino ===================
-$('btnParse').onclick=()=>{
+const parseTag=()=>{
  const t=$('txt').value,msg=[];
  const cg=t.match(/\b222\s*[-\/.\s]\s*(\d{1,3})\s*[-\/.\s]\s*(\d{1,6})\s*[-\/.\s]\s*(\d{1,10})\b/);
  const lac=t.match(/\b(?:LAC|TAC)\b\D{0,6}(\d{1,6})/i),ci=t.match(/\b(?:CI|CID|CELL\s*-?\s*ID|ECI|CELLA)\b\D{0,6}(\d{1,10})/i);
@@ -805,7 +827,7 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
  if(scr===3)sumCell();if(scr===5)storInfo();$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
-$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){$('posUtm').textContent='Inserisci o seleziona prima la posizione della SRB';return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
+$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
 function sumCell(){const p=parsePos($('pos').value);$('cellSum').textContent=p?`${$('name').value||$('cgi').value||'Cella'} · ${fmtUTM(p[0],p[1])} · ${$('omni').checked?'360°':'az '+$('az').value+'° apert. '+$('bw').value+'°'} · h ${$('hA').value} m`:'Nessuna cella: torna al passo 2.'}
 async function storInfo(){
  let t='';try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
@@ -824,7 +846,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWo
 // =================== avvio ===================
 $('reg').value='';selReg(false);
 const KEEP=['hT','rng','kref','cellsz','datum','hA','bw'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
-go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
+setMode(store.get('cellmode')||'a');go(1);if(mq.matches){$('app').classList.add('full');map.invalidateSize();map.fitBounds(ITA,fpad(4))}
 refreshDemList();loadCells();
 }
 </script>
