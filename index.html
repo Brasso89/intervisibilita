@@ -76,7 +76,25 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 .drow a{flex:1;color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drow small{color:var(--mut)}
 .drow button,.dgrp summary button{border:0;background:#eee;border-radius:6px;min-width:34px;height:30px;font-size:13px;cursor:pointer}
-#demSum{font-size:14px;margin:8px 0 4px}
+#demSum{margin:4px 0 2px}
+#dropOv{position:fixed;inset:0;z-index:5000;background:#a3121bcc;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#dropOv[hidden]{display:none}
+#dropOv div{background:#fff;color:var(--ink);border:3px dashed var(--red);border-radius:16px;padding:30px 40px;text-align:center;font-size:18px}
+#dropOv b{font-size:24px;color:var(--red)}
+.drophint{display:none}
+@media(min-width:761px){#app.wide #panel{width:520px}.drophint{display:block}}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+label.btn{display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;margin-top:10px}
+.opch{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.opch span{font-size:12px;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,white);color:var(--c);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:3px 4px;border-bottom:1px solid #e6e6e6;vertical-align:top}table.kv td:first-child{color:var(--mut);width:40%}
+#cellSec .dgrp{margin-top:8px}#cellSec .dgrp>summary{font-size:15px}
+.ddet .btns .btn:not(.sec){color:#fff}
+.dstat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dstat div{background:#f2f7fc;border:1px solid #cfe3f5;border-radius:10px;padding:8px 6px;text-align:center}
+.dstat b{display:block;font-size:22px;line-height:1.1;color:#005f99}
+.dstat span{font-size:12px;color:var(--mut)}
+#demSec .dgrp{margin-top:8px}#demSec .dgrp>summary{font-size:15px}
 .ddet{background:#f7f9ff;border-top:1px dashed var(--line);padding:8px 10px;font-size:13px}.ddet .btns .btn{min-height:38px;margin-top:6px;font-size:14px}#cellMode.a~#modeA,#cellMode.m~#modeM{display:block}
 .bsel{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .bsel .seg{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 5px #0006;overflow:hidden}
@@ -102,6 +120,9 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
  #panel{position:fixed;left:0;right:0;bottom:0;width:100%;height:auto;max-height:52%;border:0;border-top:3px solid var(--red);border-radius:16px 16px 0 0;box-shadow:0 -4px 18px #0005;z-index:1050;transition:transform .25s ease}
  #panel.drag{transition:none}
  #app.full #panel{transform:translateY(calc(100% + 10px))}
+ #app.big #panel{max-height:none;top:var(--toph,100px);border-radius:0;border-top-width:3px}
+ #app.big #grab{border-radius:0}
+ #app.big #panel>.scr.on{flex:1}
  #grab{display:flex;position:sticky;top:0;z-index:6;background:var(--bg);height:22px;align-items:center;justify-content:center;touch-action:none;border-radius:16px 16px 0 0;cursor:grab}
  #grab span{width:46px;height:5px;border-radius:3px;background:#bbb}
  #app.full #steps{display:none}
@@ -123,6 +144,7 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 </head>
 <body>
 <div id="app">
+<div id="dropOv" hidden><div><b>Rilascia qui i file</b><br>DEM (.tif, .asc, .zip) oppure archivio celle (.csv, .xlsx)</div></div>
 <div id="map"><div id="diag"></div></div>
 <div id="panel">
 <div id="grab"><span></span></div>
@@ -136,12 +158,12 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <div class="st" id="demSt"></div>
 <div class="bar" id="demBar"><div></div></div>
 <div class="btns">
-<button class="btn sec" id="btnDemDl">Scarica DEM regione (offline)</button>
+<button class="btn sec" id="btnDemDl">Scarica DEM regione</button>
 <button class="btn sec" id="btnDemDel">Elimina DEM regione</button>
 </div>
 <p class="note">DEM 30 m (AWS): dopo aver scelto la cella si scaricano solo i pezzi che servono. Il download della regione serve per lavorare senza campo.</p>
 <div class="st" id="dem10St"></div>
-<button class="btn sec" id="btnGo10">Carica DEM ad alta risoluzione per maggiore precisione</button>
+<button class="btn sec" id="btnGo10">Carica DEM ad alta risoluzione</button>
 </section>
 </div>
 
@@ -163,8 +185,8 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 <div><label for="name">Nome cella</label><input id="name" placeholder="Cella 1"></div>
 <div><label for="cgi">CGI / LAC-CI</label><input id="cgi" placeholder="222-01-…"></div>
 </div>
-<label for="pos">Coordinate antenna (gradi decimali, g°m's" o UTM "33 290123 4771234")</label>
-<input id="pos" placeholder="43.11234, 12.38765">
+<label for="pos">Coordinate antenna (gradi, g°m's" o UTM)</label>
+<input id="pos" placeholder="43.11234, 12.38765 · 33 290123 4771234">
 <div class="utm" id="posUtm"></div>
 <button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
 <div class="row3">
@@ -222,37 +244,42 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 </section>
 <section id="cellSec">
 <h2>Archivio celle</h2>
+<div id="cellStat"></div>
+<label class="btn" for="cellFile">＋ Importa celle</label>
+<input type="file" id="cellFile" accept=".csv,.txt,.xlsx,.xls,.ods" class="vh">
+<div class="note drophint">Oppure trascina il file CSV o Excel sopra la finestra.</div>
 <div class="st" id="cellSt"></div>
-<label for="cellFile">Importa CSV o Excel</label>
-<input type="file" id="cellFile" accept=".csv,.txt,.xlsx,.xls,.ods">
-<div class="btns">
-<button class="btn sec" id="btnCellExp">Esporta archivio CSV</button>
-<button class="btn sec" id="btnCellDel">Svuota archivio</button>
-</div>
-<p class="note">L'archivio resta solo su questo dispositivo, non viene caricato online. Conserva il CSV esportato come copia di sicurezza.</p>
+<label class="chk"><input type="checkbox" id="cellShow" checked> Mostra le celle sulla mappa</label>
+<details id="cellBox" class="dgrp" hidden><summary><span><b id="cellBoxT">Elenco celle</b></span></summary>
+<div style="padding:4px 10px 10px">
+<div class="row3"><div><label for="cellReg">Regione</label><select id="cellReg"></select></div><div><label for="cellOp">Operatore</label><select id="cellOp"></select></div><div><label for="cellTec">Tecnologia</label><select id="cellTec"></select></div></div>
+<label for="cellQ">Cerca (CGI, nome, indirizzo, comune)</label><input id="cellQ" placeholder="Cerca…" autocomplete="off">
+<div id="cellList"></div></div></details>
+<details class="dgrp"><summary><span><b>Esporta o svuota l'archivio</b></span></summary><div class="ddet">
+<div class="btns"><button class="btn sec" id="btnCellExp">Esporta archivio CSV</button><button class="btn sec" id="btnCellDel">Svuota archivio</button></div>
+<p class="note">L'archivio resta solo su questo dispositivo, non viene caricato online. Conserva il CSV esportato come copia di sicurezza.</p></div></details>
 </section>
 <section id="demSec">
 <h2>DEM ad alta risoluzione</h2>
-<p class="note">Puoi importare i DEM che avete a disposizione (5 m, 10 m o LiDAR). TINITALY 10 m si scarica gratuitamente dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Scarica i blocchi della tua zona e importa direttamente gli .zip.</p>
-<details class="card" style="background:#f7f9ff;border-color:#00b3ff"><summary><b>Formati accettati</b></summary>
-• <b>.tif / .tiff</b> GeoTIFF a una banda di quote<br>
-• <b>.asc</b> ESRI ASCII Grid (aggiungi il suo .prj se ce l'hai)<br>
-• <b>.prj / .tfw</b> facoltativi, da scegliere insieme al file con lo stesso nome<br>
-• <b>.zip</b> con dentro .tif o .asc (es. i blocchi TINITALY)<br>
-Sistemi: UTM WGS84 / ETRS89 / RDN2008 / ED50, Gauss-Boaga, geografiche WGS84. Qualsiasi risoluzione (1 m, 5 m, 10 m…).<br>
-<span class="k">Non accettati: .las/.laz (nuvole di punti), .hgt, .img, .xyz, .dem, immagini a colori.</span></details>
-<label for="demCrs">Sistema da usare se il file non lo indica</label>
-<select id="demCrs"></select>
-<label for="demFile">Scegli uno o più file</label>
-<input type="file" id="demFile" accept=".tif,.tiff,.asc,.zip,.prj,.tfw" multiple>
-<div class="st" id="demImpSt" style="white-space:pre-line"></div>
-<label class="chk"><input type="checkbox" id="demShow" checked> Mostra copertura totale sulla mappa</label>
 <div id="demSum"></div>
+<label class="btn" for="demFile" id="demAdd">＋ Aggiungi file DEM</label>
+<div class="note drophint">Oppure trascina i file (anche più .zip insieme) sopra la finestra.</div>
+<input type="file" id="demFile" accept=".tif,.tiff,.asc,.zip,.prj,.tfw" multiple class="vh">
+<div class="st" id="demImpSt" style="white-space:pre-line"></div>
+<label class="chk"><input type="checkbox" id="demShow" checked> Mostra la copertura sulla mappa</label>
 <details id="demBox" class="dgrp" hidden><summary><span><b id="demBoxT">Elenco file caricati</b></span></summary>
 <div style="padding:4px 10px 10px">
 <div class="row"><div><label for="demReg">Regione</label><select id="demReg"></select></div><div><label for="demQ">Nome file</label><input id="demQ" placeholder="Cerca…" autocomplete="off"></div></div>
 <div id="demList"></div></div></details>
-<p class="note">Meglio importarli dal PC: i file sono grandi. Restano su questo dispositivo.</p>
+<details class="dgrp"><summary><span><b>Formati accettati</b></span></summary><div class="ddet" style="font-size:14px;line-height:1.6">
+✔ <b>.tif / .tiff</b> – GeoTIFF con le quote<br>
+✔ <b>.asc</b> – ESRI ASCII Grid<br>
+✔ <b>.zip</b> – archivi con dentro .tif o .asc (es. TINITALY)<br>
+➕ <b>.prj / .tfw</b> – facoltativi, insieme al file con lo stesso nome<br>
+✖ <span class="k">.las/.laz, .hgt, .img, .xyz, .dem, immagini a colori</span><br>
+<span class="k">Qualsiasi risoluzione (1, 5, 10 m…). Sistemi: UTM WGS84 / ETRS89 / RDN2008 / ED50, Gauss-Boaga, geografiche.</span></div></details>
+<details class="dgrp"><summary><span><b>Dove trovo i DEM?</b></span></summary><div class="ddet" style="font-size:14px">Usa quelli del Comando (5 m, LiDAR) oppure TINITALY 10 m, gratuito dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Puoi caricare direttamente gli .zip scaricati. Meglio farlo dal PC: i file sono grandi. Restano solo su questo dispositivo.</div></details>
+<details class="dgrp"><summary><span><b>Opzioni avanzate</b></span></summary><div class="ddet"><label for="demCrs">Sistema da usare se il file non lo indica</label><select id="demCrs"></select></div></details>
 </section>
 <section class="note" id="infoSec">
 Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di Global Mapper), azimut corretto per la convergenza del meridiano, curvatura terrestre con coefficiente scelto. DEM online: Terrain Tiles AWS (SRTM / EU-DEM, circa 30 m). Confini regionali: ISTAT (versione generalizzata, CC BY). Il risultato è una stima: il telefono può agganciare anche per riflessione o diffrazione fuori dalle zone colorate. Altezza antenna e apertura, se non note, sono valori tipici.
@@ -269,6 +296,8 @@ Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di
 <h3>Importa celle</h3>
 <p class="note" id="dlgInfo"></p>
 <div id="dlgMap" class="map2"></div>
+<label>Cosa fare con le celle già in archivio</label>
+<div class="sw" id="impMode"><button data-m="add" class="on">Aggiungi / aggiorna</button><button data-m="rep">Sostituisci tutto</button></div>
 <label for="dlgFuso">Fuso per coordinate UTM senza fuso</label>
 <select id="dlgFuso"><option value="33">33</option><option value="32">32</option></select>
 <div class="btns"><button class="btn sec" id="dlgNo">Annulla</button><button class="btn" id="dlgOk">Importa</button></div>
@@ -386,22 +415,32 @@ let tileErr=0,switched=false;
 const onTileErr=()=>{if(switched||++tileErr<8||map.hasLayer(sat))return;switched=true;setBase('Satellite');diag('Mappa non raggiungibile: passo al satellite.',6000)};
 topo.on('tileerror',onTileErr);osm.on('tileerror',onTileErr);
 setTimeout(()=>{map.invalidateSize();if($('reg').value==='')map.fitBounds(ITA,fpad(4))},300);addEventListener('resize',()=>{map.invalidateSize();if(!hasReg())map.fitBounds(ITA,fpad(4))});
+function setBig(v){const A=$('app');if(A.classList.contains('big')===v)return;A.classList.toggle('big',v);if(v)setTopH();$('panel').scrollTop=0;if(!v)setTimeout(()=>map.invalidateSize(),260)}
 const sheetH=()=>mq.matches&&!$('app').classList.contains('full')?$('panel').offsetHeight:0;
-const showMap=full=>{if(!mq.matches)return;const A=$('app');if(A.classList.contains('full')===full)return;
+const showMap=full=>{if(!mq.matches)return;const A=$('app');if(full)A.classList.remove('big');if(A.classList.contains('full')===full)return;
  // mantiene al centro della parte visibile lo stesso punto della mappa
  const sz=map.getSize(),c=map.containerPointToLatLng([sz.x/2,(sz.y-sheetH())/2]);
  A.classList.toggle('full',full);
  requestAnimationFrame(()=>{map.invalidateSize({pan:false});const s2=map.getSize(),p=map.latLngToContainerPoint(c);if(regRect&&!results.length&&!picking)map.flyToBounds(regRect.getBounds(),{...fpad(16),duration:.4});else map.panBy([p.x-s2.x/2,p.y-(s2.y-sheetH())/2],{animate:true,duration:.25})})};
 // menu a scomparsa (telefono)
-function placeTop(){if(mq.matches)$('app').prepend($('top'));else $('panel').insertBefore($('top'),$('panel').firstElementChild.nextElementSibling);setTimeout(()=>map.invalidateSize(),60)}
+function setTopH(){document.documentElement.style.setProperty('--toph',($('top').getBoundingClientRect().height||100)+'px')}
+addEventListener('resize',setTopH);
+function placeTop(){setTimeout(setTopH,80);if(mq.matches)$('app').prepend($('top'));else $('panel').insertBefore($('top'),$('panel').firstElementChild.nextElementSibling);setTimeout(()=>map.invalidateSize(),60)}
 mq.addEventListener?mq.addEventListener('change',placeTop):mq.addListener(placeTop);placeTop();
 $('openBtn').onclick=()=>showMap(false);
 {let y0=null,dy=0,drag=false,fromGrab=false;const P=$('panel');
  P.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;dy=0;drag=false;fromGrab=!!e.target.closest('#grab')},{passive:true});
  P.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;
-  if(!drag&&dy>8&&(fromGrab||P.scrollTop<=0)){drag=true;P.classList.add('drag');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
-  if(drag){e.preventDefault();P.style.transform=`translateY(${Math.max(0,dy)}px)`}},{passive:false});
- const en=()=>{if(drag){P.classList.remove('drag');P.style.transform='';if(dy>70)showMap(true)}y0=null;drag=false};
+  const big=$('app').classList.contains('big');
+  if(!drag&&dy>8&&(fromGrab||P.scrollTop<=0)){drag='down';P.classList.add('drag');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
+  else if(!drag&&dy<-8&&!big&&(fromGrab||P.scrollTop<=0||P.scrollHeight>P.clientHeight)){drag='up';P.classList.add('drag')}
+  if(drag==='down'){e.preventDefault();P.style.transform=`translateY(${Math.max(0,dy)}px)`}
+  else if(drag==='up'){e.preventDefault();P.style.transform=`translateY(${Math.min(0,dy)/3}px)`}},{passive:false});
+ const en=()=>{if(drag){P.classList.remove('drag');P.style.transform='';const big=$('app').classList.contains('big');
+   if(drag==='up'&&dy<-40)setBig(true);
+   else if(drag==='down'&&dy>70){if(big&&dy<260)setBig(false);else{setBig(false);showMap(true)}}}
+  y0=null;drag=false};
+ $('grab').addEventListener('click',()=>setBig(!$('app').classList.contains('big')));
  P.addEventListener('touchend',en);P.addEventListener('touchcancel',en);
  let o0=null;$('openBtn').addEventListener('touchstart',e=>{o0=e.touches[0].clientY},{passive:true});
  $('openBtn').addEventListener('touchend',e=>{if(o0!==null&&o0-e.changedTouches[0].clientY>20)showMap(false);o0=null});
@@ -419,7 +458,7 @@ let regRect=null,regMask=null,REGPOLY=null;
 let allReg=null;
 function drawAll(){if(allReg){allReg.remove();allReg=null}if(!REGPOLY||hasReg())return;allReg=L.layerGroup();
  REG.forEach((r,i)=>{const rg=ringsOf(r);if(!rg)return;L.polygon(rg,{color:'#ffe600',weight:1.5,fillColor:'#a3121b',fillOpacity:.12}).bindTooltip(r[0],{sticky:true}).on('click',()=>{$('reg').value=i;showMap(false);setTimeout(()=>selReg(true),280)}).addTo(allReg)});allReg.addTo(map)}
-fetch('regioni.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REGPOLY=j;if(hasReg())selReg(false);else drawAll();refreshDemList()}).catch(()=>{});
+fetch('regioni.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;REGPOLY=j;if(hasReg())selReg(false);else drawAll();refreshDemList();cellRegCache.clear();renderCells()}).catch(()=>{});
 const ringsOf=r=>REGPOLY&&REGPOLY[r[0]]?REGPOLY[r[0]].map(ring=>ring.map(p=>[p[1],p[0]])):null;
 function inRings(rings,lat,lon){let c=false;for(const g of rings)for(let i=0,j=g.length-1;i<g.length;j=i++){const[a,b]=g[i],[c2,d]=g[j];if((a>lat)!==(c2>lat)&&lon<(d-b)*(lat-a)/(c2-a)+b)c=!c}return c}const hasReg=()=>$('reg').value!=='';
 const store={get:k=>{try{return localStorage.getItem('tas_'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('tas_'+k,v)}catch{}}};
@@ -476,7 +515,7 @@ $('btnDemDl').onclick=async()=>{
   try{const res=await fetch(u,{mode:'cors'});if(res.ok)await c.put(u,res);else err++}catch{err++}
   done++;if(done%10===0){setBar('demBar',done/t.length);$('demSt').textContent=`Scarico DEM ${r[0]}: ${done}/${t.length}…`}}};
  await Promise.all(Array.from({length:8},worker));
- dlRunning=false;$('btnDemDl').textContent='Scarica DEM regione (offline)';
+ dlRunning=false;$('btnDemDl').textContent='Scarica DEM regione';
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  await regStatus();if(err)$('demSt').textContent+=` ${err} tasselli non scaricati: riprova.`;
 };
@@ -512,11 +551,11 @@ async function refreshDemList(){
  dem10();drawDemLayer();renderDemList()}
 function renderDemList(){
  const q=$('demQ').value.trim().toLowerCase();
- if(!demMetas.length){$('demSum').innerHTML='<div class="note">Nessun DEM importato.</div>';$('demBox').hidden=true;return}
+ if(!demMetas.length){$('demSum').innerHTML='<div class="card" style="border-color:#cfe3f5;background:#f2f7fc">Nessun DEM caricato su questo dispositivo.<br><span class="k">Il calcolo usa il DEM online a 30 m. Aggiungi i tuoi file per una precisione maggiore.</span></div>';$('demBox').hidden=true;return}
  $('demBox').hidden=false;
  const res=[...new Set(demMetas.map(m=>resM(m).toFixed(0)))].sort((a,b)=>a-b).join('/'),km=demMetas.reduce((a,m)=>a+(m.area||0),0);
  const rgs=[...new Set(demMetas.flatMap(regionsOf))].sort();
- $('demSum').innerHTML=`<b>${demMetas.length} file</b> · ${res} m · ${Math.round(km).toLocaleString('it-IT')} km²${rgs.length?' · '+esc(rgs.join(', ')):''}`;
+ $('demSum').innerHTML=`<div class="dstat"><div><b>${demMetas.length}</b><span>file caricati</span></div><div><b>${res} m</b><span>risoluzione</span></div><div><b>${Math.round(km).toLocaleString('it-IT')}</b><span>km² coperti</span></div></div>${rgs.length?`<div class="note" style="margin-top:6px">Regioni coperte: <b>${esc(rgs.join(', '))}</b></div>`:''}`;
  // filtro regione: di default quella scelta, se ha DEM
  const sel=$('demReg'),cur=sel.value,def=hasReg()&&rgs.includes(REG[$('reg').value][0])?REG[$('reg').value][0]:'';
  sel.innerHTML='<option value="">Tutte</option>'+rgs.map(r=>`<option${r===(sel.dataset.touched?cur:def)?' selected':''}>${esc(r)}</option>`).join('');
@@ -546,7 +585,7 @@ $('demList').onclick=async e=>{const b=e.target.closest('[data-dt],[data-dv],[da
 // data mode
 let dataMode=LS.get('tas_datamode')||'c';
 function setDataMode(m){dataMode=m;LS.set('tas_datamode',m);const sc=document.querySelector('.scr[data-s="5"]');sc.classList.remove('c','d');sc.classList.add(m);
- $('dataMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='d')demChk=true;updDemVis()}
+ $('dataMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='d')demChk=true;if(m==='c')cellChk=true;updDemVis();try{updCellVis()}catch{}}
 $('dataMode').onclick=e=>{const b=e.target.closest('button');if(b)setDataMode(b.dataset.m)};
 // popup messaggi
 function popup(title,html){$('msgT').textContent=title;$('msgB').innerHTML=html;try{$('msgDlg').showModal()}catch{$('msgDlg').setAttribute('open','')}}
@@ -598,8 +637,8 @@ async function importDem(name,buf,prj,from,tfw){
  return`${name}: caricato, ${meta.res.toFixed(1)} m, sistema ${CRS_LABEL[epsg]||epsg} (${how})`;
 }
 $('demShow').onchange=e=>{demChk=e.target.checked;updDemVis()};
-$('demFile').onchange=async e=>{
- const files=[...e.target.files];e.target.value='';const log=[];
+$('demFile').onchange=e=>{const f=[...e.target.files];e.target.value='';importDemFiles(f)};
+async function importDemFiles(files){const log=[];
  const prjs={},tfws={};for(const f of files){if(/\.prj$/i.test(f.name))prjs[f.name.replace(/\.prj$/i,'').toLowerCase()]=await f.text();if(/\.(tfw|tifw)$/i.test(f.name))tfws[f.name.replace(/\.[^.]+$/,'').toLowerCase()]=await f.text()}
  for(const f of files){
   if(/\.(prj|tfw|tifw|aux\.xml|xml|ovr)$/i.test(f.name))continue;
@@ -628,15 +667,83 @@ $('demFile').onchange=async e=>{
  const okHow=[...new Set(okL.map(l=>(l.match(/caricato, ([^,]+)/)||[])[1]).filter(Boolean))].join(', ');
  impSt((okL.length?`✓ ${okL.length} file caricati${okHow?' ('+okHow+')':''}`:'')+(bad.length?`${okL.length?' · ':''}✗ ${bad.length} non caricati`:'')+(okL.length===1&&!bad.length?'\n'+okL[0]:''));
  if(bad.length)popup(bad.length===1&&!okL.length?'File non caricato':'Alcuni file non sono stati caricati',(okL.length?`<div class="ok">✓ ${okL.length} file caricati correttamente</div>`:'')+Object.entries(by).map(([w,a])=>`<div class="bad">✗ <b>${a.length} file</b>: ${esc(w)}<br><span class="k">${esc(names(a))}</span></div>`).join('')+'<p class="note">Formati accettati: .tif, .tiff, .asc, .zip (con .prj / .tfw facoltativi).</p>');
-};
+}
 
 // =================== archivio celle ===================
 let CELLS=[];
-async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);$('cellSt').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importa un CSV/Excel o salva celle a mano.';$('cellSt2').textContent=CELLS.length?(CELLS.length===1?'1 cella':CELLS.length+' celle')+' in archivio su questo dispositivo.':'Archivio vuoto su questo dispositivo.';if($('cellMode').classList.contains('a'))renderCard()}
-const FIELDS=[['nome','Nome / sito',/nome|name|sito|site|denom/i],['cgi','CGI / ECGI',/cgi|global/i],['lac','LAC / TAC',/^(lac|tac|la|ta)\b|area/i],['ci','CI / Cell ID / ECI',/^(ci|cid|eci|nci)\b|cell.?id|cella/i],['lat','Latitudine',/lat/i],['lon','Longitudine',/lon|lng/i],['est','UTM Est',/^(e|est|east|x|utm.?e)\b/i],['nord','UTM Nord',/^(n|nord|north|y|utm.?n)\b/i],['fuso','Fuso UTM',/fuso|zone|zona/i],['az','Azimut',/azim|^az|orient|direz/i],['h','Altezza antenna',/alt|height|h.?ant/i],['bw','Apertura',/apert|beam|hpbw|ampiez/i],['op','Operatore',/oper|gestore|carrier|mnc/i],['tec','Tecnologia',/tecn|tech|rat|tipo|band/i],['ind','Indirizzo / comune',/indir|address|via|comune|local/i]];
+async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);cellRegCache.clear();renderCells();drawCellLayer();$('cellSt').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importa un CSV/Excel o salva celle a mano.';$('cellSt2').textContent=CELLS.length?(CELLS.length===1?'1 cella':CELLS.length+' celle')+' in archivio su questo dispositivo.':'Archivio vuoto su questo dispositivo.';if($('cellMode').classList.contains('a'))renderCard()}
+// ---- archivio celle: operatori, mappa, elenco
+let editCell=null;
+const OPS={TIM:'#0057b8',Vodafone:'#e30613',WindTre:'#f39200',Iliad:'#5c2d91',Altro:'#6b6b6b'};
+function opOf(c){const t=(c.op||'')+' '+(c.extra?Object.values(c.extra).join(' '):'');
+ if(/\btim\b|telecom/i.test(c.op||''))return'TIM';if(/vodafone/i.test(c.op||''))return'Vodafone';if(/wind|\btre\b|h3g|3\s*italia/i.test(c.op||''))return'WindTre';if(/iliad/i.test(c.op||''))return'Iliad';
+ const mnc=(String(c.cgi||'').match(/^\s*222\D*(\d{1,3})/)||[])[1]||(String(c.op||'').match(/^\s*(\d{1,3})\s*$/)||[])[1];
+ if(mnc){const n=+mnc;if(n===1)return'TIM';if(n===10||n===6)return'Vodafone';if(n===88||n===99||n===38)return'WindTre';if(n===50)return'Iliad'}
+ return c.op?'Altro':'Altro'}
+function tecOf(c){const t=(c.tec||'').toUpperCase();if(/5G|NR/.test(t))return'5G';if(/4G|LTE/.test(t))return'4G';if(/3G|UMTS|WCDMA/.test(t))return'3G';if(/2G|GSM|DCS/.test(t))return'2G';return t?c.tec:'—'}
+const cellRegCache=new Map();
+function regOfCell(c){if(cellRegCache.has(c.id))return cellRegCache.get(c.id);let r0='';if(REGPOLY)for(const r of REG){if(c.lat<r[1]-.2||c.lat>r[3]+.2||c.lon<r[2]-.2||c.lon>r[4]+.2)continue;const rg=ringsOf(r);if(rg&&inRings(rg,c.lat,c.lon)){r0=r[0];break}}if(REGPOLY)cellRegCache.set(c.id,r0);return r0}
+// mappa
+const cellRen=L.canvas({padding:.3});const cellLayer=L.layerGroup();let cellChk=true,cellTemp=false;
+const azLines=L.layerGroup(),cellDots=[];
+function cellStyle(){const z=map.getZoom(),r=z<9?2:z<11?3:z<13?5:7;for(const d of cellDots)d.setRadius(r).setStyle({weight:z<11?.5:1.5});
+ if(z>=12){if(!cellLayer.hasLayer(azLines))cellLayer.addLayer(azLines)}else cellLayer.removeLayer(azLines)}
+map.on('zoomend',()=>{if(cellDots.length)cellStyle()});
+function drawCellLayer(){cellLayer.clearLayers();azLines.clearLayers();cellDots.length=0;
+ for(const c of CELLS){const col=OPS[opOf(c)];
+  if(isFinite(c.az))L.polyline([[c.lat,c.lon],dest(c.lat,c.lon,c.az,400)],{renderer:cellRen,color:col,weight:3,interactive:false}).addTo(azLines);
+  cellDots.push(L.circleMarker([c.lat,c.lon],{renderer:cellRen,radius:5,color:'#fff',weight:1.5,fillColor:col,fillOpacity:1}).on('click',e=>{L.DomEvent.stop(e);sitePopup(c)}).addTo(cellLayer))}
+ cellStyle();updCellVis()}
+function updCellVis(){const on=CELLS.length&&((scr===5&&dataMode==='c'&&cellChk)||(scr===2&&$('cellMode').classList.contains('a'))||cellTemp);on?cellLayer.addTo(map):cellLayer.remove();$('cellShow').checked=cellChk}
+function sitePopup(c){const k=c.lat.toFixed(4)+','+c.lon.toFixed(4),here=CELLS.filter(x=>x.lat.toFixed(4)+','+x.lon.toFixed(4)===k);
+ const d=document.createElement('div');d.style.maxHeight='240px';d.style.overflow='auto';
+ d.innerHTML=(here.length>1?`<b>${here.length} celle su questo sito</b>`:'')+here.map((x,i)=>`<div style="padding:5px 0;${i?'border-top:1px dashed #ccc':''}"><span style="color:${OPS[opOf(x)]}">●</span> <b>${esc(x.nome||x.cgi||'Cella')}</b><br>${esc(opOf(x))} ${esc(tecOf(x))} · az ${isFinite(x.az)?x.az+'°':'?'}${x.cgi?'<br>'+esc(x.cgi):''}${x.ind?'<br>'+esc(x.ind):''}<br><button data-use="${i}" style="margin-top:4px;border:0;background:#a3121b;color:#fff;border-radius:6px;padding:6px 10px">Usa per il calcolo</button> <button data-inf="${i}" style="border:0;background:#eee;border-radius:6px;padding:6px 10px">Dettagli</button></div>`).join('');
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=here[+(b.dataset.use??b.dataset.inf)];map.closePopup();if(b.dataset.use!==undefined)useForCalc(x);else{setDataMode('c');go(5);showMap(false);openCellDet(x)}};
+ L.popup({maxWidth:260}).setLatLng([c.lat,c.lon]).setContent(d).openOn(map)}
+function useForCalc(c){useCell(c);setMode('a');go(2);showMap(false)}
+// elenco
+let cellDet=null,cellPage=1;const CPAGE=20;
+function fillSel(id,vals,lab){const s=$(id),cur=s.value;s.innerHTML=`<option value="">${lab}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}
+function renderCells(){
+ const n=CELLS.length;$('cellBox').hidden=!n;
+ if(!n){$('cellStat').innerHTML='<div class="card" style="border-color:#cfe3f5;background:#f2f7fc">Nessuna cella in archivio su questo dispositivo.<br><span class="k">Importa il file delle celle (CSV o Excel) oppure salvale a mano dalla schermata Cella.</span></div>';return}
+ const cnt={};for(const c of CELLS){const o=opOf(c);cnt[o]=(cnt[o]||0)+1}
+ const ops=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+ $('cellStat').innerHTML=`<div class="dstat" style="grid-template-columns:1fr 1fr"><div><b>${n.toLocaleString('it-IT')}</b><span>celle in archivio</span></div><div><b>${ops.filter(o=>o!=='Altro').length}</b><span>operatori</span></div></div><div class="opch">${ops.map(o=>`<span style="--c:${OPS[o]}">${esc(o)} ${cnt[o].toLocaleString('it-IT')}</span>`).join('')}</div>`;
+ const regs=[...new Set(CELLS.map(regOfCell).filter(Boolean))].sort(),tecs=[...new Set(CELLS.map(tecOf))].sort();
+ if(!$('cellReg').dataset.touched&&hasReg()&&regs.includes(REG[$('reg').value][0]))$('cellReg').value=REG[$('reg').value][0];
+ const rv=$('cellReg').value;fillSel('cellReg',regs,'Tutte');if(!$('cellReg').dataset.touched&&hasReg()&&regs.includes(REG[$('reg').value][0]))$('cellReg').value=REG[$('reg').value][0];else $('cellReg').value=regs.includes(rv)?rv:'';
+ fillSel('cellOp',ops,'Tutti');fillSel('cellTec',tecs,'Tutte');
+ const R_=$('cellReg').value,O=$('cellOp').value,T=$('cellTec').value,q=$('cellQ').value.trim().toLowerCase(),qd=digits(q);
+ const list=CELLS.filter(c=>(!R_||regOfCell(c)===R_)&&(!O||opOf(c)===O)&&(!T||tecOf(c)===T)&&(!q||(c.nome||'').toLowerCase().includes(q)||(c.ind||'').toLowerCase().includes(q)||(qd.length>=3&&(digits(c.cgi).includes(qd)||(digits(c.lac)+digits(c.ci)).includes(qd)))||Object.values(c.extra||{}).some(v=>String(v).toLowerCase().includes(q))))
+  .sort((a,b)=>String(a.nome||a.cgi).localeCompare(String(b.nome||b.cgi)));
+ $('cellBoxT').textContent=`Elenco celle (${list.length<n?list.length.toLocaleString('it-IT')+' di ':''}${n.toLocaleString('it-IT')})`;
+ const show=list.slice(0,cellPage*CPAGE);
+ $('cellList').innerHTML=show.map(c=>`<div class="drow"><i class="dot" style="background:${OPS[opOf(c)]}"></i><a href="#" data-ct="${esc(c.id)}">${cellDet===c.id?'▾':'▸'} ${esc(c.nome||c.cgi||'Cella')}</a><small>${esc(tecOf(c))} · az ${isFinite(c.az)?c.az+'°':'?'}</small></div>`+(cellDet===c.id?cellDetail(c):'')).join('')+
+  (list.length>show.length?`<div class="drow"><button data-cmore="1" style="flex:1">Mostra altre ${Math.min(CPAGE,list.length-show.length)} di ${(list.length-show.length).toLocaleString('it-IT')}</button></div>`:'')+(list.length?'':'<div class="note">Nessuna cella con questi filtri.</div>');
+}
+function cellDetail(c){const p=toUTM(c.lat,c.lon);const row=(k,v)=>v!==''&&v!=null&&!(typeof v==='number'&&!isFinite(v))?`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`:'';
+ const ex=Object.entries(c.extra||{});
+ return`<div class="ddet"><table class="kv">${row('Operatore',opOf(c)+(c.op&&c.op!==opOf(c)?' ('+c.op+')':''))}${row('Tecnologia',c.tec)}${row('CGI',c.cgi)}${row('LAC',c.lac)}${row('CI',c.ci)}${row('Indirizzo',c.ind)}${row('Regione',regOfCell(c))}${row('Coordinate',c.lat.toFixed(6)+', '+c.lon.toFixed(6))}${row('UTM '+zoneOf(c.lon)+'N','E '+p[0].toFixed(0)+'  N '+p[1].toFixed(0))}${row('Azimut',isFinite(c.az)?c.az+'°':'non noto')}${row('Apertura',isFinite(c.bw)?c.bw+'°':'')}${row('Altezza antenna',isFinite(c.h)?c.h+' m':'')}</table>
+ ${ex.length?`<details><summary class="k" style="cursor:pointer;margin-top:4px">Tutte le colonne del file (${ex.length})</summary><table class="kv">${ex.map(([k,v])=>row(k,v)).join('')}</table></details>`:''}
+ <div class="btns"><button class="btn" data-cu="${esc(c.id)}">Usa per il calcolo</button><button class="btn sec" data-cv="${esc(c.id)}">Vedi sulla mappa</button><button class="btn sec" data-ce="${esc(c.id)}">Modifica</button><button class="btn sec" data-cd="${esc(c.id)}">Elimina</button></div></div>`}
+function openCellDet(c){$('cellBox').open=true;$('cellQ').value=c.cgi||c.nome||'';$('cellReg').value='';$('cellOp').value='';$('cellTec').value='';cellDet=c.id;cellPage=1;renderCells();setTimeout(()=>{const el=$('cellList').querySelector('.ddet');if(el)el.scrollIntoView({block:'center'})},60)}
+['cellReg','cellOp','cellTec'].forEach(k=>$(k).onchange=()=>{if(k==='cellReg')$('cellReg').dataset.touched='1';cellPage=1;renderCells()});
+$('cellQ').oninput=()=>{cellPage=1;renderCells()};
+$('cellShow').onchange=e=>{cellChk=e.target.checked;updCellVis()};
+$('cellList').onclick=async e=>{const b=e.target.closest('[data-ct],[data-cmore],[data-cu],[data-cv],[data-ce],[data-cd]');if(!b)return;e.preventDefault();
+ const find=id=>CELLS.find(c=>c.id===id);
+ if(b.dataset.ct){cellDet=cellDet===b.dataset.ct?null:b.dataset.ct;return renderCells()}
+ if(b.dataset.cmore){cellPage++;return renderCells()}
+ if(b.dataset.cu)return useForCalc(find(b.dataset.cu));
+ if(b.dataset.cv){const c=find(b.dataset.cv);cellTemp=true;updCellVis();showMap(true);setTimeout(()=>{map.setView([c.lat,c.lon],Math.max(map.getZoom(),14));sitePopup(c)},300);return}
+ if(b.dataset.ce){const c=find(b.dataset.ce);useCell(c);editCell=c;setMode('m');go(2);$('posUtm').textContent+=' · modifica in corso: premi "Salva" per aggiornarla';return}
+ if(b.dataset.cd){if(!confirm2(b,'Sicuro?'))return;await idb.del('celle',b.dataset.cd);cellDet=null;loadCells()}};
+
+const FIELDS=[['nome','Nome / sito',/nome|name|sito|site|denom/i],['cgi','CGI / ECGI',/cgi|global/i],['lac','LAC / TAC',/^(lac|tac|la|ta)\b|area/i],['ci','CI / Cell ID / ECI',/^(ci|cid|eci|nci)\b|cell.?id|cella/i],['lat','Latitudine',/lat/i],['lon','Longitudine',/lon|lng/i],['est','UTM Est',/^(e|est|east|x|utm.?e)\b/i],['nord','UTM Nord',/^(n|nord|north|y|utm.?n)\b/i],['fuso','Fuso UTM',/fuso|zone|zona/i],['az','Azimut',/azim|^az|orient|direz/i],['h','Altezza antenna',/alt|height|h.?ant/i],['bw','Apertura',/apert|beam|hpbw|ampiez/i],['op','Operatore',/oper|gestore|carrier|mnc/i],['tec','Tecnologia',/tecn|tech|\brat\b|^tipo|^tec/i],['ind','Indirizzo / comune',/indir|address|via|comune|local/i]];
 let pending=null;
-$('cellFile').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value='';
+$('cellFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importCellFile(f)};
+async function importCellFile(f){
  try{
   let rows;
   if(/\.(xlsx|xls|ods)$/i.test(f.name)){if(!window.XLSX)await loadLib(LIB.xlsx);const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
@@ -645,33 +752,37 @@ $('cellFile').onchange=async e=>{
   if(rows.length<2)throw new Error('file vuoto');
   const hd=rows[0].map(String);pending=rows;
   $('dlgInfo').textContent=`${f.name}: ${rows.length-1} righe. Indica quale colonna corrisponde a ogni campo (servono coordinate lat/lon oppure UTM).`;
-  $('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=hd.findIndex(h=>re.test(h.trim()));return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
+  const used=new Set();$('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=hd.findIndex((h,ix)=>!used.has(ix)&&re.test(h.trim()));if(g>=0)used.add(g);return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
   $('dlgFuso').value=defZone();$('dlg').showModal();
  }catch(err){$('cellSt').textContent='Errore import: '+err.message;popup('File celle non caricato',`<div class="bad">✗ ${esc(f.name)}: ${esc(err.message)}</div><p class="note">Formati accettati: .csv (separato da ; , o tab), .xlsx, .xls, .ods, con una riga di intestazione.</p>`)}
-};
+}
 function csvParse(t,sep){const out=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out}
+$('impMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('impMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
 $('dlgNo').onclick=()=>{$('dlg').close();pending=null};
 $('dlgOk').onclick=async()=>{
  const m={};$('dlgMap').querySelectorAll('select').forEach(s=>m[s.dataset.f]=+s.value);
  const g=(r,k)=>m[k]>=0?String(r[m[k]]??'').trim():'';
- const out=[];let bad=0;
+ const out=[];let bad=0;const hd=pending[0].map(x=>String(x).trim());
  for(const r of pending.slice(1)){
   let lat=null,lon=null;
   if(g(r,'lat')&&g(r,'lon')){lat=parse1(g(r,'lat'));lon=parse1(g(r,'lon'))}
   else if(g(r,'est')&&g(r,'nord')){const f=(g(r,'fuso').match(/3[23]/)||[$('dlgFuso').value])[0];const p=proj4('EPSG:326'+f,'EPSG:4326',[num(g(r,'est')),num(g(r,'nord'))]);lon=p[0];lat=p[1]}
   if(!isFinite(lat)||!isFinite(lon)||lat<35||lat>48){bad++;continue}
-  const c={nome:g(r,'nome'),cgi:g(r,'cgi'),lac:g(r,'lac'),ci:g(r,'ci'),op:g(r,'op'),tec:g(r,'tec'),ind:g(r,'ind'),lat,lon,az:num(g(r,'az')),h:num(g(r,'h')),bw:num(g(r,'bw'))};
+  const extra={};hd.forEach((h,ix)=>{const v=String(r[ix]??'').trim();if(v&&h)extra[h]=v});
+  const c={nome:g(r,'nome'),cgi:g(r,'cgi'),lac:g(r,'lac'),ci:g(r,'ci'),op:g(r,'op'),tec:g(r,'tec'),ind:g(r,'ind'),lat,lon,az:num(g(r,'az')),h:num(g(r,'h')),bw:num(g(r,'bw')),extra};
   c.id=c.cgi||(c.lac&&c.ci?c.lac+'-'+c.ci:'')||[c.nome,lat.toFixed(5),lon.toFixed(5),c.az].join('|');
   out.push(c);
  }
+ const rep=$('impMode').querySelector('.on').dataset.m==='rep';
+ if(rep&&out.length)await idb.clear('celle');
  askPersist();await idb.put('celle',out);$('dlg').close();pending=null;await loadCells();
  if(!out.length)popup('Nessuna cella importata',`<div class="bad">✗ Nessuna riga con coordinate valide${bad?' ('+bad+' righe scartate)':''}.</div><p class="note">Controlla di aver indicato le colonne giuste per latitudine/longitudine o per UTM Est/Nord.</p>`);
  else if(bad)popup('Importazione parziale',`<div class="ok">✓ ${out.length} celle importate</div><div class="bad">✗ ${bad} righe scartate: coordinate mancanti o fuori Italia</div>`);
- $('cellSt').textContent=`Importate ${out.length} celle${bad?`, ${bad} righe scartate (coordinate mancanti)`:''}. Totale ${CELLS.length}.`;
+ $('cellSt').textContent=`✓ ${out.length} celle ${rep?'importate (archivio sostituito)':'importate o aggiornate'}${bad?` · ✗ ${bad} righe scartate`:''}`;
  if(backToCell&&out.length){backToCell=false;setTimeout(()=>{go(2);setMode('a');$('q').focus()},800)}
 };
 $('btnCellDel').onclick=async()=>{if($('btnCellDel').dataset.c!=='1'){$('btnCellDel').dataset.c='1';$('btnCellDel').textContent='Tocca di nuovo per confermare';setTimeout(()=>{$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio'},4000);return}await idb.clear('celle');$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio';loadCells()};
-$('btnCellExp').onclick=()=>{if(!CELLS.length)return;const k=['nome','cgi','lac','ci','op','tec','ind','lat','lon','az','h','bw'];const q=v=>{v=v??'';v=typeof v==='number'&&!isFinite(v)?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};saveFile('archivio_celle.csv',[k.join(';'),...CELLS.map(c=>k.map(x=>q(c[x])).join(';'))].join('\n'),'text/csv')};
+$('btnCellExp').onclick=()=>{if(!CELLS.length)return;const k=['nome','cgi','lac','ci','op','tec','ind','lat','lon','az','h','bw'];const ex=[...new Set(CELLS.flatMap(c=>Object.keys(c.extra||{})))];const q=v=>{v=v??'';v=typeof v==='number'&&!isFinite(v)?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};saveFile('archivio_celle.csv',[[...k,...ex.map(x=>'orig_'+x)].map(q).join(';'),...CELLS.map(c=>[...k.map(x=>q(c[x])),...ex.map(x=>q((c.extra||{})[x]))].join(';'))].join('\n'),'text/csv')};
 const digits=s=>String(s||'').replace(/\D/g,'');
 function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=digits(q);
  return CELLS.filter(c=>{if(d.length>=3){const cg=digits(c.cgi),lc=digits(c.lac)+digits(c.ci);if((cg&&cg.includes(d))||(lc&&lc.length>2&&(lc===d||d.endsWith(lc)))||(digits(c.ci)===d))return true}
@@ -679,7 +790,7 @@ function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=di
 function showHits(list){$('hits').innerHTML=list.map((c,i)=>`<div class="hit"><span><b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||(c.lac+'-'+c.ci))} · az ${isFinite(c.az)?c.az:'?'}° · ${esc(c.ind||'')}</span><button data-h="${i}">Usa</button></div>`).join('')||(CELLS.length?'<div class="note">Nessuna cella trovata.</div>':'');$('hits')._l=list}
 $('q').oninput=()=>showHits(findCells($('q').value));
 $('hits').onclick=e=>{const i=e.target.dataset.h;if(i!==undefined)useCell($('hits')._l[i])};
-function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard()}
+function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard();if(typeof updCellVis==='function')try{updCellVis()}catch{}}
 $('cellMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
 let backToCell=false;
 $('btnGoImport').onclick=()=>{backToCell=true;setDataMode('c');go(5)};
@@ -702,7 +813,9 @@ function useCell(c){selCell=c;
 $('btnSaveCell').onclick=async()=>{
  const p=parsePos($('pos').value);if(!p){$('runSt').textContent='Inserisci prima le coordinate';return}
  const c={nome:$('name').value.trim(),cgi:$('cgi').value.trim(),lac:'',ci:'',op:'',tec:'',ind:'',lat:p[0],lon:p[1],az:$('omni').checked?NaN:num($('az').value),h:num($('hA').value),bw:num($('bw').value)};
- c.id=c.cgi||[c.nome,p[0].toFixed(5),p[1].toFixed(5),c.az].join('|');
+ if(editCell){Object.assign(c,{lac:editCell.lac,ci:editCell.ci,op:editCell.op,tec:editCell.tec,ind:editCell.ind,extra:editCell.extra});if(c.cgi===editCell.cgi)c.id=editCell.id}
+ c.id=c.id||c.cgi||[c.nome,p[0].toFixed(5),p[1].toFixed(5),c.az].join('|');
+ if(editCell&&editCell.id!==c.id)await idb.del('celle',editCell.id);editCell=null;
  await idb.put('celle',c);await loadCells();selCell=c;$('posUtm').textContent+=' · salvata in archivio';
 };
 
@@ -967,7 +1080,7 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===scr));
  $('prev').style.visibility=scr>1&&scr<5?'visible':'hidden';
  $('next').textContent=scr===2?'Avanti: parametri ›':scr===3?'Calcola ›':scr===4?'Vedi mappa':scr===5?'Torna al calcolo':'Avanti: cella ›';
- if(scr===3)sumCell();if(scr===5)storInfo();demTemp=false;updDemVis();$('panel').scrollTop=0;store.set('scr',scr)}
+ if(scr===3)sumCell();if(scr===5)storInfo();{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;updDemVis();cellTemp=false;updCellVis();$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
 $('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
@@ -975,10 +1088,23 @@ function sumCell(){const p=parsePos($('pos').value);$('cellSum').textContent=p?`
 async function storInfo(){
  let t='';try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
   const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
-  t=(p?'Memoria permanente attiva: i dati restano finché non cancelli i dati del sito o disinstalli l\'app.':'Memoria non ancora permanente: installa l\'app sulla schermata Home; il browser potrebbe liberare spazio se il dispositivo è quasi pieno.')+(e?` Spazio usato ${(e.usage/1e6).toFixed(0)} MB su ${(e.quota/1e9).toFixed(1)} GB disponibili.`:'')}catch{t='Informazioni sulla memoria non disponibili.'}
+  t=(e?`Spazio usato ${(e.usage/1e6).toFixed(0)} MB su ${(e.quota/1e9).toFixed(1)} GB · `:'')+(p?'dati conservati in modo permanente':'installa l\'app per conservare i dati in modo permanente')}catch{t=''}
  $('storSt').textContent=t}
 $('btnGo10').onclick=()=>{setDataMode('d');go(5)};
 const askPersist=()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}};
+
+// =================== trascina e rilascia (PC) ===================
+{let dc=0;const ov=$('dropOv');
+ const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+ addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();dc++;ov.hidden=false});
+ addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+ addEventListener('dragleave',e=>{if(!hasFiles(e))return;if(--dc<=0){dc=0;ov.hidden=true}});
+ addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;ov.hidden=true;
+  const fs=[...e.dataTransfer.files];if(!fs.length)return;
+  const cells=fs.filter(f=>/\.(csv|txt|xlsx|xls|ods)$/i.test(f.name)),dems=fs.filter(f=>!cells.includes(f));
+  if(cells.length&&!dems.length){setDataMode('c');go(5);importCellFile(cells[0])}
+  else{setDataMode('d');go(5);importDemFiles(dems);if(cells.length)setTimeout(()=>importCellFile(cells[0]),100)}});
+}
 
 // =================== PWA ===================
 let deferred=null;
