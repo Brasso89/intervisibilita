@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#a3121b">
+<title>TAS Intervisibilità SRB</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--red:#a3121b;--ink:#1b1b1b;--bg:#fff;--mut:#666;--line:#ddd;--soft:#f4f4f4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:flex;height:100%}
+#map{flex:1;height:100%;position:relative;background:#e8e8e8}
+#panel{width:400px;height:100%;overflow:auto;border-left:1px solid var(--line);background:var(--bg)}
+#top{position:sticky;top:0;z-index:5}header{background:var(--red);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0;flex:1}
+header button{background:#ffffff26;color:#fff;border:0;border-radius:6px;padding:7px 10px;font-size:14px}
+section{padding:10px 14px;border-bottom:1px solid var(--line)}
+h2{font-size:14px;margin:0 0 8px;color:var(--red)}
+label{display:block;font-size:12px;color:var(--mut);margin:7px 0 2px}
+input,select,textarea{width:100%;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:6px;background:#fff;color:var(--ink)}
+textarea{height:64px;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:8px;font-size:15px;font-weight:600;background:var(--red);color:#fff;cursor:pointer}
+.btn.sec{background:#e9e9e9;color:var(--ink)}
+.btn.on{outline:3px solid #ffb400}
+.btn:disabled{opacity:.5}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{font-size:13px;color:var(--mut);min-height:18px;margin-top:6px}
+.bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;width:0;background:var(--red)}
+.res{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.res i{width:14px;height:14px;border-radius:3px;flex:none}
+.res span{flex:1}
+.res button,.hit button{border:0;background:#e9e9e9;border-radius:6px;padding:7px 9px;font-size:13px;cursor:pointer}
+.hit{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.hit span{flex:1}
+.note{font-size:12px;color:var(--mut)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.chk input{width:auto}
+.utm{font-size:12px;color:var(--mut);margin-top:3px}
+details summary{cursor:pointer;font-weight:600;color:var(--red);font-size:14px}
+#diag{display:none;position:absolute;z-index:2000;left:8px;right:8px;top:8px;background:#fff3cd;color:#5c4400;border:1px solid #e0c060;border-radius:8px;padding:10px;font-size:14px}
+#toggle{position:absolute;z-index:1000;right:10px;bottom:24px;display:none;background:var(--red);color:#fff;border:0;border-radius:22px;padding:11px 15px;font-weight:600;box-shadow:0 2px 8px #0005}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:90vh}
+dialog .in{padding:14px;overflow:auto;max-height:80vh}
+dialog h3{margin:0 0 8px}
+.map2{display:grid;grid-template-columns:1fr 1.3fr;gap:6px;align-items:center;font-size:13px}
+#steps{display:flex;gap:4px;padding:6px 8px;background:#f2f2f2;border-bottom:1px solid var(--line);overflow-x:auto}
+#steps button{flex:1 0 auto;border:0;background:transparent;padding:9px 8px;border-radius:6px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;min-height:40px}
+#steps button.on{background:var(--red);color:#fff}
+#steps button.ok:not(.on){color:var(--red)}
+.scr{display:none}.scr.on{display:block}
+#foot{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:8px 14px 14px;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line)}
+#foot .btn{margin:0}
+#panel{display:flex;flex-direction:column}#panel>.scr.on{flex:1}
+@media(max-width:760px){
+ #app{flex-direction:column}
+ #map{height:50%;flex:none}
+ #panel{width:100%;height:50%;border-left:0;border-top:2px solid var(--red)}
+ #app.full #map{height:100%}#app.full #panel{display:none}
+ #toggle{display:block;bottom:calc(50% + 12px)}
+ #app.full #toggle{bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="map"><div id="diag"></div></div>
+<div id="panel">
+<div id="top"><header><h1>TAS · Intervisibilità SRB</h1><button id="btnInstall" hidden>Installa</button><button id="btnGps">📍 Io</button></header>
+<nav id="steps"><button data-go="1">1 Regione</button><button data-go="2">2 Cella</button><button data-go="3">3 Calcolo</button><button data-go="4">4 Risultati</button><button data-go="5">⚙ Dati</button></nav></div>
+
+<div class="scr" data-s="1">
+<section>
+<h2>Regione di intervento</h2>
+<div class="row">
+<div><label for="reg">Regione</label><select id="reg"></select></div>
+<div><label for="fuso">Fuso UTM</label><select id="fuso"><option value="32">32 N</option><option value="33">33 N</option></select></div>
+</div>
+<div class="st" id="demSt"></div>
+<div class="bar" id="demBar"><div></div></div>
+<div class="btns">
+<button class="btn sec" id="btnDemDl">Scarica DEM regione (offline)</button>
+<button class="btn sec" id="btnDemDel">Elimina DEM regione</button>
+</div>
+<p class="note">Il DEM scaricato resta sul dispositivo: serve una volta sola per regione. DEM più precisi (TINITALY, LiDAR) si importano nella scheda ⚙ Dati.</p>
+</section>
+</div>
+
+<div class="scr" data-s="2">
+<section>
+<h2>Da tagliandino</h2>
+<textarea id="txt" placeholder="Incolla il testo del tagliandino: cerco CGI / LAC-CI nell'archivio, oppure coordinate e azimut"></textarea>
+<button class="btn sec" id="btnParse">Leggi tagliandino</button>
+</section>
+<section>
+<h2>Da archivio celle</h2>
+<input id="q" placeholder="CGI, LAC-CI, nome o indirizzo" aria-label="Cerca in archivio celle">
+<div id="hits"></div>
+<div class="note" id="cellSt2"></div>
+</section>
+<section>
+<h2>Cella selezionata / inserimento manuale</h2>
+<div class="row">
+<div><label for="name">Nome cella</label><input id="name" placeholder="Cella 1"></div>
+<div><label for="cgi">CGI / LAC-CI</label><input id="cgi" placeholder="222-01-…"></div>
+</div>
+<label for="pos">Coordinate SRB (gradi decimali, g°m's" o UTM "33 290123 4771234")</label>
+<input id="pos" placeholder="43.11234, 12.38765">
+<div class="utm" id="posUtm"></div>
+<button class="btn sec" id="btnPick">Tocca la mappa per posizionare la SRB</button>
+<div class="row3">
+<div><label for="az">Azimut ° (N geo)</label><input id="az" inputmode="decimal" value="0"></div>
+<div><label for="bw">Apertura °</label><input id="bw" inputmode="decimal" value="120"></div>
+<div><label for="hA">H antenna m</label><input id="hA" inputmode="decimal" value="25"></div>
+</div>
+<label class="chk"><input type="checkbox" id="omni"> Azimut sconosciuto: calcola 360°</label>
+<button class="btn sec" id="btnSaveCell">Salva questa cella in archivio</button>
+</section>
+</div>
+
+<div class="scr" data-s="3">
+<section>
+<h2>Parametri di calcolo</h2>
+<div class="utm" id="cellSum"></div>
+<div class="row">
+<div><label for="rng">Raggio km</label><input id="rng" inputmode="decimal" value="8"></div>
+<div><label for="hT">Altezza ricevitore m</label><input id="hT" inputmode="decimal" value="1.5"></div>
+</div>
+<div class="row">
+<div><label for="kref">Curvatura terrestre</label><select id="kref"><option value="1.3333">Sì, rifrazione radio 4/3</option><option value="1.1667">Sì, rifrazione ottica 7/6</option><option value="1">Sì, senza rifrazione</option><option value="0">No</option></select></div>
+<div><label for="cellsz">Risoluzione calcolo</label><select id="cellsz"><option value="0">Automatica</option><option value="5">5 m</option><option value="10">10 m</option><option value="15">15 m</option><option value="20">20 m</option><option value="30">30 m</option></select></div>
+</div>
+<button class="btn" id="btnRun">Calcola intervisibilità</button>
+<div class="bar" id="runBar"><div></div></div>
+<div class="st" id="runSt"></div>
+</section>
+</div>
+
+<div class="scr" data-s="4">
+<section>
+<h2>Risultati</h2>
+<div id="list"><div class="note">Nessun calcolo ancora.</div></div>
+<button class="btn sec" data-go="2">+ Calcola un'altra cella</button>
+</section>
+<section>
+<h2>Esporta</h2>
+<label for="datum">Datum per GeoTIFF</label>
+<select id="datum"><option value="326">WGS84 / UTM (EPSG 326xx)</option><option value="258">ETRS89 / UTM (EPSG 258xx)</option></select>
+<button class="btn" id="btnTif">GeoTIFF per Global Mapper</button>
+<div class="btns">
+<button class="btn sec" id="btnKml">KML</button>
+<button class="btn sec" id="btnGeo">GeoJSON</button>
+</div>
+<div class="st" id="expSt"></div>
+</section>
+</div>
+
+<div class="scr" data-s="5">
+<section>
+<h2>Memoria del dispositivo</h2>
+<div class="st" id="storSt"></div>
+</section>
+<section>
+<h2>Archivio celle</h2>
+<div class="st" id="cellSt"></div>
+<label for="cellFile">Importa CSV o Excel</label>
+<input type="file" id="cellFile" accept=".csv,.txt,.xlsx,.xls,.ods">
+<div class="btns">
+<button class="btn sec" id="btnCellExp">Esporta archivio CSV</button>
+<button class="btn sec" id="btnCellDel">Svuota archivio</button>
+</div>
+<p class="note">L'archivio resta solo su questo dispositivo, non viene caricato online. Conserva il CSV esportato come copia di sicurezza.</p>
+</section>
+<section>
+<h2>DEM ad alta risoluzione</h2>
+<p class="note">GeoTIFF (.tif) o ESRI ASCII (.asc), ad esempio TINITALY 10 m o LiDAR regionale. Dove copre l'area sostituisce il DEM online. Il sistema di riferimento si legge dal file; se manca usa quello scelto qui. Meglio importarli dal PC: i file sono grandi.</p>
+<label for="demCrs">Sistema se non indicato nel file</label>
+<select id="demCrs"></select>
+<input type="file" id="demFile" accept=".tif,.tiff,.asc,.txt" multiple style="margin-top:8px">
+<div id="demList"></div>
+</section>
+<section class="note">
+Calcolo: rete regolare in UTM, raggi dalla SRB a ogni cella (tipo viewshed di Global Mapper), azimut corretto per la convergenza del meridiano, curvatura terrestre con coefficiente scelto. DEM online: Terrain Tiles AWS (SRTM / EU-DEM, circa 30 m). Il risultato è una stima: il telefono può agganciare anche per riflessione o diffrazione fuori dalle zone colorate. Altezza antenna e apertura, se non note, sono valori tipici.
+</section>
+</div>
+
+<div id="foot"><button class="btn sec" id="prev">‹ Indietro</button><button class="btn" id="next">Avanti ›</button></div>
+</div>
+<button id="toggle">Pannello</button>
+</div>
+
+<dialog id="dlg"><div class="in">
+<h3>Importa celle</h3>
+<p class="note" id="dlgInfo"></p>
+<div id="dlgMap" class="map2"></div>
+<label for="dlgFuso">Fuso per coordinate UTM senza fuso</label>
+<select id="dlgFuso"><option value="33">33</option><option value="32">32</option></select>
+<div class="btns"><button class="btn sec" id="dlgNo">Annulla</button><button class="btn" id="dlgOk">Importa</button></div>
+</div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script>
+<script>
+{
+// =================== base ===================
+const $=id=>document.getElementById(id);
+const num=s=>parseFloat(String(s??'').trim().replace(',','.'));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const diag=(m,t)=>{const d=$('diag');d.textContent=m;d.style.display='block';if(t)setTimeout(()=>d.style.display='none',t)};
+const setBar=(id,f)=>{$(id).firstElementChild.style.width=Math.round(Math.max(0,Math.min(1,f))*100)+'%'};
+const isTouch=matchMedia('(pointer:coarse)').matches;
+if(location.protocol!=='https:'&&!/^(localhost|127\.)/.test(location.hostname))diag('Pagina aperta come file: mappe, DEM, installazione e GPS possono non funzionare. Aprila dal suo indirizzo https.');
+if(!window.L||!window.proj4){diag('Librerie non caricate: controlla la connessione e apri la pagina dal suo indirizzo https.');throw new Error('librerie')}
+
+// =================== sistemi di riferimento ===================
+const DEFS={
+ 'EPSG:32632':'+proj=utm +zone=32 +datum=WGS84 +units=m +no_defs',
+ 'EPSG:32633':'+proj=utm +zone=33 +datum=WGS84 +units=m +no_defs',
+ 'EPSG:25832':'+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
+ 'EPSG:25833':'+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
+ 'EPSG:7791':'+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
+ 'EPSG:7792':'+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
+ 'EPSG:6707':'+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
+ 'EPSG:6708':'+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
+ 'EPSG:3003':'+proj=tmerc +lat_0=0 +lon_0=9 +k=0.9996 +x_0=1500000 +y_0=0 +ellps=intl +towgs84=-104.1,-49.1,-9.9,0.971,-2.917,0.714,-11.68 +units=m +no_defs',
+ 'EPSG:3004':'+proj=tmerc +lat_0=0 +lon_0=15 +k=0.9996 +x_0=2520000 +y_0=0 +ellps=intl +towgs84=-104.1,-49.1,-9.9,0.971,-2.917,0.714,-11.68 +units=m +no_defs',
+ 'EPSG:23032':'+proj=utm +zone=32 +ellps=intl +towgs84=-87,-98,-121,0,0,0,0 +units=m +no_defs',
+ 'EPSG:23033':'+proj=utm +zone=33 +ellps=intl +towgs84=-87,-98,-121,0,0,0,0 +units=m +no_defs'
+};
+for(const k in DEFS)proj4.defs(k,DEFS[k]);
+const CRS_LABEL={'EPSG:32632':'WGS84 UTM 32N','EPSG:32633':'WGS84 UTM 33N','EPSG:25832':'ETRS89 UTM 32N','EPSG:25833':'ETRS89 UTM 33N','EPSG:7791':'RDN2008 UTM 32N','EPSG:7792':'RDN2008 UTM 33N','EPSG:3003':'Gauss-Boaga Ovest','EPSG:3004':'Gauss-Boaga Est','EPSG:23032':'ED50 UTM 32N','EPSG:23033':'ED50 UTM 33N','EPSG:4326':'WGS84 geografiche'};
+$('demCrs').innerHTML=Object.entries(CRS_LABEL).map(([k,v])=>`<option value="${k}">${v} (${k})</option>`).join('');
+const workEpsg=()=>'EPSG:326'+$('fuso').value;
+const toUTM=(lat,lon,ep=workEpsg())=>proj4('EPSG:4326',ep,[lon,lat]);
+const fromUTM=(e,n,ep=workEpsg())=>{const p=proj4(ep,'EPSG:4326',[e,n]);return[p[1],p[0]]};
+const fmtUTM=(lat,lon)=>{const[e,n]=toUTM(lat,lon);return`UTM ${$('fuso').value}N  E ${e.toFixed(0)}  N ${n.toFixed(0)}`};
+
+// interpolazione polinomiale cubica tra due sistemi (per trasformazioni locali veloci)
+function fit3(pts){ // pts: [[u,v,x,y]]
+ let mu=0,mv=0;for(const p of pts){mu+=p[0];mv+=p[1]}mu/=pts.length;mv/=pts.length;
+ let s=0;for(const p of pts)s=Math.max(s,Math.abs(p[0]-mu),Math.abs(p[1]-mv));s=s||1;
+ const T=(a,b)=>[1,a,b,a*a,a*b,b*b,a*a*a,a*a*b,a*b*b,b*b*b];
+ const n=10,A=Array.from({length:n},()=>new Float64Array(n)),bx=new Float64Array(n),by=new Float64Array(n);
+ for(const p of pts){const t=T((p[0]-mu)/s,(p[1]-mv)/s);for(let i=0;i<n;i++){bx[i]+=t[i]*p[2];by[i]+=t[i]*p[3];for(let j=0;j<n;j++)A[i][j]+=t[i]*t[j]}}
+ const solve=b=>{const M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[m][c]))m=r;[M[c],M[m]]=[M[m],M[c]];for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map((r,i)=>r[n]/r[i])};
+ const cx=solve(bx),cy=solve(by);
+ return(u,v)=>{const a=(u-mu)/s,b=(v-mv)/s,a2=a*a,b2=b*b,ab=a*b;
+  return[cx[0]+cx[1]*a+cx[2]*b+cx[3]*a2+cx[4]*ab+cx[5]*b2+cx[6]*a2*a+cx[7]*a2*b+cx[8]*a*b2+cx[9]*b2*b,
+         cy[0]+cy[1]*a+cy[2]*b+cy[3]*a2+cy[4]*ab+cy[5]*b2+cy[6]*a2*a+cy[7]*a2*b+cy[8]*a*b2+cy[9]*b2*b]};
+}
+function fitGrid(u0,v0,u1,v1,f){const p=[];for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const u=u0+(u1-u0)*i/8,v=v0+(v1-v0)*j/8;const r=f(u,v);p.push([u,v,r[0],r[1]])}return fit3(p)}
+
+// web mercator
+const W=z=>256*2**z;
+const toPx=(lat,lon,z)=>[(lon+180)/360*W(z),(1-Math.log(Math.tan(rad(lat))+1/Math.cos(rad(lat)))/Math.PI)/2*W(z)];
+const toLL=(x,y,z)=>[deg(Math.atan(Math.sinh(Math.PI*(1-2*y/W(z))))),x/W(z)*360-180];
+function dest(lat,lon,brg,d){const R=6371000,dr=d/R,b=rad(brg),p1=rad(lat),l1=rad(lon);const p2=Math.asin(Math.sin(p1)*Math.cos(dr)+Math.cos(p1)*Math.sin(dr)*Math.cos(b));return[deg(p2),deg(l1+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(p1),Math.cos(dr)-Math.sin(p1)*Math.sin(p2)))]}
+function distLL(a,b,c,d){const R=6371000,x=rad(c-a),y=rad(d-b);const h=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function brgLL(a,b,c,d){const y=Math.sin(rad(d-b))*Math.cos(rad(c)),x=Math.cos(rad(a))*Math.sin(rad(c))-Math.sin(rad(a))*Math.cos(rad(c))*Math.cos(rad(d-b));return(deg(Math.atan2(y,x))+360)%360}
+
+// parsing coordinate
+function parsePos(t){
+ t=String(t||'').trim();if(!t)return null;
+ const u=t.match(/^(?:(3[23])\s*[A-Z]?\s+)?(\d{6}(?:[.,]\d+)?)\s*[,;\s]\s*(\d{7}(?:[.,]\d+)?)$/i);
+ if(u){const f=u[1]||$('fuso').value;const p=proj4('EPSG:326'+f,'EPSG:4326',[num(u[2]),num(u[3])]);return[p[1],p[0]]}
+ const dms=[...t.matchAll(/(\d{1,3})\s*[°º:\s]\s*(\d{1,2})\s*['’′:\s]\s*(\d{1,2}(?:[.,]\d+)?)\s*["”″]?\s*([NSEWO])?/gi)];
+ if(dms.length>=2){const v=dms.slice(0,2).map(m=>{let x=(+m[1])+(+m[2])/60+num(m[3])/3600;if(/[SWO]/i.test(m[4]||''))x=-x;return[x,(m[4]||'').toUpperCase()]});
+  let lat=v[0][0],lon=v[1][0];if(/[EO]/.test(v[0][1])||/N/.test(v[1][1]))[lat,lon]=[lon,lat];return[lat,lon]}
+ const d=t.match(/(-?\d{1,2}[.,]\d+)\s*[,;\s]\s*(-?\d{1,3}[.,]\d+)/);
+ if(d){let a=num(d[1]),b=num(d[2]);if(a<b&&a<20&&b>30)[a,b]=[b,a];return[a,b]}
+ return null;
+}
+
+function parse1(t){const m=String(t).match(/(\d{1,3})\s*[°º:\s]\s*(\d{1,2})\s*['’′:\s]\s*(\d{1,2}(?:[.,]\d+)?)/);if(m)return(+m[1])+(+m[2])/60+num(m[3])/3600;return num(t)}
+// =================== IndexedDB ===================
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('tas-intervisibilita',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('celle',{keyPath:'id'});d.createObjectStore('demmeta',{keyPath:'id'});d.createObjectStore('demdata',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const run=async(s,m,f)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(s,m),st=t.objectStore(s);const q=f(st);t.oncomplete=()=>res(q&&'result'in q?q.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+ return{all:s=>run(s,'readonly',st=>st.getAll()),get:(s,k)=>run(s,'readonly',st=>st.get(k)),put:(s,v)=>run(s,'readwrite',st=>{(Array.isArray(v)?v:[v]).forEach(x=>st.put(x))}),del:(s,k)=>run(s,'readwrite',st=>{st.delete(k)}),clear:s=>run(s,'readwrite',st=>{st.clear()})};
+})();
+const loadLib=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Impossibile caricare '+src));document.head.appendChild(s)});
+const LIB={geotiff:'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js',xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',fflate:'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js'};
+
+// =================== mappa ===================
+const map=L.map('map').setView([42.6,12.6],6);
+const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap, © OpenStreetMap'});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'});
+topo.addTo(map);
+L.control.layers({'Topografica':topo,'Stradale':osm,'Satellite':sat},{},{position:'topright'}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+let tileErr=0,switched=false;
+const onTileErr=()=>{if(switched||++tileErr<8)return;switched=true;map.removeLayer(topo);map.removeLayer(osm);sat.addTo(map);diag('Mappa topografica non raggiungibile: passo al satellite.',6000)};
+topo.on('tileerror',onTileErr);osm.on('tileerror',onTileErr);
+setTimeout(()=>map.invalidateSize(),300);addEventListener('resize',()=>map.invalidateSize());
+const showMap=full=>{if(innerWidth>760)return;$('app').classList.toggle('full',full);setTimeout(()=>map.invalidateSize(),60)};
+$('toggle').onclick=()=>showMap(!$('app').classList.contains('full'));
+
+// =================== regioni ===================
+const REG=[['Abruzzo',41.68,13.01,42.91,14.80,33],['Basilicata',39.89,15.33,41.14,16.87,33],['Calabria',37.91,15.62,40.15,17.21,33],['Campania',39.98,13.75,41.51,15.81,33],['Emilia-Romagna',43.72,9.19,45.14,12.76,32],['Friuli Venezia Giulia',45.58,12.31,46.65,13.93,33],['Lazio',40.78,11.44,42.84,14.03,33],['Liguria',43.77,7.49,44.68,10.07,32],['Lombardia',44.68,8.49,46.64,11.43,32],['Marche',42.69,12.18,43.97,13.92,33],['Molise',41.36,13.94,42.07,15.17,33],['Piemonte',44.05,6.62,46.47,9.22,32],['Puglia',39.79,14.93,42.23,18.53,33],['Sardegna',38.85,8.12,41.32,9.84,32],['Sicilia',36.63,12.41,38.32,15.67,33],['Toscana',42.23,9.67,44.48,12.38,32],['Trentino-Alto Adige',45.67,10.38,47.10,12.48,32],['Umbria',42.36,11.89,43.62,13.27,33],["Valle d'Aosta",45.46,6.80,45.99,7.94,32],['Veneto',44.79,10.62,46.68,13.10,32]];
+const DEMZ=13,DEMCACHE='dem-z13',DEMURL=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+$('reg').innerHTML=REG.map((r,i)=>`<option value="${i}">${esc(r[0])}</option>`).join('');
+let regRect=null;
+const store={get:k=>{try{return localStorage.getItem('tas_'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('tas_'+k,v)}catch{}}};
+function regTiles(r){const[x0,y0]=toPx(r[3],r[2],DEMZ),[x1,y1]=toPx(r[1],r[4],DEMZ);const o=[];for(let y=Math.floor(y0/256);y<=Math.floor(y1/256);y++)for(let x=Math.floor(x0/256);x<=Math.floor(x1/256);x++)o.push([x,y]);return o}
+async function regStatus(){
+ const r=REG[$('reg').value],t=regTiles(r);let have=0;
+ try{const c=await caches.open(DEMCACHE);const keys=new Set((await c.keys()).map(q=>q.url));for(const[x,y]of t)if(keys.has(DEMURL(DEMZ,x,y)))have++}catch{}
+ $('demSt').textContent=have>=t.length?`DEM ${r[0]} disponibile offline (${t.length} tasselli).`:have?`DEM ${r[0]}: ${have}/${t.length} tasselli offline. Puoi completare il download.`:`DEM ${r[0]} non scaricato: ${t.length} tasselli, circa ${Math.round(t.length*0.08)} MB. Senza download serve la connessione.`;
+ setBar('demBar',have/t.length);
+}
+function selReg(fly){const r=REG[$('reg').value];$('fuso').value=store.get('fuso_'+r[0])||r[5];store.set('reg',$('reg').value);
+ if(regRect)regRect.remove();regRect=L.rectangle([[r[1],r[2]],[r[3],r[4]]],{color:'#a3121b',weight:1,fill:false,dashArray:'4 4',interactive:false}).addTo(map);
+ if(fly)map.fitBounds(regRect.getBounds());regStatus();updPos()}
+$('reg').onchange=()=>selReg(true);
+$('fuso').onchange=()=>{store.set('fuso_'+REG[$('reg').value][0],$('fuso').value);updPos()};
+let dlRunning=false;
+$('btnDemDl').onclick=async()=>{
+ if(dlRunning){dlRunning=false;return}
+ if(!('caches'in window)){$('demSt').textContent='Download offline non supportato: apri la pagina da https.';return}
+ const r=REG[$('reg').value],t=regTiles(r),c=await caches.open(DEMCACHE);
+ const keys=new Set((await c.keys()).map(q=>q.url));const todo=t.filter(([x,y])=>!keys.has(DEMURL(DEMZ,x,y)));
+ dlRunning=true;$('btnDemDl').textContent='Interrompi download';let done=t.length-todo.length,err=0,i=0;
+ const worker=async()=>{while(dlRunning&&i<todo.length){const[x,y]=todo[i++];const u=DEMURL(DEMZ,x,y);
+  try{const res=await fetch(u,{mode:'cors'});if(res.ok)await c.put(u,res);else err++}catch{err++}
+  done++;if(done%10===0){setBar('demBar',done/t.length);$('demSt').textContent=`Scarico DEM ${r[0]}: ${done}/${t.length}…`}}};
+ await Promise.all(Array.from({length:8},worker));
+ dlRunning=false;$('btnDemDl').textContent='Scarica DEM regione (offline)';
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ await regStatus();if(err)$('demSt').textContent+=` ${err} tasselli non scaricati: riprova.`;
+};
+$('btnDemDel').onclick=async()=>{const r=REG[$('reg').value];try{const c=await caches.open(DEMCACHE);for(const[x,y]of regTiles(r))await c.delete(DEMURL(DEMZ,x,y))}catch{}regStatus()};
+
+// =================== DEM locali (GeoTIFF / ASC) ===================
+let demMetas=[];const demMem=new Map();
+const enc=h=>Math.max(1,Math.min(65535,Math.round((h+100)*10)+1));
+async function refreshDemList(){
+ demMetas=await idb.all('demmeta').catch(()=>[]);
+ $('demList').innerHTML=demMetas.length?demMetas.map(m=>`<div class="hit"><span><b>${esc(m.name)}</b><br>${esc(CRS_LABEL[m.epsg]||m.epsg)}, ${m.dx.toFixed(1)} m, ${m.w}×${m.h}</span><button data-dd="${esc(m.id)}">✕</button></div>`).join(''):'<div class="note">Nessun DEM importato.</div>';
+}
+$('demList').onclick=async e=>{const id=e.target.dataset.dd;if(!id)return;await idb.del('demmeta',id);await idb.del('demdata',id);demMem.delete(id);refreshDemList()};
+function epsgFromKeys(k){const c=k&&(k.ProjectedCSTypeGeoKey||k.GeographicTypeGeoKey);return c&&c!==32767&&DEFS['EPSG:'+c]||c===4326?'EPSG:'+c:null}
+$('demFile').onchange=async e=>{
+ for(const f of e.target.files){
+  try{
+   $('demSt').textContent='Importo '+f.name+'…';await tick();
+   let w,h,x0,y0,dx,dy,arr,nod,epsg;
+   if(/\.(tif|tiff)$/i.test(f.name)){
+    if(!window.GeoTIFF)await loadLib(LIB.geotiff);
+    const tf=await GeoTIFF.fromArrayBuffer(await f.arrayBuffer()),im=await tf.getImage();
+    w=im.getWidth();h=im.getHeight();const o=im.getOrigin(),rs=im.getResolution();x0=o[0];y0=o[1];dx=Math.abs(rs[0]);dy=Math.abs(rs[1]);
+    nod=im.getGDALNoData();epsg=epsgFromKeys(im.getGeoKeys())||$('demCrs').value;
+    arr=(await im.readRasters({samples:[0]}))[0];
+   }else{
+    const txt=await f.text();const hd={};let pos=0;
+    const lines=txt.slice(0,2000).split(/\r?\n/);for(const l of lines){const m=l.trim().match(/^([a-z_]+)\s+(-?[\d.eE+-]+)$/i);if(!m)break;hd[m[1].toLowerCase()]=num(m[2]);pos+=l.length+1}
+    w=hd.ncols;h=hd.nrows;dx=dy=hd.cellsize;x0=hd.xllcorner??(hd.xllcenter-dx/2);y0=(hd.yllcorner??(hd.yllcenter-dy/2))+h*dy;nod=hd.nodata_value;epsg=$('demCrs').value;
+    const v=txt.slice(pos).trim().split(/\s+/);arr=new Float32Array(w*h);for(let i=0;i<arr.length;i++)arr[i]=+v[i];
+   }
+   if(!DEFS[epsg]&&epsg!=='EPSG:4326')throw new Error('sistema '+epsg+' non supportato');
+   if(epsg==='EPSG:4326')throw new Error('usa un DEM proiettato (UTM o Gauss-Boaga)');
+   const data=new Uint16Array(w*h);for(let i=0;i<data.length;i++){const v=arr[i];data[i]=(v===nod||!isFinite(v)||v<-500)?0:enc(v)}
+   const c=[[x0,y0],[x0+w*dx,y0],[x0,y0-h*dy],[x0+w*dx,y0-h*dy]].map(p=>proj4(epsg,'EPSG:4326',p));
+   const id=f.name+'_'+Date.now();
+   const meta={id,name:f.name,epsg,x0,y0,dx,dy,w,h,bb:[Math.min(...c.map(p=>p[1])),Math.min(...c.map(p=>p[0])),Math.max(...c.map(p=>p[1])),Math.max(...c.map(p=>p[0]))]};
+   askPersist();await idb.put('demdata',{id,data});await idb.put('demmeta',meta);
+   $('demSt').textContent='Importato '+f.name;
+  }catch(err){$('demSt').textContent='Errore su '+f.name+': '+err.message}
+ }
+ e.target.value='';refreshDemList();
+};
+
+// =================== archivio celle ===================
+let CELLS=[];
+async function loadCells(){CELLS=await idb.all('celle').catch(()=>[]);$('cellSt').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importa un CSV/Excel o salva celle a mano.';$('cellSt2').textContent=CELLS.length?`${CELLS.length} celle in archivio.`:'Archivio vuoto: importalo nella scheda ⚙ Dati.'}
+const FIELDS=[['nome','Nome / sito',/nome|name|sito|site|denom/i],['cgi','CGI / ECGI',/cgi|global/i],['lac','LAC / TAC',/^(lac|tac|la|ta)\b|area/i],['ci','CI / Cell ID / ECI',/^(ci|cid|eci|nci)\b|cell.?id|cella/i],['lat','Latitudine',/lat/i],['lon','Longitudine',/lon|lng/i],['est','UTM Est',/^(e|est|east|x|utm.?e)\b/i],['nord','UTM Nord',/^(n|nord|north|y|utm.?n)\b/i],['fuso','Fuso UTM',/fuso|zone|zona/i],['az','Azimut',/azim|^az|orient|direz/i],['h','Altezza antenna',/alt|height|h.?ant/i],['bw','Apertura',/apert|beam|hpbw|ampiez/i],['op','Operatore',/oper|gestore|carrier|mnc/i],['tec','Tecnologia',/tecn|tech|rat|tipo|band/i],['ind','Indirizzo / comune',/indir|address|via|comune|local/i]];
+let pending=null;
+$('cellFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  let rows;
+  if(/\.(xlsx|xls|ods)$/i.test(f.name)){if(!window.XLSX)await loadLib(LIB.xlsx);const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
+  else{const t=await f.text();const sep=[';','\t',','].map(s=>[s,(t.split(/\r?\n/)[0].match(new RegExp(s==='\t'?'\t':'\\'+s,'g'))||[]).length]).sort((a,b)=>b[1]-a[1])[0][0];rows=csvParse(t,sep)}
+  rows=rows.filter(r=>r.some(c=>String(c).trim()));
+  if(rows.length<2)throw new Error('file vuoto');
+  const hd=rows[0].map(String);pending=rows;
+  $('dlgInfo').textContent=`${f.name}: ${rows.length-1} righe. Indica quale colonna corrisponde a ogni campo (servono coordinate lat/lon oppure UTM).`;
+  $('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=hd.findIndex(h=>re.test(h.trim()));return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
+  $('dlgFuso').value=$('fuso').value;$('dlg').showModal();
+ }catch(err){$('cellSt').textContent='Errore import: '+err.message}
+};
+function csvParse(t,sep){const out=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out}
+$('dlgNo').onclick=()=>{$('dlg').close();pending=null};
+$('dlgOk').onclick=async()=>{
+ const m={};$('dlgMap').querySelectorAll('select').forEach(s=>m[s.dataset.f]=+s.value);
+ const g=(r,k)=>m[k]>=0?String(r[m[k]]??'').trim():'';
+ const out=[];let bad=0;
+ for(const r of pending.slice(1)){
+  let lat=null,lon=null;
+  if(g(r,'lat')&&g(r,'lon')){lat=parse1(g(r,'lat'));lon=parse1(g(r,'lon'))}
+  else if(g(r,'est')&&g(r,'nord')){const f=(g(r,'fuso').match(/3[23]/)||[$('dlgFuso').value])[0];const p=proj4('EPSG:326'+f,'EPSG:4326',[num(g(r,'est')),num(g(r,'nord'))]);lon=p[0];lat=p[1]}
+  if(!isFinite(lat)||!isFinite(lon)||lat<35||lat>48){bad++;continue}
+  const c={nome:g(r,'nome'),cgi:g(r,'cgi'),lac:g(r,'lac'),ci:g(r,'ci'),op:g(r,'op'),tec:g(r,'tec'),ind:g(r,'ind'),lat,lon,az:num(g(r,'az')),h:num(g(r,'h')),bw:num(g(r,'bw'))};
+  c.id=c.cgi||(c.lac&&c.ci?c.lac+'-'+c.ci:'')||[c.nome,lat.toFixed(5),lon.toFixed(5),c.az].join('|');
+  out.push(c);
+ }
+ askPersist();await idb.put('celle',out);$('dlg').close();pending=null;await loadCells();
+ $('cellSt').textContent=`Importate ${out.length} celle${bad?`, ${bad} righe scartate (coordinate mancanti)`:''}. Totale ${CELLS.length}.`;
+};
+$('btnCellDel').onclick=async()=>{if($('btnCellDel').dataset.c!=='1'){$('btnCellDel').dataset.c='1';$('btnCellDel').textContent='Tocca di nuovo per confermare';setTimeout(()=>{$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio'},4000);return}await idb.clear('celle');$('btnCellDel').dataset.c='';$('btnCellDel').textContent='Svuota archivio';loadCells()};
+$('btnCellExp').onclick=()=>{if(!CELLS.length)return;const k=['nome','cgi','lac','ci','op','tec','ind','lat','lon','az','h','bw'];const q=v=>{v=v??'';v=typeof v==='number'&&!isFinite(v)?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};saveFile('archivio_celle.csv',[k.join(';'),...CELLS.map(c=>k.map(x=>q(c[x])).join(';'))].join('\n'),'text/csv')};
+const digits=s=>String(s||'').replace(/\D/g,'');
+function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=digits(q);
+ return CELLS.filter(c=>{if(d.length>=3){const cg=digits(c.cgi),lc=digits(c.lac)+digits(c.ci);if((cg&&cg.includes(d))||(lc&&lc.length>2&&(lc===d||d.endsWith(lc)))||(digits(c.ci)===d))return true}
+  return(c.nome||'').toLowerCase().includes(q)||(c.ind||'').toLowerCase().includes(q)}).slice(0,30)}
+function showHits(list){$('hits').innerHTML=list.map((c,i)=>`<div class="hit"><span><b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||(c.lac+'-'+c.ci))} · az ${isFinite(c.az)?c.az:'?'}° · ${esc(c.ind||'')}</span><button data-h="${i}">Usa</button></div>`).join('')||(CELLS.length?'<div class="note">Nessuna cella trovata.</div>':'');$('hits')._l=list}
+$('q').oninput=()=>showHits(findCells($('q').value));
+$('hits').onclick=e=>{const i=e.target.dataset.h;if(i!==undefined)useCell($('hits')._l[i])};
+function useCell(c){
+ $('name').value=c.nome||'';$('cgi').value=c.cgi||(c.lac&&c.ci?c.lac+'-'+c.ci:'');
+ $('pos').value=c.lat.toFixed(6)+', '+c.lon.toFixed(6);
+ if(isFinite(c.az)){$('az').value=c.az;$('omni').checked=false}else $('omni').checked=true;
+ if(isFinite(c.h)&&c.h>0)$('hA').value=c.h;if(isFinite(c.bw)&&c.bw>0)$('bw').value=c.bw;
+ $('hits').innerHTML='';$('q').value='';updPos(true);
+}
+$('btnSaveCell').onclick=async()=>{
+ const p=parsePos($('pos').value);if(!p){$('runSt').textContent='Inserisci prima le coordinate';return}
+ const c={nome:$('name').value.trim(),cgi:$('cgi').value.trim(),lac:'',ci:'',op:'',tec:'',ind:'',lat:p[0],lon:p[1],az:$('omni').checked?NaN:num($('az').value),h:num($('hA').value),bw:num($('bw').value)};
+ c.id=c.cgi||[c.nome,p[0].toFixed(5),p[1].toFixed(5),c.az].join('|');
+ await idb.put('celle',c);await loadCells();$('runSt').textContent='Cella salvata in archivio.';
+};
+
+// =================== tagliandino ===================
+$('btnParse').onclick=()=>{
+ const t=$('txt').value,msg=[];
+ const cg=t.match(/\b222\s*[-\/.\s]\s*(\d{1,3})\s*[-\/.\s]\s*(\d{1,6})\s*[-\/.\s]\s*(\d{1,10})\b/);
+ const lac=t.match(/\b(?:LAC|TAC)\b\D{0,6}(\d{1,6})/i),ci=t.match(/\b(?:CI|CID|CELL\s*-?\s*ID|ECI|CELLA)\b\D{0,6}(\d{1,10})/i);
+ let found=null;
+ if(cg)found=CELLS.find(c=>digits(c.cgi)===digits(cg[0]))||CELLS.find(c=>digits(c.lac)===cg[2]&&digits(c.ci)===cg[3]);
+ if(!found&&lac&&ci)found=CELLS.find(c=>digits(c.lac)===lac[1]&&digits(c.ci)===ci[1]);
+ if(!found&&ci)found=CELLS.find(c=>digits(c.ci)===ci[1]);
+ if(cg)$('cgi').value=cg[0].replace(/\s/g,'');else if(lac&&ci)$('cgi').value=lac[1]+'-'+ci[1];
+ if(found){useCell(found);msg.push('cella trovata in archivio: '+(found.nome||found.cgi))}
+ else{
+  if(cg||ci)msg.push('identificativo letto ma non presente in archivio');
+  const p=parsePos((t.match(/(\d{1,3}\s*[°º]\s*\d{1,2}\s*['’′]\s*[\d.,]+\s*["”″]?\s*[NSEWO]?)[\s,;]+(\d{1,3}\s*[°º]\s*\d{1,2}\s*['’′]\s*[\d.,]+\s*["”″]?\s*[NSEWO]?)/i)||[])[0]||(t.match(/\b(3[5-9]|4[0-7])[.,]\d{3,}\s*[,;\s]\s*(?:0?[6-9]|1[0-9])[.,]\d{3,}/)||[])[0]||'');
+  if(p&&p[0]>35&&p[0]<48){$('pos').value=p[0].toFixed(6)+', '+p[1].toFixed(6);updPos(true);msg.push('coordinate lette')}
+  const a=t.match(/(?:azimut\w*|azimuth|\baz\w*|orientamento|direzione)\D{0,15}?(\d{1,3}(?:[.,]\d+)?)/i);
+  if(a&&num(a[1])<=360){$('az').value=num(a[1]);$('omni').checked=false;msg.push('azimut '+num(a[1])+'°')}
+ }
+ $('runSt').textContent=msg.length?'Tagliandino: '+msg.join(', ')+'. Controlla i valori.':'Non ho trovato dati utili: cerca in archivio o inserisci a mano.';
+};
+
+// =================== posizione SRB ===================
+let picking=false,srbMk=null,meMk=null;
+function updPos(fly){
+ const p=parsePos($('pos').value);
+ if(!p){$('posUtm').textContent='';return}
+ $('posUtm').textContent=`${p[0].toFixed(6)}, ${p[1].toFixed(6)} · ${fmtUTM(p[0],p[1])}`;
+ if(srbMk)srbMk.remove();srbMk=L.circleMarker(p,{radius:8,color:'#000',weight:2,fillColor:'#ffe600',fillOpacity:1}).addTo(map).bindTooltip('SRB');
+ if(fly)map.setView(p,Math.max(map.getZoom(),12));
+}
+$('pos').onchange=()=>updPos(true);
+$('btnPick').onclick=()=>{picking=!picking;$('btnPick').classList.toggle('on',picking);$('btnPick').textContent=picking?'Ora tocca la mappa…':'Tocca la mappa per posizionare la SRB';if(picking)showMap(true)};
+map.on('click',e=>{
+ const p=e.latlng;
+ if(picking){picking=false;$('btnPick').classList.remove('on');$('btnPick').textContent='Tocca la mappa per posizionare la SRB';$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
+ let h=`<b>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</b><br>${fmtUTM(p.lat,p.lng)}`;
+ for(const r of results.filter(r=>r.on)){const v=r.at(p.lat,p.lng);const d=distLL(r.lat,r.lon,p.lat,p.lng);
+  h+=`<br><span style="color:${r.col}">■</span> ${esc(r.name)}: ${(d/1000).toFixed(2)} km, az ${brgLL(r.lat,r.lon,p.lat,p.lng).toFixed(0)}° – ${v===2?'<b>IN VISTA</b>':v===1?'non in vista':'fuori settore'}`}
+ L.popup().setLatLng(p).setContent(h).openOn(map);
+});
+$('btnGps').onclick=()=>{if(!navigator.geolocation)return diag('Posizione non disponibile',4000);
+ navigator.geolocation.getCurrentPosition(q=>{const ll=[q.coords.latitude,q.coords.longitude];if(meMk)meMk.remove();meMk=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#0a6cff',fillOpacity:1}).addTo(map).bindTooltip('Tu: '+fmtUTM(ll[0],ll[1]));map.setView(ll,Math.max(map.getZoom(),14));showMap(true)},er=>diag('Posizione non disponibile: '+er.message,5000),{enableHighAccuracy:true,timeout:15000})};
+
+// =================== DEM: riempimento griglia di lavoro ===================
+const tileMem=new Map();
+async function getTile(x,y){
+ const k=x+'/'+y;if(tileMem.has(k))return tileMem.get(k);
+ const u=DEMURL(DEMZ,x,y);let res=null;
+ try{if('caches'in window){const c=await caches.open(DEMCACHE);res=await c.match(u)}}catch{}
+ if(!res){res=await fetch(u,{mode:'cors'});if(!res.ok)throw new Error('DEM '+res.status);try{const c=await caches.open(DEMCACHE);await c.put(u,res.clone())}catch{}}
+ const bmp=await createImageBitmap(await res.blob());const cv=document.createElement('canvas');cv.width=cv.height=256;
+ const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0);const d=g.getImageData(0,0,256,256).data,e=new Float32Array(65536);
+ for(let i=0;i<65536;i++)e[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;
+ tileMem.set(k,e);return e;
+}
+async function fillGrid(G,st){
+ const{E0,N0,cell,Wd,Hd,epsg}=G,dem=new Float32Array(Wd*Hd).fill(NaN);
+ const E1=E0+Wd*cell,N1=N0-Hd*cell;
+ const cor=[[E0,N0],[E1,N0],[E0,N1],[E1,N1]].map(p=>fromUTM(p[0],p[1],epsg));
+ const bb=[Math.min(...cor.map(c=>c[0])),Math.min(...cor.map(c=>c[1])),Math.max(...cor.map(c=>c[0])),Math.max(...cor.map(c=>c[1]))];
+ const src=[];
+ // 1) DEM locali, dal più fine
+ const use=demMetas.filter(m=>m.bb[0]<bb[2]&&m.bb[2]>bb[0]&&m.bb[1]<bb[3]&&m.bb[3]>bb[1]).sort((a,b)=>a.dx-b.dx);
+ for(const m of use){
+  st('Leggo DEM '+m.name+'…');await tick();
+  let data=demMem.get(m.id);if(!data){data=(await idb.get('demdata',m.id)).data;demMem.clear();demMem.set(m.id,data)}
+  const tf=m.epsg===epsg?(e,n)=>[e,n]:fitGrid(E0,N1,E1,N0,(e,n)=>proj4(epsg,m.epsg,[e,n]));
+  let n=0;
+  for(let j=0;j<Hd;j++){const N=N0-(j+0.5)*cell;for(let i=0;i<Wd;i++){const k=j*Wd+i;if(dem[k]===dem[k]&&!isNaN(dem[k]))continue;
+   const[x,y]=tf(E0+(i+0.5)*cell,N);let u=(x-m.x0)/m.dx-0.5,v=(m.y0-y)/m.dy-0.5;
+   if(u<0||v<0||u>=m.w-1||v>=m.h-1)continue;const a=u|0,b=v|0,fu=u-a,fv=v-b,q=b*m.w+a;
+   const c00=data[q],c10=data[q+1],c01=data[q+m.w],c11=data[q+m.w+1];if(!c00||!c10||!c01||!c11)continue;
+   dem[k]=(((c00*(1-fu)+c10*fu)*(1-fv)+(c01*(1-fu)+c11*fu)*fv)-1)/10-100;n++}}
+  if(n)src.push(`${m.name} (${m.dx.toFixed(0)} m)`);
+ }
+ // 2) Terrain Tiles per il resto
+ let miss=0;for(let k=0;k<dem.length;k++)if(isNaN(dem[k]))miss++;
+ if(miss){
+  const[px0,py0]=toPx(bb[2],bb[1],DEMZ),[px1,py1]=toPx(bb[0],bb[3],DEMZ);
+  const tx0=Math.floor(px0/256)-0,ty0=Math.floor(py0/256),tx1=Math.floor(px1/256),ty1=Math.floor(py1/256),ntx=tx1-tx0+1,nty=ty1-ty0+1,tot=ntx*nty;
+  const tiles=new Array(tot);let done=0,fail=0,ii=0;const list=[];for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++)list.push([x,y]);
+  const wk=async()=>{while(ii<list.length){const idx=ii++;const[x,y]=list[idx];try{tiles[idx]=await getTile(x,y)}catch{fail++}done++;if(done%5===0)st(`DEM online ${done}/${tot}…`,0.3*done/tot)}};
+  await Promise.all(Array.from({length:8},wk));
+  if(fail===tot)throw new Error('DEM non disponibile: serve la connessione o il DEM regione scaricato');
+  const f=fitGrid(E0,N1,E1,N0,(e,n)=>{const ll=fromUTM(e,n,epsg);return toPx(ll[0],ll[1],DEMZ)});
+  const px=(x,y)=>{const t=tiles[((y>>8)-ty0)*ntx+((x>>8)-tx0)];return t?t[(y&255)*256+(x&255)]:NaN};
+  const xmax=(tx1+1)*256-2,ymax=(ty1+1)*256-2,xmin=tx0*256,ymin=ty0*256;
+  for(let j=0;j<Hd;j++){const N=N0-(j+0.5)*cell;for(let i=0;i<Wd;i++){const k=j*Wd+i;if(!isNaN(dem[k]))continue;
+   let[x,y]=f(E0+(i+0.5)*cell,N);x-=0.5;y-=0.5;if(x<xmin)x=xmin;if(y<ymin)y=ymin;if(x>xmax)x=xmax;if(y>ymax)y=ymax;
+   const a=x|0,b=y|0,fx=x-a,fy=y-b;dem[k]=(px(a,b)*(1-fx)+px(a+1,b)*fx)*(1-fy)+(px(a,b+1)*(1-fx)+px(a+1,b+1)*fx)*fy}}
+  src.push('Terrain Tiles ~30 m');tileMem.clear();
+ }
+ return{dem,src};
+}
+
+// =================== worker viewshed ===================
+const WORKER=`self.onmessage=e=>{
+ const{dem,Wd,Hd,cx,cy,cell,hA,hT,start,bw,R,k}=e.data;
+ const el=(x,y)=>{x-=0.5;y-=0.5;if(x<0)x=0;if(y<0)y=0;if(x>Wd-1.001)x=Wd-1.001;if(y>Hd-1.001)y=Hd-1.001;const i=x|0,j=y|0,fx=x-i,fy=y-j,q=j*Wd+i;return(dem[q]*(1-fx)+dem[q+1]*fx)*(1-fy)+(dem[q+Wd]*(1-fx)+dem[q+Wd+1]*fx)*fy};
+ const z0=el(cx,cy),h0=z0+hA,Re=k>0?6371000*k:Infinity,vis=new Uint8Array(Wd*Hd);
+ const Rpx=R/cell,nR=Math.max(8,Math.ceil(2*Math.PI*Rpx*1.6*bw/360)),st=0.5,nS=Math.floor(Rpx/st);
+ for(let r=0;r<nR;r++){const a=(start+bw*(r+0.5)/nR)*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a);let mx=-Infinity;
+  for(let s=1;s<=nS;s++){const x=cx+dx*s*st,y=cy+dy*s*st;if(x<0||y<0||x>=Wd||y>=Hd)break;const z=el(x,y);if(z!==z)continue;
+   const d=s*st*cell,c=d*d/(2*Re),sT=(z+hT-c-h0)/d,sG=(z-c-h0)/d,q=(y|0)*Wd+(x|0);
+   if(sT>=mx)vis[q]=2;else if(!vis[q])vis[q]=1;if(sG>mx)mx=sG}
+  if(r%300===0)postMessage({p:r/nR})}
+ postMessage({vis,z0},[vis.buffer]);
+};`;
+const workerURL=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}));
+const runWorker=(msg,onp)=>new Promise((res,rej)=>{const w=new Worker(workerURL);w.onmessage=e=>{if(e.data.vis){w.terminate();res(e.data)}else onp(e.data.p)};w.onerror=e=>{w.terminate();rej(new Error(e.message||'errore calcolo'))};w.postMessage(msg,[msg.dem.buffer])});
+
+// =================== calcolo ===================
+const COLORS=['#ff2a00','#0066ff','#00a651','#b400ff','#ff9900','#00b3b3'];
+const results=[];let running=false;
+$('btnRun').onclick=async()=>{
+ if(running)return;
+ const st=(m,f)=>{$('runSt').textContent=m;if(f!==undefined)setBar('runBar',f)};
+ const p=parsePos($('pos').value);if(!p)return st('Inserisci le coordinate della SRB');
+ const[lat,lon]=p,omni=$('omni').checked;
+ const az=((num($('az').value)||0)%360+360)%360,bw=omni?360:Math.min(360,Math.max(1,num($('bw').value)||120));
+ const R=Math.min(40,Math.max(0.3,num($('rng').value)||8))*1000,hA=num($('hA').value),hT=num($('hT').value),k=num($('kref').value);
+ if(!isFinite(hA)||!isFinite(hT))return st('Controlla le altezze');
+ running=true;$('btnRun').disabled=true;setBar('runBar',0);
+ try{
+  const epsg=workEpsg(),[E,N]=toUTM(lat,lon,epsg);
+  const fine=demMetas.filter(m=>m.bb[0]<lat&&m.bb[2]>lat&&m.bb[1]<lon&&m.bb[3]>lon).reduce((a,m)=>Math.min(a,m.dx),Infinity);
+  let cell=num($('cellsz').value)||(isFinite(fine)?Math.max(5,fine):15);
+  const cap=isTouch?7e6:2e7;if((2*R/cell)**2>cap){cell=Math.ceil(2*R/Math.sqrt(cap));}
+  const n=Math.ceil(R/cell)+2,Wd=2*n+1,Hd=Wd,E0=E-(n+0.5)*cell,N0=N+(n+0.5)*cell;
+  const G={E0,N0,cell,Wd,Hd,epsg};
+  // convergenza: azimut griglia = azimut geografico - convergenza
+  const nn=dest(lat,lon,0,1000),[En,Nn]=toUTM(nn[0],nn[1],epsg),conv=deg(Math.atan2(En-E,Nn-N));
+  const{dem,src}=await fillGrid(G,st);
+  st('Calcolo intervisibilità…',0.3);
+  const out=await runWorker({dem,Wd,Hd,cx:n+0.5,cy:n+0.5,cell,hA,hT,start:omni?0:az-bw/2+conv,bw,R,k},f=>setBar('runBar',0.3+0.65*f));
+  if(!isFinite(out.z0))throw new Error('quota della SRB non disponibile nel DEM');
+  const col=COLORS[results.length%COLORS.length];let nv=0;for(const v of out.vis)if(v===2)nv++;
+  const name=$('name').value.trim()||$('cgi').value.trim()||('Cella '+(results.length+1));
+  const r={name,cgi:$('cgi').value.trim(),lat,lon,az,bw,R,hA,hT,k,conv,src,z0:out.z0,G,vis:out.vis,col,area:nv*cell*cell/1e6,on:true,date:new Date()};
+  r.at=(la,lo)=>{const[e,nn2]=toUTM(la,lo,epsg),i=Math.floor((e-E0)/cell),j=Math.floor((N0-nn2)/cell);return i<0||j<0||i>=Wd||j>=Hd?0:r.vis[j*Wd+i]};
+  drawResult(r);results.push(r);renderList();
+  st(`Fatto: ${r.area.toFixed(2)} km² in vista · celle ${cell} m · quota SRB ${r.z0.toFixed(0)} m s.l.m. · DEM: ${src.join(', ')}`,1);
+  go(4);showMap(true);
+ }catch(e){st('Errore: '+e.message)}
+ finally{running=false;$('btnRun').disabled=false}
+};
+
+function drawResult(r){
+ const{E0,N0,cell,Wd,Hd,epsg}=r.G,E1=E0+Wd*cell,N1=N0-Hd*cell;
+ const cor=[[E0,N0],[E1,N0],[E0,N1],[E1,N1]].map(p=>fromUTM(p[0],p[1],epsg));
+ const la0=Math.min(...cor.map(c=>c[0])),la1=Math.max(...cor.map(c=>c[0])),lo0=Math.min(...cor.map(c=>c[1])),lo1=Math.max(...cor.map(c=>c[1]));
+ let z=16;while(z>8){const[a]=toPx(la1,lo0,z),[b]=toPx(la0,lo1,z);if(b-a<=1600)break;z--}
+ const[x0,y0]=toPx(la1,lo0,z),[x1,y1]=toPx(la0,lo1,z),w=Math.ceil(x1-x0),h=Math.ceil(y1-y0);
+ const f=fitGrid(x0,y0,x0+w,y0+h,(x,y)=>{const ll=toLL(x,y,z);return toUTM(ll[0],ll[1],epsg)});
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h);
+ const rgb=[1,3,5].map(i=>parseInt(r.col.slice(i,i+2),16));
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const[e,n]=f(x0+i+0.5,y0+j+0.5),a=Math.floor((e-E0)/cell),b=Math.floor((N0-n)/cell);
+  if(a<0||b<0||a>=Wd||b>=Hd||r.vis[b*Wd+a]!==2)continue;const q=(j*w+i)*4;im.data[q]=rgb[0];im.data[q+1]=rgb[1];im.data[q+2]=rgb[2];im.data[q+3]=150}
+ g.putImageData(im,0,0);
+ const nw=toLL(x0,y0,z),se=toLL(x0+w,y0+h,z);
+ const grp=L.layerGroup();
+ L.imageOverlay(cv.toDataURL(),[[se[0],nw[1]],[nw[0],se[1]]],{interactive:false}).addTo(grp);
+ const pts=[];if(r.bw>=360){for(let b=0;b<=360;b+=3)pts.push(dest(r.lat,r.lon,b,r.R))}else{pts.push([r.lat,r.lon]);const s=r.az-r.bw/2;for(let b=s;b<=s+r.bw+0.01;b+=Math.max(1,r.bw/60))pts.push(dest(r.lat,r.lon,b,r.R));pts.push([r.lat,r.lon])}
+ L.polyline(pts,{color:r.col,weight:2,dashArray:'6 4'}).addTo(grp);
+ if(r.bw<360)L.polyline([[r.lat,r.lon],dest(r.lat,r.lon,r.az,r.R)],{color:r.col,weight:1.5}).addTo(grp);
+ L.circleMarker([r.lat,r.lon],{radius:7,color:'#000',weight:2,fillColor:r.col,fillOpacity:1}).bindTooltip(r.name).addTo(grp);
+ grp.addTo(map);r.grp=grp;map.fitBounds(L.polyline(pts).getBounds(),{padding:[20,20]});
+}
+function renderList(){
+ $('list').innerHTML=results.length?results.map((r,i)=>`<div class="res"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b><br>${r.bw>=360?'360°':'az '+r.az+'° apert. '+r.bw+'°'}, ${r.R/1000} km, h ${r.hA}+${r.hT} m · ${r.area.toFixed(2)} km²</span><button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}">✕</button></div>`).join(''):'<div class="note">Nessun calcolo ancora.</div>';
+}
+$('list').onclick=e=>{const t=e.target.dataset.t,d=e.target.dataset.d;
+ if(t!==undefined){const r=results[t];r.on=!r.on;r.on?r.grp.addTo(map):r.grp.remove();renderList()}
+ if(d!==undefined){results[d].grp.remove();results.splice(d,1);renderList()}};
+
+// =================== esportazione ===================
+const stamp=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`};
+const safe=s=>String(s).replace(/[^\w\-]+/g,'_').slice(0,40);
+function saveFile(name,data,type){
+ const blob=data instanceof Blob?data:new Blob([data],{type});
+ if(isTouch&&navigator.canShare){const f=new File([blob],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>dl(blob,name));return}}
+ dl(blob,name);
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+const descr=r=>`Cella: ${r.name}${r.cgi?' ('+r.cgi+')':''}\nSRB: ${r.lat.toFixed(6)}, ${r.lon.toFixed(6)} - ${fmtUTM(r.lat,r.lon)}\nQuota suolo SRB: ${r.z0.toFixed(1)} m\nAzimut: ${r.bw>=360?'non noto (360°)':r.az+'° apertura '+r.bw+'°'}\nRaggio: ${r.R/1000} km\nAltezza antenna: ${r.hA} m - ricevitore: ${r.hT} m\nCurvatura: ${r.k>0?'k='+r.k:'no'}\nCella calcolo: ${r.G.cell} m - DEM: ${r.src.join(', ')}\nArea in vista: ${r.area.toFixed(3)} km²\nCalcolato: ${r.date.toLocaleString('it-IT')}`;
+
+// GeoTIFF RGBA deflate, sistema UTM
+function geotiff(w,h,rgba,E0,N0,cell,epsgCode,deflate){
+ const rps=32,ns=Math.ceil(h/rps),strips=[];
+ for(let s=0;s<ns;s++){const a=s*rps*w*4,b=Math.min(h,(s+1)*rps)*w*4;strips.push(deflate(rgba.subarray(a,b)))}
+ const geo=[1,1,0,3,1024,0,1,1,1025,0,1,1,3072,0,1,epsgCode];
+ const tags=[[256,4,[w]],[257,4,[h]],[258,3,[8,8,8,8]],[259,3,[8]],[262,3,[2]],[273,4,new Array(ns).fill(0)],[277,3,[4]],[278,4,[rps]],[279,4,strips.map(s=>s.length)],[284,3,[1]],[338,3,[2]],[33550,12,[cell,cell,0]],[33922,12,[0,0,0,E0,N0,0]],[34735,3,geo]];
+ const sz={3:2,4:4,12:8};let ifd=8,extra=ifd+2+tags.length*12+4;const off=[];
+ for(const t of tags){const b=sz[t[1]]*t[2].length;if(b>4){off.push(extra);extra+=b+(b&1)}else off.push(-1)}
+ let data=extra;tags[5][2]=strips.map(s=>{const o=data;data+=s.length;return o});
+ const buf=new ArrayBuffer(data),dv=new DataView(buf),u8=new Uint8Array(buf);
+ dv.setUint16(0,0x4949);dv.setUint16(2,42,true);dv.setUint32(4,ifd,true);dv.setUint16(ifd,tags.length,true);
+ const wr=(p,t,v)=>{if(t===3)dv.setUint16(p,v,true);else if(t===4)dv.setUint32(p,v,true);else dv.setFloat64(p,v,true)};
+ tags.forEach((t,i)=>{const p=ifd+2+i*12;dv.setUint16(p,t[0],true);dv.setUint16(p+2,t[1],true);dv.setUint32(p+4,t[2].length,true);
+  if(off[i]<0)t[2].forEach((v,j)=>wr(p+8+j*sz[t[1]],t[1],v));else{dv.setUint32(p+8,off[i],true);t[2].forEach((v,j)=>wr(off[i]+j*sz[t[1]],t[1],v))}});
+ dv.setUint32(ifd+2+tags.length*12,0,true);
+ tags[5][2].forEach((o,i)=>u8.set(strips[i],o));
+ return u8;
+}
+$('btnTif').onclick=async()=>{
+ const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
+ try{if(!window.fflate)await loadLib(LIB.fflate)}catch(e){return $('expSt').textContent=e.message}
+ for(const r of rs){
+  const{E0,N0,cell,Wd,Hd,epsg}=r.G;
+  let i0=Wd,i1=-1,j0=Hd,j1=-1;for(let j=0;j<Hd;j++)for(let i=0;i<Wd;i++)if(r.vis[j*Wd+i]){if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j}
+  if(i1<0)continue;const w=i1-i0+1,h=j1-j0+1,px=new Uint8Array(w*h*4),rgb=[1,3,5].map(i=>parseInt(r.col.slice(i,i+2),16));
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(r.vis[(j+j0)*Wd+i+i0]===2){const q=(j*w+i)*4;px[q]=rgb[0];px[q+1]=rgb[1];px[q+2]=rgb[2];px[q+3]=255}
+  const code=+($('datum').value+epsg.slice(-2));
+  const tif=geotiff(w,h,px,E0+i0*cell,N0-j0*cell,cell,code,a=>fflate.zlibSync(a,{level:6}));
+  saveFile(`intervis_${safe(r.name)}_${stamp(r.date)}.tif`,new Blob([tif],{type:'image/tiff'}),'image/tiff');
+  await new Promise(s=>setTimeout(s,600));
+ }
+ $('expSt').textContent=`GeoTIFF in UTM ${rs[0].G.epsg.slice(-2)}N (EPSG ${$('datum').value}${rs[0].G.epsg.slice(-2)}): rosso = in vista, trasparente = non in vista.`;
+};
+function runs(r){
+ const{E0,N0,cell,Wd,Hd,epsg}=r.G,f=Math.max(1,Math.ceil(Math.max(Wd,Hd)/900)),w=Math.ceil(Wd/f),h=Math.ceil(Hd/f),out=[];
+ for(let j=0;j<h;j++){let s=-1;for(let i=0;i<=w;i++){let v=false;
+  if(i<w)for(let b=0;b<f&&!v;b++)for(let a=0;a<f&&!v;a++){const x=i*f+a,y=j*f+b;if(x<Wd&&y<Hd&&r.vis[y*Wd+x]===2)v=true}
+  if(v&&s<0)s=i;if(!v&&s>=0){const e0=E0+s*f*cell,e1=E0+Math.min(Wd,i*f)*cell,n0=N0-j*f*cell,n1=N0-Math.min(Hd,(j+1)*f)*cell;
+   out.push([[e0,n0],[e1,n0],[e1,n1],[e0,n1],[e0,n0]].map(p=>proj4(epsg,'EPSG:4326',p)));s=-1}}}
+ return out;
+}
+$('btnKml').onclick=()=>{
+ const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
+ const kc=c=>'99'+c.slice(5,7)+c.slice(3,5)+c.slice(1,3);
+ let k=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Intervisibilita ${stamp(new Date())}</name>`;
+ rs.forEach((r,n)=>{
+  k+=`<Style id="v${n}"><LineStyle><width>0</width></LineStyle><PolyStyle><color>${kc(r.col)}</color><outline>0</outline></PolyStyle></Style><Style id="s${n}"><LineStyle><color>ff${r.col.slice(5,7)+r.col.slice(3,5)+r.col.slice(1,3)}</color><width>2</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>`;
+  k+=`<Folder><name>${esc(r.name)}</name><description>${esc(descr(r))}</description><Placemark><name>SRB ${esc(r.name)}</name><description>${esc(descr(r))}</description><Point><coordinates>${r.lon},${r.lat},0</coordinates></Point></Placemark>`;
+  const sec=[];if(r.bw>=360)for(let b=0;b<=360;b+=2)sec.push(dest(r.lat,r.lon,b,r.R));else{sec.push([r.lat,r.lon]);const s=r.az-r.bw/2;for(let b=s;b<=s+r.bw+0.01;b+=Math.max(0.5,r.bw/90))sec.push(dest(r.lat,r.lon,b,r.R));sec.push([r.lat,r.lon])}
+  k+=`<Placemark><name>Settore ${esc(r.name)}</name><styleUrl>#s${n}</styleUrl><LineString><coordinates>${sec.map(p=>p[1].toFixed(6)+','+p[0].toFixed(6)).join(' ')}</coordinates></LineString></Placemark>`;
+  k+=`<Placemark><name>In vista ${esc(r.name)}</name><styleUrl>#v${n}</styleUrl><MultiGeometry>`;
+  for(const p of runs(r))k+='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+p.map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(' ')+'</coordinates></LinearRing></outerBoundaryIs></Polygon>';
+  k+='</MultiGeometry></Placemark></Folder>';
+ });
+ saveFile(`intervisibilita_${stamp(new Date())}.kml`,k+'</Document></kml>','application/vnd.google-earth.kml+xml');
+};
+$('btnGeo').onclick=()=>{
+ const rs=results.filter(r=>r.on);if(!rs.length)return $('expSt').textContent='Nessun risultato da esportare';
+ const fc={type:'FeatureCollection',features:[]};
+ for(const r of rs){const pr={nome:r.name,cgi:r.cgi,azimut:r.bw>=360?null:r.az,apertura:r.bw,raggio_km:r.R/1000,h_antenna:r.hA,h_ricevitore:r.hT,quota_srb:+r.z0.toFixed(1),cella_m:r.G.cell,dem:r.src.join(', '),area_km2:+r.area.toFixed(3),data:r.date.toISOString()};
+  fc.features.push({type:'Feature',properties:{tipo:'SRB',...pr},geometry:{type:'Point',coordinates:[+r.lon.toFixed(7),+r.lat.toFixed(7)]}});
+  fc.features.push({type:'Feature',properties:{tipo:'in_vista',...pr},geometry:{type:'MultiPolygon',coordinates:runs(r).map(p=>[p.map(c=>[+c[0].toFixed(6),+c[1].toFixed(6)])])}})}
+ saveFile(`intervisibilita_${stamp(new Date())}.geojson`,JSON.stringify(fc),'application/geo+json');
+};
+
+
+// =================== schermate ===================
+let scr=1;
+function go(n){scr=Math.max(1,Math.min(5,n));document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',+e.dataset.s===scr));
+ document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===scr));
+ $('prev').style.visibility=scr>1&&scr<5?'visible':'hidden';
+ $('next').textContent=scr===2?'Avanti: parametri ›':scr===3?'Calcola ›':scr===4?'Vedi mappa':scr===5?'Torna al calcolo':'Avanti: cella ›';
+ if(scr===3)sumCell();if(scr===5)storInfo();$('panel').scrollTop=0;store.set('scr',scr)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('prev').onclick=()=>go(scr-1);
+$('next').onclick=()=>{if(scr===1)go(2);else if(scr===2){if(!parsePos($('pos').value)){$('posUtm').textContent='Inserisci o seleziona prima la posizione della SRB';return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
+function sumCell(){const p=parsePos($('pos').value);$('cellSum').textContent=p?`${$('name').value||$('cgi').value||'Cella'} · ${fmtUTM(p[0],p[1])} · ${$('omni').checked?'360°':'az '+$('az').value+'° apert. '+$('bw').value+'°'} · h ${$('hA').value} m`:'Nessuna cella: torna al passo 2.'}
+async function storInfo(){
+ let t='';try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
+  const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+  t=(p?'Memoria permanente attiva: i dati restano finché non cancelli i dati del sito o disinstalli l\'app.':'Memoria non ancora permanente: installa l\'app sulla schermata Home; il browser potrebbe liberare spazio se il dispositivo è quasi pieno.')+(e?` Spazio usato ${(e.usage/1e6).toFixed(0)} MB su ${(e.quota/1e9).toFixed(1)} GB disponibili.`:'')}catch{t='Informazioni sulla memoria non disponibili.'}
+ $('storSt').textContent=t}
+const askPersist=()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}};
+
+// =================== PWA ===================
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false});
+$('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// =================== avvio ===================
+const firstRun=store.get('reg')===null;$('reg').value=store.get('reg')??17;selReg(false);
+const KEEP=['hT','rng','kref','cellsz','datum','hA','bw'];KEEP.forEach(k=>{const v=store.get('f_'+k);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>store.set('f_'+k,$(k).value))});
+go(firstRun?1:2);
+refreshDemList();loadCells();
+}
+</script>
+</body>
+</html>
