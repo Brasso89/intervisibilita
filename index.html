@@ -65,7 +65,11 @@ dialog h3{margin:0 0 8px}
 .map2{display:grid;grid-template-columns:1fr 1.3fr;gap:6px;align-items:center;font-size:13px}
 #steps{display:flex;gap:4px;padding:6px 8px;background:#f2f2f2;border-bottom:1px solid var(--line);overflow-x:auto}
 #steps button{flex:1 0 auto;border:0;background:transparent;padding:9px 8px;border-radius:6px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;min-height:40px}
-header h1 small{font-weight:400;opacity:.85;font-size:13px;margin-left:6px}
+header h1{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+header h1 .t1 b{font-size:1.5em;font-weight:800;line-height:1;margin-right:.5px}
+header h1 .t1{font-size:clamp(11px,3vw,13.5px);font-weight:600;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 .t2{font-size:13px;font-weight:500;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-weight:400;font-size:13px;opacity:.9}header h1 small:not(:empty)::before{content:' · '}
 select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 #steps button:disabled{opacity:.35}
 #demSec,#cellSec{scroll-margin-top:96px}
@@ -207,7 +211,7 @@ html[data-th=dark]{--bg:#16181b;--card:#1f2226;--ink:#eceff1;--mut:#9aa3ab;--lin
 html,body,#panel{background:var(--bg)}
 #panel{border-left-color:var(--line)}
 header{background:var(--hd)}
-.hico{display:flex;align-items:center;justify-content:center;width:38px;height:36px;padding:0!important;border-radius:10px!important;cursor:pointer}
+.hico{display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:10px!important;cursor:pointer}
 .hico svg{width:22px;height:22px}
 .hico.on{background:#fff!important;color:var(--red)!important}
 header{gap:6px}
@@ -269,6 +273,7 @@ html[data-th=dark] #updBar{background:#2a2e33;border:1px solid #3a3f45}
 html[data-th=dark] .opch span{filter:brightness(1.5)}
 html[data-th=dark] .btn:disabled{opacity:.4}
 @media(max-width:760px){
+ header{padding-left:10px;padding-right:10px;gap:6px}header img{width:32px;height:32px}
  #panel section{margin:8px 10px}
  #grab{background:var(--bg)}
  html[data-th=dark] #panel{box-shadow:0 -4px 18px #000a}
@@ -304,6 +309,10 @@ i.ich{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' view
 .dgrp[open]>summary::before{transform:rotate(90deg)}
 i.ich.op{transform:rotate(90deg)}
 .fmt i{margin-right:4px}
+.ro{background:var(--swbg);border-radius:12px;padding:6px 12px}.ro .kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.ro .kv:last-child{border:0}.ro .kv span{color:var(--mut)}.ro .kv b{text-align:right}
+#pickHint{position:fixed;z-index:7000;left:12px;right:12px;margin:0 auto;max-width:520px;bottom:calc(88px + env(safe-area-inset-bottom));background:#1b1b1b;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;font:600 15px/1.3 system-ui,sans-serif;box-shadow:0 6px 20px #0007}
+#pickHint[hidden]{display:none}#pickHint i{color:#ffe600;width:20px;height:20px}#pickHint span{flex:1}#pickHint button{border:0;background:#fff;color:#000;border-radius:10px;padding:9px 14px;font:700 14px system-ui,sans-serif}
+@media(min-width:761px){#pickHint{left:auto;right:24px;width:420px;bottom:24px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -320,13 +329,14 @@ i.ich.op{transform:rotate(90deg)}
 <div id="gateDone" hidden><p class="gok"><i class=iok></i> App installata. Chiudi questa pagina e aprila dall'icona <b>TAS</b> sulla schermata Home.</p></div>
 </div></div>
 <div id="rotOv"><div><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="8" width="24" height="44" rx="4"/><path d="M29 46h6"/><path d="M50 20a14 14 0 0 1 4 10"/><path d="M54 30l-3-3M54 30l3-3"/></svg><b>Ruota il telefono in verticale</b><span>L'app si usa solo in verticale.</span></div></div>
+<div id="pickHint" hidden><i class=ip></i><span>Tocca il punto dell'antenna</span><button id="pickNo" type="button">Annulla</button></div>
 <div id="updBar" hidden><span id="updTxt">Nuova versione disponibile</span><button id="updBtn">Aggiorna</button></div>
 <div id="app">
 <div id="dropOv" hidden><div><b>Rilascia qui i file</b><br>DEM (.tif, .asc, .zip) oppure archivio celle (.csv, .xlsx)</div></div>
 <div id="map"><div id="diag"></div></div>
 <div id="panel">
 <div id="grab" role="button" aria-label="Trascina in su per espandere il menu, in giù per ridurlo"><i></i><span></span></div>
-<div id="top"><header><img src="logo-v2.png" alt="" width="34" height="34" style="flex:none;filter:drop-shadow(0 1px 2px #0004)"><h1>TAS · Intervisibilità <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button><button id="btnHist" class="hico" type="button" aria-label="Archivio calcoli" title="Archivio calcoli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg></button><button id="btnOpt" class="hico" type="button" aria-label="Opzioni" title="Opzioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></header>
+<div id="top"><header><img src="logo-v2.png" alt="" width="34" height="34" style="flex:none;filter:drop-shadow(0 1px 2px #0004)"><h1><span class="t1"><b>T</b>opografia <b>A</b>pplicata al <b>S</b>occorso</span><span class="t2">Intervisibilità<small id="regName"></small></span></h1><button id="btnInstall" hidden>Installa</button><button id="btnHist" class="hico" type="button" aria-label="Archivio calcoli" title="Archivio calcoli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg></button><button id="btnOpt" class="hico" type="button" aria-label="Opzioni" title="Opzioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></header>
 <nav id="steps"><button data-go="1"><i class=ip></i><span>Regione</span></button><button data-go="2"><i class=ia></i><span>Cella</span></button><button data-go="3"><i class=ic></i><span>Calcolo</span></button><button data-go="4"><i class=ir></i><span>Risultati</span></button><button data-go="5"><i class=id></i><span>Dati</span></button></nav></div>
 
 <div class="scr" data-s="1">
@@ -358,7 +368,7 @@ i.ich.op{transform:rotate(90deg)}
 <div class="scr" data-s="2">
 <section>
 <h2>Cella agganciata</h2>
-<div class="sw" id="cellMode"><button data-m="a">Da archivio celle</button><button data-m="m">Inserimento manuale</button></div>
+<div class="sw sw3" id="cellMode"><button data-m="a">Da archivio</button><button data-m="m">Coordinate</button><button data-m="p">Sulla mappa</button></div>
 <div id="modeA">
 <div class="note" id="cellSt2"></div>
 <div id="qBox"><label for="q">Cerca per CGI, LAC-CI, nome o indirizzo</label>
@@ -369,17 +379,20 @@ i.ich.op{transform:rotate(90deg)}
 <button class="btn sec" id="btnGoImport">Importa archivio celle</button></div>
 </div>
 <div id="modeM">
-<button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
-<div class="note">Dopo averla posizionata puoi trascinarla sulla mappa per correggerla.</div>
 <label for="name">Nome cella</label><input id="name" placeholder="Cella 1">
 <input type="hidden" id="cgi">
-<label>Coordinate antenna</label>
+<label id="posLab">Coordinate antenna</label>
+<div id="roBox" class="ro" hidden></div>
+<button class="btn sec" id="btnPick" hidden>Sposta sulla mappa</button>
+<div class="note" id="pickNote" hidden>Puoi anche trascinare l'antenna direttamente sulla mappa.</div>
+<div id="crdIn">
 <div class="sw sw4" id="crdSw"><button type="button" data-c="dd">Gradi dec.</button><button type="button" data-c="dms">G° M′ S″</button><button type="button" data-c="utm">UTM</button><button type="button" data-c="mgrs">MGRS</button></div>
 <div class="crd" data-c="dd"><div class="row"><div><label for="ddLat">Latitudine N</label><input id="ddLat" inputmode="decimal" placeholder="43.112340"></div><div><label for="ddLon">Longitudine E</label><input id="ddLon" inputmode="decimal" placeholder="12.387650"></div></div></div>
 <div class="crd" data-c="dms" hidden><div class="dms"><span>Lat N</span><input id="dmLatG" inputmode="numeric" placeholder="43"><em>°</em><input id="dmLatM" inputmode="numeric" placeholder="06"><em>′</em><input id="dmLatS" inputmode="decimal" placeholder="44.4"><em>″</em>
 <span>Lon E</span><input id="dmLonG" inputmode="numeric" placeholder="12"><em>°</em><input id="dmLonM" inputmode="numeric" placeholder="23"><em>′</em><input id="dmLonS" inputmode="decimal" placeholder="15.5"><em>″</em></div></div>
 <div class="crd" data-c="utm" hidden><div class="row3"><div><label for="utZ">Fuso</label><select id="utZ"><option>32</option><option selected>33</option><option>34</option></select></div><div><label for="utE">Est (m)</label><input id="utE" inputmode="numeric" placeholder="290123"></div><div><label for="utN">Nord (m)</label><input id="utN" inputmode="numeric" placeholder="4771234"></div></div><div class="note">WGS84 · fuso nord</div></div>
 <div class="crd" data-c="mgrs" hidden><input id="mgI" placeholder="33T UH 12345 67890" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+</div>
 <input type="hidden" id="pos">
 <div class="utm" id="posUtm"></div>
 <button class="btn sec" id="btnSaveCell">Salva questa cella in archivio</button>
@@ -1143,8 +1156,9 @@ function findCells(q){q=String(q).trim().toLowerCase();if(!q)return[];const d=/[
 function showHits(list){$('hits').innerHTML=list.map((c,i)=>`<div class="hit"><span>${c.nvar>1?'<span class="vtag">variante '+((String(c.id).split('#')[1])||1)+' di '+c.nvar+'</span> ':''}<b>${esc(c.nome||c.cgi||'Cella')}</b> ${esc(c.op||'')} ${esc(c.tec||'')}<br>${esc(c.cgi||(c.lac+'-'+c.ci))} · az ${isFinite(c.az)?c.az:'?'}° · ${esc(c.ind||'')}</span><button data-h="${i}">Usa</button></div>`).join('')||(CELLS.length?'<div class="note">Nessuna cella trovata.</div>':'');$('hits')._l=list}
 $('q').oninput=()=>showHits(findCells($('q').value));
 $('hits').onclick=e=>{const i=e.target.dataset.h;if(i!==undefined)useCell($('hits')._l[i])};
-function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m');sw.classList.add(m);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));store.set('cellmode',m);if(m==='a')renderCard();else tagVis();if(parsePos($('pos').value))updPos(false);if(typeof updCellVis==='function')try{updCellVis()}catch{}}
-$('cellMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+function setMode(m){const sw=$('cellMode');sw.classList.remove('a','m','p');sw.classList.add(m==='a'?'a':'m');if(m==='p')sw.classList.add('p');sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ const pm=m==='p';$('crdIn').hidden=pm;$('roBox').hidden=!pm;$('btnPick').hidden=!pm;$('pickNote').hidden=!pm;$('posLab').textContent=pm?'Posizione antenna (dalla mappa)':'Coordinate antenna';const hp=!!parsePos($('pos').value);$('posUtm').hidden=pm&&hp;if(pm&&!hp)$('roBox').innerHTML='<div class="kv"><span>Nessun punto: tocca «Sposta sulla mappa»</span></div>';if(!pm&&picking)stopPick();store.set('cellmode',m);if(m==='a')renderCard();else tagVis();if(parsePos($('pos').value))updPos(false);if(typeof updCellVis==='function')try{updCellVis()}catch{}}
+$('cellMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m);if(b.dataset.m==='p'&&!parsePos($('pos').value))startPick()};
 let backToCell=false;
 $('btnGoImport').onclick=()=>{backToCell=true;setDataMode('c');go(5)};
 let selCell=null;
@@ -1226,6 +1240,9 @@ function fillCrd(p,skip){const[lat,lon]=p;
  if(skip!=='dms'){const d=v=>{let g=Math.floor(v),m=Math.floor((v-g)*60),s=((v-g)*60-m)*60;if(s>=59.995){s=0;m++}if(m>=60){m=0;g++}return[g,m,s.toFixed(2)]};const a=d(lat),b=d(lon);[$('dmLatG').value,$('dmLatM').value,$('dmLatS').value]=a;[$('dmLonG').value,$('dmLonM').value,$('dmLonS').value]=b}
  if(skip!=='utm'){const z=Math.min(34,Math.max(32,Math.floor((lon+180)/6)+1));const[e,n]=proj4('EPSG:4326','EPSG:326'+z,[lon,lat]);$('utZ').value=String(z);$('utE').value=e.toFixed(0);$('utN').value=n.toFixed(0)}
  if(skip!=='mgrs'){try{$('mgI').value=llToMgrs(lat,lon)}catch{}}}
+function roUpd(p){const[lat,lon]=p,z=Math.min(34,Math.max(32,Math.floor((lon+180)/6)+1)),[e,n]=proj4('EPSG:4326','EPSG:326'+z,[lon,lat]);
+ const d=v=>{let g=Math.floor(v),m=Math.floor((v-g)*60),s=((v-g)*60-m)*60;if(s>=59.95){s=0;m++}if(m>=60){m=0;g++}return`${g}°${String(m).padStart(2,'0')}′${s.toFixed(1).padStart(4,'0')}″`};let mg='';try{mg=llToMgrs(lat,lon)}catch{}
+ $('roBox').innerHTML=`<div class="kv"><span>Gradi dec.</span><b>${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div><div class="kv"><span>G° M′ S″</span><b>${d(lat)} N · ${d(lon)} E</b></div><div class="kv"><span>UTM ${z}N</span><b>E ${e.toFixed(0)} · N ${n.toFixed(0)}</b></div><div class="kv"><span>MGRS</span><b>${mg}</b></div>`}
 function readCrd(){const t=crdType;try{
  if(t==='dd'){const a=num($('ddLat').value),b=num($('ddLon').value);return isFinite(a)&&isFinite(b)?[a,b]:null}
  if(t==='dms'){const v=(g,m,s)=>{const G=num($(g).value);if(!isFinite(G))return NaN;return G+(num($(m).value)||0)/60+(num($(s).value)||0)/3600};const a=v('dmLatG','dmLatM','dmLatS'),b=v('dmLonG','dmLonM','dmLonS');return isFinite(a)&&isFinite(b)?[a,b]:null}
@@ -1236,7 +1253,7 @@ function crdChanged(){const p=readCrd();if(!p||!(p[0]>35&&p[0]<48&&p[1]>5&&p[1]<
 function updPos(fly,src){
  const p=parsePos($('pos').value);
  if(!p){$('posUtm').textContent='';return}
- fillCrd(p,src);
+ fillCrd(p,src);roUpd(p);$('posUtm').hidden=$('cellMode').classList.contains('p');
  $('posUtm').textContent=`${p[0].toFixed(6)}, ${p[1].toFixed(6)} · ${fmtUTM(p[0],p[1])}`;
  const man=$('cellMode').classList.contains('m');
  if(srbMk)srbMk.remove();
@@ -1251,10 +1268,13 @@ for(const id of['ddLat','ddLon','dmLatG','dmLatM','dmLatS','dmLonG','dmLonM','dm
  el.addEventListener('change',crdChanged);
  // incolla una coordinata completa in un campo qualsiasi: la riconosce da sola
  el.addEventListener('input',()=>{const v=el.value;if(id==='mgI'||!/[,;\s]\s*\S/.test(v.trim()))return;const p=parsePos(v);if(p&&p[0]>35&&p[0]<48){$('pos').value=p[0].toFixed(6)+', '+p[1].toFixed(6);manualMoved();updPos(true);el.blur()}})}
-$('btnPick').onclick=()=>{picking=!picking;$('btnPick').classList.toggle('on',picking);$('btnPick').textContent=picking?'Ora tocca la mappa…':'Tocca la mappa per posizionare l\'antenna';if(picking)showMap(true)};
+function startPick(){picking=true;$('pickHint').hidden=false;showMap(true)}
+function stopPick(){picking=false;$('pickHint').hidden=true}
+$('btnPick').onclick=()=>startPick();
+$('pickNo').onclick=()=>{stopPick();showMap(false)};
 map.on('click',e=>{
  const p=e.latlng;
- if(picking){picking=false;$('btnPick').classList.remove('on');$('btnPick').textContent='Tocca la mappa per posizionare l\'antenna';manualMoved();$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
+ if(picking){stopPick();manualMoved();$('pos').value=p.lat.toFixed(6)+', '+p.lng.toFixed(6);updPos(false);showMap(false);return}
  let h=`<b>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</b><br>${fmtUTM(p.lat,p.lng)}`;
  for(const r of results.filter(r=>r.on)){const v=r.at(p.lat,p.lng);if(r.kind==='ov'){h+=`<br><span style="color:${r.col}">■</span> ${esc(r.name)}: ${v===2?'<b>in vista da TUTTE</b>':v===4?'in vista da almeno 2':'—'}`;continue}const d=distLL(r.lat,r.lon,p.lat,p.lng);
   h+=`<br><span style="color:${r.col}">■</span> ${esc(r.name)}: ${(d/1000).toFixed(2)} km, az ${brgLL(r.lat,r.lon,p.lat,p.lng).toFixed(0)}° – ${v===2?'<b>IN VISTA</b>':v===4?'<b>in vista (lobo laterale)</b>':v===1?'non in vista':v===3?'DEM mancante':'fuori settore'}`}
@@ -1599,7 +1619,7 @@ function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt'
  if(scr===3)sumCell();if(scr===5)storInfo();if(scr===4){if(!window.fflate)loadLib(LIB.fflate).catch(()=>{});if(!window.jspdf)loadLib(LIB.jspdf).catch(()=>{})}{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;cellTemp=false;try{drawDemLayer();drawCellLayer()}catch{}$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
-$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}go(3)}else if(scr===3){if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}$('btnRun').click()}else if(scr===4)showMap(true);else go(2)};
+$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure usa Coordinate o Sulla mappa.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}go(3)}else if(scr===3){if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}$('btnRun').click()}else if(scr===4)showMap(true);else go(2)};
 // ---- valori suggeriti (si spengono appena li modifichi)
 const BANDS=[[/\bn?78\b|3[.,]?5\s*ghz|3500|3600|3700/i,'3500 MHz',2],[/\bn?28\b|\b700\b/i,'700 MHz',10],[/\bb?20\b|\b800\b/i,'800 MHz',10],[/\bb?8\b|\b900\b/i,'900 MHz',10],[/\bb?3\b|1800/i,'1800 MHz',5],[/\bb?1\b|2100/i,'2100 MHz',5],[/\bb?(7|38)\b|2600/i,'2600 MHz',3]];
 const TECR={'2G':15,'3G':12,'4G':8,'5G':5};
@@ -1785,7 +1805,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false;if(!$('gate').hidden&&$('gateDone').hidden)gate()});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
 gate();
-const APP_VER='2.0.1';
+const APP_VER='2.0.5';
 try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch{}
 {const sw=$('themeSw'),cur=()=>{try{return localStorage.getItem('tas-tema')||'auto'}catch(e){return 'auto'}},upd=()=>{for(const b of sw.children)b.classList.toggle('on',b.dataset.t===cur())};
  $('btnOpt').onclick=()=>{showMap(true);upd();$('optAuto').checked=autoSave();$('optKeep').value=LS.get('tas-keep')||'0';$('optVer').textContent='Versione '+APP_VER;$('optDlg').showModal()};
@@ -1796,8 +1816,13 @@ try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orient
  $('optDlg').addEventListener('click',e=>{if(e.target===$('optDlg'))$('optDlg').close()})}
 if('serviceWorker'in navigator&&location.protocol==='https:'){
  const had=!!navigator.serviceWorker.controller;let shown=false;
- const showUpd=()=>{if(shown||!had)return;shown=true;$('updBar').hidden=false;
-  fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VER='([\d.]+)'/);if(m&&m[1]!==APP_VER)$('updTxt').innerHTML=`Aggiornamento <b>${APP_VER}</b> → <b>${m[1]}</b>`}).catch(()=>{})};
+ // la pagina si scarica già nuova (rete per prima): se la versione è cambiata dall'ultima apertura lo dice subito
+ const prevV=LS.get('tas-ver');LS.set('tas-ver',APP_VER);
+ const okMode=t=>{$('updTxt').innerHTML=t;$('updBtn').textContent='OK';$('updBtn').dataset.ok='1';$('updBar').hidden=false};
+ if(prevV&&prevV!==APP_VER){shown=true;okMode(`Aggiornata <b>${prevV}</b> → <b>${APP_VER}</b>`)}
+ const showUpd=()=>{if(shown||!had)return;shown=true;$('updTxt').textContent='Nuova versione disponibile';$('updBar').hidden=false;
+  fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VER='([\d.]+)'/);if(!m)return;
+   if(m[1]!==APP_VER)$('updTxt').innerHTML=`Aggiornamento <b>${APP_VER}</b> → <b>${m[1]}</b>`;else okMode(`Aggiornata alla versione <b>${APP_VER}</b>`)}).catch(()=>{})};
  navigator.serviceWorker.addEventListener('controllerchange',showUpd);
  navigator.serviceWorker.register('sw.js').then(reg=>{
   const chk=()=>reg.update().catch(()=>{});setInterval(chk,30*60*1000);
@@ -1805,7 +1830,7 @@ if('serviceWorker'in navigator&&location.protocol==='https:'){
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='activated')showUpd()})});
  }).catch(()=>{});
 }
-$('updBtn').onclick=()=>location.reload();
+$('updBtn').onclick=e=>{if(e.currentTarget.dataset.ok){$('updBar').hidden=true;return}location.reload()};
 
 // =================== avvio ===================
 $('reg').value='';selReg(false);
