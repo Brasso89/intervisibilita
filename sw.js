@@ -1,6 +1,6 @@
 // Service worker TAS Intervisibilità: app offline, DEM e mappe in cache
-const V='tas-app-v91';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192-v4.png','./icon-512-v4.png','./logo-v2.png','./apple-touch-icon-v4.png','./favicon-chiaro.png','./favicon-scuro.png','./regioni.json','./icon-maskable-v4.png',
+const V='tas-app-v92';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192-v5.png','./icon-512-v5.png','./logo-v2.png','./apple-touch-icon-v5.png','./favicon-chiaro-v5.png','./favicon-scuro-v5.png','./regioni.json','./icon-maskable-v5.png',
  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
  'https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js','https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js',
  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'];

@@ -7,9 +7,9 @@
 <script>(function(){var m=matchMedia('(prefers-color-scheme: dark)');function ap(){var p='auto';try{p=localStorage.getItem('tas-tema')||'auto'}catch(e){}var d=p==='dark'||(p==='auto'&&m.matches);document.documentElement.setAttribute('data-th',d?'dark':'light');var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',d?'#8e0f17':'#a3121b')}window.__tema=ap;ap();if(m.addEventListener)m.addEventListener('change',ap);else if(m.addListener)m.addListener(ap)})()</script>
 <title>TAS · Intervisibilità</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="favicon-chiaro.png" media="(prefers-color-scheme: light)">
-<link rel="icon" href="favicon-scuro.png" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="apple-touch-icon-v4.png">
+<link rel="icon" href="favicon-chiaro-v5.png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon-scuro-v5.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -1812,7 +1812,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false;if(!$('gate').hidden&&$('gateDone').hidden)gate()});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
 gate();
-const APP_VER='2.0.8';
+const APP_VER='2.0.9';
 try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch{}
 {const sw=$('themeSw'),cur=()=>{try{return localStorage.getItem('tas-tema')||'auto'}catch(e){return 'auto'}},upd=()=>{for(const b of sw.children)b.classList.toggle('on',b.dataset.t===cur())};
  $('btnOpt').onclick=()=>{showMap(true);upd();$('optAuto').checked=autoSave();$('optKeep').value=LS.get('tas-keep')||'0';$('optVer').textContent='Versione '+APP_VER;$('optDlg').showModal()};
