@@ -369,6 +369,8 @@ i.ich.op{transform:rotate(90deg)}
 <button class="btn sec" id="btnGoImport">Importa archivio celle</button></div>
 </div>
 <div id="modeM">
+<button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
+<div class="note">Dopo averla posizionata puoi trascinarla sulla mappa per correggerla.</div>
 <label for="name">Nome cella</label><input id="name" placeholder="Cella 1">
 <input type="hidden" id="cgi">
 <label>Coordinate antenna</label>
@@ -380,12 +382,16 @@ i.ich.op{transform:rotate(90deg)}
 <div class="crd" data-c="mgrs" hidden><input id="mgI" placeholder="33T UH 12345 67890" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
 <input type="hidden" id="pos">
 <div class="utm" id="posUtm"></div>
-<button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
-<div class="note">Dopo averla posizionata puoi trascinarla sulla mappa per correggerla.</div>
 <button class="btn sec" id="btnSaveCell">Salva questa cella in archivio</button>
 </div>
+</section>
+</div>
+
+<div class="scr" data-s="3">
+<section>
 <div id="tagBox">
-<h2 style="margin-top:12px">Dal tagliandino dell'operatore</h2>
+<h2>Dal tagliandino dell'operatore</h2>
+<div class="utm" id="cellSum"></div>
 <div class="sw" id="angMode"><button data-m="az" class="on">Azimut + apertura</button><button data-m="se">Angolo inizio + apertura</button></div>
 <div class="row" id="angAz">
 <div><label for="az">Azimut ° (Nord geografico)</label><input id="az" inputmode="decimal" placeholder="es. 240"></div>
@@ -405,12 +411,8 @@ i.ich.op{transform:rotate(90deg)}
 <div class="st" id="azErr" style="color:#a3121b"></div>
 </div>
 </section>
-</div>
-
-<div class="scr" data-s="3">
 <section>
 <h2>Parametri di calcolo</h2>
-<div class="utm" id="cellSum"></div>
 
 <div class="row">
 <div><label for="kref">Curvatura terrestre <span class="sug" id="krefSug">suggerita</span></label><select id="kref"><option value="1.3333">Radio 4/3 – suggerita per celle telefoniche</option><option value="1.1667">Ottica 7/6 – per la vista a occhio nudo</option><option value="1">Senza rifrazione – la più prudente</option><option value="0">No (Terra piatta) – solo per brevi distanze</option></select></div>
@@ -1146,7 +1148,7 @@ $('cellMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.data
 let backToCell=false;
 $('btnGoImport').onclick=()=>{backToCell=true;setDataMode('c');go(5)};
 let selCell=null;
-function tagVis(){const a=$('cellMode').classList.contains('a');$('tagBox').hidden=a&&!(selCell&&parsePos($('pos').value))}
+function tagVis(){$('tagBox').hidden=false}
 function renderCard(){tagVis();
  $('noCells').hidden=CELLS.length>0;$('qBox').hidden=!CELLS.length;$('cellSt2').hidden=!CELLS.length;
  const p=parsePos($('pos').value);
@@ -1593,11 +1595,11 @@ let scr=1;
 function go(n){n=Math.max(1,Math.min(5,n));if(n>1&&n<5&&!hasReg()){n=1;$('demSt').textContent='Prima scegli la regione.';$('reg').focus()}scr=n;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',+e.dataset.s===scr));
  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===scr));
  $('prev').style.visibility=scr>1&&scr<5?'visible':'hidden';
- $('next').textContent=scr===2?'Avanti: parametri ›':scr===3?'Calcola intervisibilità ›':scr===4?'Vedi mappa':scr===5?'Torna al calcolo':'Avanti: cella ›';
+ $('next').textContent=scr===2?'Avanti: calcolo ›':scr===3?'Calcola intervisibilità ›':scr===4?'Vedi mappa':scr===5?'Torna al calcolo':'Avanti: cella ›';
  if(scr===3)sumCell();if(scr===5)storInfo();if(scr===4){if(!window.fflate)loadLib(LIB.fflate).catch(()=>{});if(!window.jspdf)loadLib(LIB.jspdf).catch(()=>{})}{const w=scr===5;if($('app').classList.contains('wide')!==w){$('app').classList.toggle('wide',w);setTimeout(()=>map.invalidateSize(),60)}}demTemp=false;cellTemp=false;try{drawDemLayer();drawCellLayer()}catch{}$('panel').scrollTop=0;store.set('scr',scr)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').onclick=()=>go(scr-1);
-$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}go(3)}else if(scr===3)$('btnRun').click();else if(scr===4)showMap(true);else go(2)};
+$('next').onclick=()=>{if(scr===1){if(!hasReg()){$('demSt').textContent='Prima scegli la regione.';$('reg').focus();return}go(2)}else if(scr===2){if(!parsePos($('pos').value)){if($('cellMode').classList.contains('a'))$('selCard').innerHTML='<div class="card"><b>Seleziona prima una cella</b> dall\'archivio oppure passa a Inserimento manuale.</div>';else $('posUtm').textContent='Inserisci le coordinate o tocca la mappa';return}go(3)}else if(scr===3){if(!tagOk()){$('azErr').scrollIntoView({block:'center'});return}$('btnRun').click()}else if(scr===4)showMap(true);else go(2)};
 // ---- valori suggeriti (si spengono appena li modifichi)
 const BANDS=[[/\bn?78\b|3[.,]?5\s*ghz|3500|3600|3700/i,'3500 MHz',2],[/\bn?28\b|\b700\b/i,'700 MHz',10],[/\bb?20\b|\b800\b/i,'800 MHz',10],[/\bb?8\b|\b900\b/i,'900 MHz',10],[/\bb?3\b|1800/i,'1800 MHz',5],[/\bb?1\b|2100/i,'2100 MHz',5],[/\bb?(7|38)\b|2600/i,'2600 MHz',3]];
 const TECR={'2G':15,'3G':12,'4G':8,'5G':5};
@@ -1637,7 +1639,7 @@ $('angMode').onclick=e=>{const b=e.target.closest('button');if(b)setAngMode(b.da
 $('sideOn').onchange=()=>{$('sideBox').hidden=!$('sideOn').checked;angInfo()};
 ['angA','angB','sideDeg','az','bw'].forEach(k=>$(k).addEventListener('input',angInfo));$('omni').addEventListener('change',angInfo);
 ['az','bw','omni','angA','angB','rng'].forEach(k=>$(k).addEventListener('input',()=>{if($('azErr').textContent)tagOk()}));
-function sumCell(){const p=parsePos($('pos').value),v=tagVals();$('cellSum').textContent=p?`${$('name').value||$('cgi').value||'Cella'} · ${fmtUTM(p[0],p[1])} · ${v.omni?'360°':'az '+(+v.az.toFixed(1))+'° apert. '+(+v.bw.toFixed(1))+'°'+(v.side?' + lobi laterali '+v.side+'° per lato':'')} · raggio ${$('rng').value} km · h ${$('hA').value} m`:'Nessuna cella: torna al passo 2.'}
+function sumCell(){const p=parsePos($('pos').value);$('cellSum').textContent=p?`Cella: ${$('name').value||$('cgi').value||'senza nome'} · ${fmtUTM(p[0],p[1])}`:'Nessuna cella: torna al passo Cella.'}
 async function storInfo(){
  let t='';try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
   const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
@@ -1783,7 +1785,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false;if(!$('gate').hidden&&$('gateDone').hidden)gate()});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
 gate();
-const APP_VER='2.0.0';
+const APP_VER='2.0.1';
 try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch{}
 {const sw=$('themeSw'),cur=()=>{try{return localStorage.getItem('tas-tema')||'auto'}catch(e){return 'auto'}},upd=()=>{for(const b of sw.children)b.classList.toggle('on',b.dataset.t===cur())};
  $('btnOpt').onclick=()=>{showMap(true);upd();$('optAuto').checked=autoSave();$('optKeep').value=LS.get('tas-keep')||'0';$('optVer').textContent='Versione '+APP_VER;$('optDlg').showModal()};
