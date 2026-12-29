@@ -7,8 +7,9 @@
 <script>(function(){var m=matchMedia('(prefers-color-scheme: dark)');function ap(){var p='auto';try{p=localStorage.getItem('tas-tema')||'auto'}catch(e){}var d=p==='dark'||(p==='auto'&&m.matches);document.documentElement.setAttribute('data-th',d?'dark':'light');var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',d?'#8e0f17':'#a3121b')}window.__tema=ap;ap();if(m.addEventListener)m.addEventListener('change',ap);else if(m.addListener)m.addListener(ap)})()</script>
 <title>TAS · Intervisibilità</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="logo-v2.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="icon" href="favicon-chiaro.png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon-scuro.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon-v4.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -49,6 +50,10 @@ textarea{height:64px;font-size:13px}
 .hit span{flex:1}
 .note{font-size:12px;color:var(--mut)}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+#tagBox .row{align-items:end}
+.chk.big{margin-top:12px;padding:12px;border:1.5px solid var(--red);border-radius:12px;background:var(--tint);gap:12px;cursor:pointer}
+.chk.big input{width:24px;height:24px;flex:none}.chk.big span{display:flex;flex-direction:column;gap:2px}.chk.big b{font-size:15px;color:var(--red)}.chk.big small{font-size:12.5px;color:var(--mut)}
+.chk.big:has(input:checked){background:var(--red);border-color:var(--red)}.chk.big:has(input:checked) b,.chk.big:has(input:checked) small{color:#fff}.chk.big:has(input:checked) input{accent-color:#fff}
 .chk input{width:auto}
 .utm{font-size:12px;color:var(--mut);margin-top:3px}
 details summary{cursor:pointer;font-weight:600;color:var(--red);font-size:14px}
@@ -412,12 +417,12 @@ i.ich.op{transform:rotate(90deg)}
 </div>
 <div class="row" id="angSE" hidden>
 <div><label for="angA">Angolo di inizio °</label><input id="angA" inputmode="decimal" placeholder="es. 207"></div>
-<div><label for="angB">Apertura del lobo ° (senso orario)</label><input id="angB" inputmode="decimal" placeholder="es. 65"></div>
+<div><label for="angB">Apertura ° (orario) <span class="sug" id="angBSug">suggerito</span></label><input id="angB" inputmode="decimal" placeholder="60"></div>
 </div>
 <div class="row"><div><label for="rng">Raggio del lobo km <span class="sug" id="rngSug">suggerito</span></label><input id="rng" inputmode="decimal" value="8"></div><div class="note" style="align-self:end" id="rngWhy">Distanza massima del calcolo (max 40 km).</div></div>
 <div class="row"><div><label for="hA">Altezza antenna m <span class="sug" id="hASug">dal CSV</span></label><input id="hA" inputmode="decimal" value="25"></div><div><label for="hT">Altezza ricevitore m <span class="sug" id="hTSug">suggerito</span></label><input id="hT" inputmode="decimal" value="2"></div></div>
 <div class="utm" id="angInfo"></div>
-<label class="chk"><input type="checkbox" id="sideOn"> Includi i lobi laterali</label>
+<label class="chk big" id="sideLab"><input type="checkbox" id="sideOn"><span><b>Includi i lobi laterali</b><small>Aggiunge ai lati del lobo una fascia in rosso</small></span></label>
 <div class="row" id="sideBox" hidden><div><label for="sideDeg">Gradi in più per lato</label><input id="sideDeg" inputmode="decimal" value="30"></div><div class="note" style="align-self:end">Lobo principale in verde, lobi laterali in rosso.</div></div>
 <label class="chk"><input type="checkbox" id="omni"> Azimut non indicato: calcola 360°</label>
 <div class="note" id="azHint"></div>
@@ -1632,9 +1637,9 @@ function setSug(id,on){const e=$(id+'Sug');if(e)e.hidden=!on}
 const KNOTE={'1.3333':'Suggerita per questo caso: le onde radio dei telefoni vengono piegate dall\'atmosfera, si usa un raggio terrestre di 4/3 (come la correzione atmosferica di Global Mapper).','1.1667':'Per la visibilità a occhio nudo. Per le celle telefoniche è suggerita la radio 4/3.','1':'Terra curva senza effetto dell\'atmosfera: dà meno zone in vista, la scelta più prudente. Suggerita: radio 4/3.','0':'Ignora la curvatura: accettabile solo entro pochi km. Suggerita: radio 4/3.'};
 function krefUpd(){$('krefNote').textContent=KNOTE[$('kref').value]||'';setSug('kref',$('kref').value==='1.3333')}
 $('kref').addEventListener('change',krefUpd);
-['bw','rng','hA','hT'].forEach(k=>$(k).addEventListener('input',()=>setSug(k,false)));
+['bw','angB','rng','hA','hT'].forEach(k=>$(k).addEventListener('input',()=>setSug(k,false)));
 function applySuggest(c){
- $('bw').value=60;setSug('bw',true);
+ $('bw').value=60;setSug('bw',true);$('angB').value=60;setSug('angB',true);
  const s=suggestRange(c);$('rng').value=s.km;setSug('rng',true);$('rngWhy').textContent=`Suggerito per ${s.why}. Indicativo: verifica sul tagliandino.`;
  if(c&&isFinite(c.h)&&c.h>0){$('hA').value=c.h;$('hASug').textContent='dal CSV';setSug('hA',true)}else{setSug('hA',false)}
  $('hT').value=2;setSug('hT',true);angInfo()}
@@ -1781,8 +1786,10 @@ $('btnPdf').onclick=async()=>{
    ...(r.miss>0.001?[['ATTENZIONE',`DEM mancante sul ${(r.miss*100).toFixed(1)}% dell'area: risultato non affidabile in quelle zone`]]:[])];
   for(const[k,v]of rows){y+=5.6;doc.setTextColor(90);doc.text(k,10,y);doc.setTextColor(0);doc.text(String(v),62,y,{maxWidth:138})}
   doc.setFontSize(7.5);doc.setTextColor(110);
-  doc.text('Stima speditiva della visibilità radio diretta dall\'antenna (calcolo viewshed su DEM). Il telefono può agganciare la cella anche per riflessione o diffrazione fuori dalle zone colorate. Azimut e apertura dal tagliandino dell\'operatore.',10,287,{maxWidth:150});
-  doc.text(`Pag. ${n+1}/${rs.length}`,200,290,{align:'right'});doc.setFontSize(7);doc.setTextColor(120);doc.text('TAS · Intervisibilità v'+APP_VER+' · © 2026 Vigile del fuoco Santucci Paolo · Tutti i diritti riservati',10,290);doc.setTextColor(0);
+  doc.text('Stima speditiva della visibilità radio diretta dall\'antenna (calcolo viewshed su DEM). Il telefono può agganciare la cella anche per riflessione o diffrazione fuori dalle zone colorate. Azimut e apertura dal tagliandino dell\'operatore.',10,279,{maxWidth:190});
+  doc.setDrawColor(200);doc.setLineWidth(.2);doc.line(10,286,200,286);doc.setFontSize(7);doc.setTextColor(120);
+  doc.text('TAS · Intervisibilità v'+APP_VER+' · © 2026 Vigile del fuoco Santucci Paolo · Tutti i diritti riservati',10,290.5);
+  doc.text(`Pag. ${n+1}/${rs.length}`,200,290.5,{align:'right'});doc.setTextColor(0);
  }
  const blob=doc.output('blob');saveFile(`intervisibilita_${stamp(new Date())}.pdf`,blob,'application/pdf');
  $('expSt').textContent=`PDF pronto: ${rs.length} pagin${rs.length===1?'a':'e'} A4.`+(warn?' La cartina di sfondo non era raggiungibile in parte: serve la connessione (o le zone già viste in precedenza).':'');
@@ -1805,7 +1812,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false;if(!$('gate').hidden&&$('gateDone').hidden)gate()});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
 gate();
-const APP_VER='2.0.5';
+const APP_VER='2.0.8';
 try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch{}
 {const sw=$('themeSw'),cur=()=>{try{return localStorage.getItem('tas-tema')||'auto'}catch(e){return 'auto'}},upd=()=>{for(const b of sw.children)b.classList.toggle('on',b.dataset.t===cur())};
  $('btnOpt').onclick=()=>{showMap(true);upd();$('optAuto').checked=autoSave();$('optKeep').value=LS.get('tas-keep')||'0';$('optVer').textContent='Versione '+APP_VER;$('optDlg').showModal()};
