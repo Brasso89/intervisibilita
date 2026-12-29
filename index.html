@@ -28,6 +28,9 @@ label{display:block;font-size:12px;color:var(--mut);margin:7px 0 2px}
 input,select,textarea{width:100%;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:6px;background:#fff;color:var(--ink)}
 textarea{height:64px;font-size:13px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:.7fr 1fr 1.15fr;gap:8px}
+.sw.sw4{grid-template-columns:repeat(4,1fr)}.sw4 button{font-size:13px;padding-left:2px;padding-right:2px}
+.crd{margin-top:8px}.dms{display:grid;grid-template-columns:auto 1fr auto 1fr auto 1.4fr auto;gap:6px 4px;align-items:center}.dms em{font-style:normal;font-weight:700;color:var(--mut)}.dms span{font-size:13px;font-weight:600;color:var(--mut)}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .btn{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:8px;font-size:15px;font-weight:600;background:var(--red);color:#fff;cursor:pointer}
 .btn.sec{background:#e9e9e9;color:var(--ink)}
@@ -67,7 +70,7 @@ select.need{border:2px solid var(--red);background:#fff5f5;font-weight:600}
 #steps button:disabled{opacity:.35}
 #demSec,#cellSec{scroll-margin-top:96px}
 #updBar{position:fixed;z-index:8000;left:12px;right:12px;margin:0 auto;max-width:520px;bottom:calc(68px + env(safe-area-inset-bottom));background:#1b1b1b;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:600 15px/1.3 system-ui,sans-serif;box-shadow:0 6px 20px #0007}
-#updBar span{flex:1;min-width:0}
+#updBar span{flex:1;min-width:0}#updBar b{color:#ffe600}
 #updBar button{flex:none;white-space:nowrap;border:0;background:#ffe600;color:#000;font:700 15px system-ui,sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer}
 #mapInfo{margin-top:8px!important;background:#ffffffe6;border-radius:8px;padding:5px 10px;font:600 12px system-ui,sans-serif;color:#222;box-shadow:0 1px 4px #0004;max-width:min(46vw,320px);line-height:1.35}
 #mapInfo:empty{display:none}
@@ -159,7 +162,7 @@ table.kv{width:100%;border-collapse:collapse;font-size:13px}table.kv td{padding:
 .bsel button.on{background:var(--red);color:#fff}
 .bsel .lab.on{background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}
 html[data-th=dark] .bsel .lab.on{background:#4a1a1e;color:#ff8a8e}
-.bsel .lab.on::before{content:'✓'}
+
 
 .regtip{background:#a3121b;color:#fff;border:0;font-weight:700;font-size:15px;box-shadow:0 2px 6px #0006}.regtip:before{display:none}
 #steps button.on{background:var(--red);color:#fff}
@@ -227,6 +230,7 @@ select.need{background:var(--tint)}
 .sw button{color:var(--mut)}
 .sw button.on{background:var(--card);color:var(--red);box-shadow:0 1px 3px #0000002e}
 .sw3{grid-template-columns:repeat(3,1fr)}
+.about{background:var(--swbg);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.about a{color:var(--red)}
 #steps{background:var(--card);border-bottom:1px solid var(--line);padding:0 4px;gap:0}
 #steps button{border-radius:0;color:var(--mut);min-height:44px}
 #steps button.ok:not(.on){color:var(--ink)}
@@ -272,6 +276,34 @@ html[data-th=dark] .btn:disabled{opacity:.4}
 #rotOv{display:none;position:fixed;inset:0;z-index:9500;background:var(--red);color:#fff;align-items:center;justify-content:center;text-align:center;padding:20px}
 #rotOv div{display:flex;flex-direction:column;align-items:center;gap:10px}#rotOv b{font-size:20px}#rotOv span{opacity:.9}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#rotOv{display:flex}}
+i.ip,i.ia,i.ic,i.ir,i.id,i.il,i.it,i.ix,i.iu,i.iv,i.iok,i.ibad,i.iw,i.iplus,i.ish,i.ich{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+i.ip{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.6'/%3E%3C/svg%3E")}
+i.ia{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 11v10M8.5 21h7M12 11l-3.5 10M12 11l3.5 10'/%3E%3Ccircle cx='12' cy='8.5' r='1.6'/%3E%3Cpath d='M8.2 4.8a5.4 5.4 0 0 0 0 7.4M15.8 4.8a5.4 5.4 0 0 1 0 7.4'/%3E%3C/svg%3E")}
+i.ic{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20 4.6 8.2a9 9 0 0 1 14.8 0z'/%3E%3Cpath d='M12 20 8.5 9.5M12 20l3.5-10.5'/%3E%3C/svg%3E")}
+i.ir{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5z'/%3E%3Cpath d='M3 12.5l9 5 9-5'/%3E%3Cpath d='M3 17l9 5 9-5'/%3E%3C/svg%3E")}
+i.id{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='5.5' rx='7' ry='2.6'/%3E%3Cpath d='M5 5.5v13c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-13'/%3E%3Cpath d='M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6'/%3E%3C/svg%3E")}
+i.il{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='black'/%3E%3Cpath d='M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22'/%3E%3C/svg%3E")}
+i.it{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4h5v3M6 7l1 13h10l1-13M10 11v5M14 11v5'/%3E%3C/svg%3E")}
+i.ix{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E")}
+i.iu{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E")}
+i.iv{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+i.iok{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M7.5 12.3l3 3 6-6.3'/%3E%3C/svg%3E")}
+i.ibad{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9 9l6 6M15 9l-6 6'/%3E%3C/svg%3E")}
+i.iw{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5'/%3E%3Ccircle cx='12' cy='17.3' r='.6' fill='black'/%3E%3C/svg%3E")}
+i.iplus{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+i.ish{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M8 7l4-4 4 4'/%3E%3Cpath d='M7 11H5v10h14V11h-2'/%3E%3C/svg%3E")}
+i.ich{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")}
+/* schede con icona */
+#steps button{display:flex;align-items:center;justify-content:center;gap:6px}
+#steps button i{width:18px;height:18px}
+@media(max-width:760px){#steps button{flex-direction:column;gap:2px;font-size:11.5px;padding:6px 2px;min-height:52px}#steps button i{width:20px;height:20px}}
+#openBtn i{width:18px;height:18px;vertical-align:-3px;margin-right:2px}
+.ready i.iok{width:24px;height:24px;margin-top:-1px}
+.bsel .lab.on::before{content:'';width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.dgrp>summary::before{content:''!important;width:14px;height:14px;background:var(--red);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
+.dgrp[open]>summary::before{transform:rotate(90deg)}
+i.ich.op{transform:rotate(90deg)}
+.fmt i{margin-right:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -282,20 +314,20 @@ html[data-th=dark] .btn:disabled{opacity:.4}
 <h1>TAS · Intervisibilità</h1>
 <p>Sul telefono l'app va installata: funziona anche senza campo e conserva in modo sicuro archivio celle e DEM.</p>
 <div id="gateAndroid" hidden><button class="btn" id="gateInstall">Installa l'app</button><p class="gs" id="gateWait">Se il pulsante non risponde: menu <b>⋮</b> del browser → <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</p></div>
-<div id="gateIOS" hidden><ol class="gsteps"><li>Tocca <b>Condividi</b> <span class="ico">⬆︎</span> nella barra di Safari</li><li>Scegli <b>Aggiungi alla schermata Home</b></li><li>Tocca <b>Aggiungi</b>, poi apri l'app dall'icona TAS</li></ol><p class="gs">Su iPhone funziona solo da <b>Safari</b>.</p></div>
+<div id="gateIOS" hidden><ol class="gsteps"><li>Tocca <b>Condividi</b> <i class=ish></i> nella barra di Safari</li><li>Scegli <b>Aggiungi alla schermata Home</b></li><li>Tocca <b>Aggiungi</b>, poi apri l'app dall'icona TAS</li></ol><p class="gs">Su iPhone funziona solo da <b>Safari</b>.</p></div>
 <div id="gateOther" hidden><ol class="gsteps"><li>Apri il menu del browser (<b>⋮</b> o <b>≡</b>)</li><li>Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b></li><li>Apri l'app dall'icona TAS</li></ol></div>
 <div id="gateInApp" hidden><p class="gs">Stai usando il browser interno di un'altra app (WhatsApp, Facebook…). Apri il link in <b>Chrome</b> (Android) o <b>Safari</b> (iPhone) per installarla.</p><button class="btn sec" id="gateCopy">Copia il link</button></div>
-<div id="gateDone" hidden><p class="gok">✓ App installata. Chiudi questa pagina e aprila dall'icona <b>TAS</b> sulla schermata Home.</p></div>
+<div id="gateDone" hidden><p class="gok"><i class=iok></i> App installata. Chiudi questa pagina e aprila dall'icona <b>TAS</b> sulla schermata Home.</p></div>
 </div></div>
 <div id="rotOv"><div><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="8" width="24" height="44" rx="4"/><path d="M29 46h6"/><path d="M50 20a14 14 0 0 1 4 10"/><path d="M54 30l-3-3M54 30l3-3"/></svg><b>Ruota il telefono in verticale</b><span>L'app si usa solo in verticale.</span></div></div>
-<div id="updBar" hidden><span>Nuova versione disponibile</span><button id="updBtn">Aggiorna</button></div>
+<div id="updBar" hidden><span id="updTxt">Nuova versione disponibile</span><button id="updBtn">Aggiorna</button></div>
 <div id="app">
 <div id="dropOv" hidden><div><b>Rilascia qui i file</b><br>DEM (.tif, .asc, .zip) oppure archivio celle (.csv, .xlsx)</div></div>
 <div id="map"><div id="diag"></div></div>
 <div id="panel">
 <div id="grab" role="button" aria-label="Trascina in su per espandere il menu, in giù per ridurlo"><i></i><span></span></div>
-<div id="top"><header><img src="logo-v2.png" alt="" width="34" height="34" style="flex:none;filter:drop-shadow(0 1px 2px #0004)"><h1>TAS · Intervisibilità <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button><button id="btnHist" class="hico" type="button" aria-label="Storico calcoli" title="Storico calcoli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg></button><button id="btnOpt" class="hico" type="button" aria-label="Opzioni" title="Opzioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></header>
-<nav id="steps"><button data-go="1">1 Regione</button><button data-go="2">2 Cella</button><button data-go="3">3 Calcolo</button><button data-go="4">4 Risultati</button><button data-go="5">⚙ Dati</button></nav></div>
+<div id="top"><header><img src="logo-v2.png" alt="" width="34" height="34" style="flex:none;filter:drop-shadow(0 1px 2px #0004)"><h1>TAS · Intervisibilità <small id="regName"></small></h1><button id="btnInstall" hidden>Installa</button><button id="btnHist" class="hico" type="button" aria-label="Archivio calcoli" title="Archivio calcoli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg></button><button id="btnOpt" class="hico" type="button" aria-label="Opzioni" title="Opzioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></header>
+<nav id="steps"><button data-go="1"><i class=ip></i><span>Regione</span></button><button data-go="2"><i class=ia></i><span>Cella</span></button><button data-go="3"><i class=ic></i><span>Calcolo</span></button><button data-go="4"><i class=ir></i><span>Risultati</span></button><button data-go="5"><i class=id></i><span>Dati</span></button></nav></div>
 
 <div class="scr" data-s="1">
 <section>
@@ -305,7 +337,7 @@ html[data-th=dark] .btn:disabled{opacity:.4}
 </section>
 <section>
 <h2>DEM per il calcolo</h2>
-<div class="ready" id="ready"><i>✓</i><div><b id="readyT">Pronto per il calcolo</b><span id="readyB">Usa in automatico il DEM online a 30 m. Non devi scaricare nulla.</span></div></div>
+<div class="ready" id="ready"><i class=iok></i><div><b id="readyT">Pronto per il calcolo</b><span id="readyB">Usa in automatico il DEM online a 30 m. Non devi scaricare nulla.</span></div></div>
 <div class="sub">Facoltativo, consigliato</div>
 <div class="opt"><div class="sh"><span class="tag">Più precisione</span><span class="pill" id="p1" hidden></span></div><strong>Carica i tuoi DEM a 5–10 m</strong>
 <div class="st" id="dem10St">Dove coprono, il calcolo li usa al posto del 30 m.</div>
@@ -339,8 +371,14 @@ html[data-th=dark] .btn:disabled{opacity:.4}
 <div id="modeM">
 <label for="name">Nome cella</label><input id="name" placeholder="Cella 1">
 <input type="hidden" id="cgi">
-<label for="pos">Coordinate antenna (gradi, g°m's" o UTM)</label>
-<input id="pos" placeholder="43.11234, 12.38765 · 33 290123 4771234">
+<label>Coordinate antenna</label>
+<div class="sw sw4" id="crdSw"><button type="button" data-c="dd">Gradi dec.</button><button type="button" data-c="dms">G° M′ S″</button><button type="button" data-c="utm">UTM</button><button type="button" data-c="mgrs">MGRS</button></div>
+<div class="crd" data-c="dd"><div class="row"><div><label for="ddLat">Latitudine N</label><input id="ddLat" inputmode="decimal" placeholder="43.112340"></div><div><label for="ddLon">Longitudine E</label><input id="ddLon" inputmode="decimal" placeholder="12.387650"></div></div></div>
+<div class="crd" data-c="dms" hidden><div class="dms"><span>Lat N</span><input id="dmLatG" inputmode="numeric" placeholder="43"><em>°</em><input id="dmLatM" inputmode="numeric" placeholder="06"><em>′</em><input id="dmLatS" inputmode="decimal" placeholder="44.4"><em>″</em>
+<span>Lon E</span><input id="dmLonG" inputmode="numeric" placeholder="12"><em>°</em><input id="dmLonM" inputmode="numeric" placeholder="23"><em>′</em><input id="dmLonS" inputmode="decimal" placeholder="15.5"><em>″</em></div></div>
+<div class="crd" data-c="utm" hidden><div class="row3"><div><label for="utZ">Fuso</label><select id="utZ"><option>32</option><option selected>33</option><option>34</option></select></div><div><label for="utE">Est (m)</label><input id="utE" inputmode="numeric" placeholder="290123"></div><div><label for="utN">Nord (m)</label><input id="utN" inputmode="numeric" placeholder="4771234"></div></div><div class="note">WGS84 · fuso nord</div></div>
+<div class="crd" data-c="mgrs" hidden><input id="mgI" placeholder="33T UH 12345 67890" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+<input type="hidden" id="pos">
 <div class="utm" id="posUtm"></div>
 <button class="btn sec" id="btnPick">Tocca la mappa per posizionare l'antenna</button>
 <div class="note">Dopo averla posizionata puoi trascinarla sulla mappa per correggerla.</div>
@@ -389,9 +427,9 @@ html[data-th=dark] .btn:disabled{opacity:.4}
 <section>
 <h2>Lavoro attuale</h2>
 <div id="list"><div class="note">Nessun calcolo ancora.</div></div>
-<div class="btns"><button class="btn sec" data-go="2">+ Altra cella</button><button class="btn sec" id="btnHist2">Dallo storico</button></div>
+<div class="btns"><button class="btn sec" data-go="2">+ Altra cella</button><button class="btn sec" id="btnHist2">Dall'archivio</button></div>
 <button class="btn sec" id="curClr" hidden>Svuota lavoro attuale</button>
-<div class="card ovc" id="ovBox"><b>Sovrapposizione di più celle</b><br><span class="k">Spunta ☑ almeno 2 calcoli del lavoro attuale (quelli vecchi riportali dallo storico): l'app mostra dove le zone in vista coincidono, cioè l'area più probabile.</span>
+<div class="card ovc" id="ovBox"><b>Sovrapposizione di più celle</b><br><span class="k">Spunta ☑ almeno 2 calcoli del lavoro attuale (quelli vecchi riportali dall'archivio): l'app mostra dove le zone in vista coincidono, cioè l'area più probabile.</span>
 <label class="chk"><input type="checkbox" id="ovLat"> Considera anche i lobi laterali</label>
 <button class="btn" id="btnOv" style="background:#ff7a00">Calcola sovrapposizione</button><div class="st" id="ovSt"></div></div>
 </section>
@@ -446,11 +484,11 @@ html[data-th=dark] .btn:disabled{opacity:.4}
 <div id="demList"></div></div></details>
 <button class="btn sec" id="demDelAll" hidden>Elimina tutti i DEM caricati</button>
 <details class="dgrp"><summary><span><b>Formati accettati</b></span></summary><div class="ddet" style="font-size:14px;line-height:1.6">
-✔ <b>.tif / .tiff</b> – GeoTIFF con le quote<br>
-✔ <b>.asc</b> – ESRI ASCII Grid<br>
-✔ <b>.zip</b> – archivi con dentro .tif o .asc (es. TINITALY)<br>
-➕ <b>.prj / .tfw</b> – facoltativi, insieme al file con lo stesso nome<br>
-✖ <span class="k">.las/.laz, .hgt, .img, .xyz, .dem, immagini a colori</span><br>
+<i class=iok style="color:#1a7f37"></i> <b>.tif / .tiff</b> – GeoTIFF con le quote<br>
+<i class=iok style="color:#1a7f37"></i> <b>.asc</b> – ESRI ASCII Grid<br>
+<i class=iok style="color:#1a7f37"></i> <b>.zip</b> – archivi con dentro .tif o .asc (es. TINITALY)<br>
+<i class=iplus style="color:var(--mut)"></i> <b>.prj / .tfw</b> – facoltativi, insieme al file con lo stesso nome<br>
+<i class=ibad style="color:var(--red)"></i> <span class="k">.las/.laz, .hgt, .img, .xyz, .dem, immagini a colori</span><br>
 <span class="k">Qualsiasi risoluzione (1, 5, 10 m…). Sistemi: UTM WGS84 / ETRS89 / RDN2008 / ED50, Gauss-Boaga, geografiche.</span></div></details>
 <details class="dgrp"><summary><span><b>Dove trovo i DEM?</b></span></summary><div class="ddet" style="font-size:14px">Usa quelli del Comando (5 m, LiDAR) oppure TINITALY 10 m, gratuito dal sito INGV: <a href="https://tinitaly.pi.ingv.it/" target="_blank" rel="noopener">tinitaly.pi.ingv.it</a> (licenza CC BY 4.0). Puoi caricare direttamente gli .zip scaricati. Funziona anche dal telefono: i file vengono letti a pezzi. Restano solo su questo dispositivo.</div></details>
 <details class="dgrp"><summary><span><b>Opzioni avanzate</b></span></summary><div class="ddet"><label for="demCrs">Sistema da usare se il file non lo indica</label><select id="demCrs"></select><label class="chk"><input type="checkbox" id="demCrop" checked> Importa solo la parte dentro la regione scelta (+15 km): risparmia spazio</label></div></details>
@@ -462,7 +500,7 @@ Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di
 
 <div id="foot"><button class="btn sec" id="prev">‹ Indietro</button><button class="btn" id="next">Avanti ›</button></div>
 </div>
-<button id="openBtn">▲ Menu</button>
+<button id="openBtn"><i class=iu></i> Menu</button>
 </div>
 
 <dialog id="saveDlg"><div class="in">
@@ -478,21 +516,24 @@ Calcolo: rete regolare in UTM, raggi dall'antenna a ogni cella (tipo viewshed di
 <div class="st" id="svErr" style="color:#a3121b"></div>
 <div class="dlgfoot"><div class="btns"><button class="btn sec" id="svNo">Annulla</button><button class="btn" id="svOk">Salva in archivio</button></div></div>
 </div></dialog>
-<dialog id="histDlg"><div class="in"><h3>Storico calcoli</h3>
+<dialog id="histDlg"><div class="in"><h3>Archivio calcoli</h3>
 <p class="note" id="histInfo"></p>
-<input type="search" id="histQ" placeholder="Cerca per nome, CGI o data" aria-label="Cerca nello storico">
+<input type="search" id="histQ" placeholder="Cerca per nome, CGI o data" aria-label="Cerca nell'archivio">
 <div id="hist"></div>
-<button class="btn sec" id="histClr">Svuota storico</button>
+<button class="btn sec" id="histClr">Svuota archivio</button>
 <div class="dlgfoot"><button class="btn" id="histOk" type="button" autofocus>Chiudi</button></div></div></dialog>
 <dialog id="optDlg"><div class="in"><h3>Opzioni</h3>
 <h2>Aspetto</h2>
 <div class="sw sw3" id="themeSw"><button type="button" data-t="auto">Automatico</button><button type="button" data-t="light">Chiaro</button><button type="button" data-t="dark">Scuro</button></div>
 <p class="note">Automatico segue il tema chiaro o scuro impostato sul telefono o sul computer. Lo scuro è più comodo di notte e consuma meno batteria.</p>
-<h2>Storico</h2>
-<label class="chk"><input type="checkbox" id="optAuto"> Salva in automatico ogni calcolo nello storico</label>
+<h2>Archivio calcoli</h2>
+<label class="chk"><input type="checkbox" id="optAuto"> Salva in automatico ogni calcolo nell'archivio</label>
 <p class="note">Se lo spegni, nel lavoro attuale trovi il tasto «Salva» su ogni calcolo.</p>
-<label for="optKeep">Cancella dallo storico i calcoli più vecchi di</label>
+<label for="optKeep">Cancella dall'archivio i calcoli più vecchi di</label>
 <select id="optKeep"><option value="0">Mai</option><option value="30">30 giorni</option><option value="90">90 giorni</option><option value="365">1 anno</option></select>
+<h2>Informazioni</h2>
+<div class="about"><b>TAS · Intervisibilità</b><br>Ideata e realizzata da <b>Vigile del fuoco Santucci Paolo</b><br>© 2026 Santucci Paolo · Tutti i diritti riservati<br>Contatti: <a href="mailto:paolo.santucci@vigilfuoco.it">paolo.santucci@vigilfuoco.it</a></div>
+<p class="note">Strumento di supporto per l'intervisibilità speditiva. I risultati vanno sempre verificati dall'operatore TAS.</p>
 <p class="note" id="optVer"></p>
 <button class="btn" id="optOk" type="button">Chiudi</button></div></dialog>
 <dialog id="msgDlg"><div class="in"><h3 id="msgT"></h3><div id="msgB" style="font-size:14px;white-space:pre-line"></div><button class="btn" id="msgOk">Ho capito</button></div></dialog>
@@ -607,7 +648,7 @@ function setBase(n){if(!BASE[n])n='Satellite';for(const k in BASE)if(k!==n&&map.
  document.querySelectorAll('.bsel button[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===n))}
 function setLab(on){on?lab.addTo(map):lab.remove();LS.set('tas_lab',on?'1':'0');const b=document.querySelector('.bsel button[data-l]');if(b)b.classList.toggle('on',on)}
 const BaseCtl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','bsel');
- d.innerHTML='<div class="seg"><button data-b="Satellite">Satellite</button><button data-b="Topografica">Topografica</button><button data-b="Stradale">Stradale</button></div><button data-l="1" class="lab">Strade e nomi</button><button data-g="1" class="lab gps">📍 Posizione</button>';
+ d.innerHTML='<div class="seg"><button data-b="Satellite">Satellite</button><button data-b="Topografica">Topografica</button><button data-b="Stradale">Stradale</button></div><button data-l="1" class="lab">Strade e nomi</button><button data-g="1" class="lab gps"><i class=il></i> Posizione</button>';
  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b)setBase(b.dataset.b);else if(b.dataset.g)gps();else setLab(!map.hasLayer(lab))};return d}});
 new BaseCtl({position:'topright'}).addTo(map);
@@ -794,8 +835,8 @@ function renderDemList(){
  const groups={};for(const m of list){const g=m.from||'File singoli';(groups[g]=groups[g]||[]).push(m)}
  const keys=Object.keys(groups).sort();
  $('demList').innerHTML=keys.length?keys.map(g=>{const L_=groups[g],gr=[...new Set(L_.map(m=>resM(m).toFixed(0)))].join('/');const open=q||keys.length===1||demOpen.has(g);
-  return`<details class="dgrp"${open?' open':''} data-g="${esc(g)}"><summary><span><b>${esc(g)}</b> · ${L_.length} file · ${gr} m</span><button data-gd="${esc(g)}" title="Elimina gruppo">🗑</button></summary>`+
-  L_.slice(0,(demMore[g]||1)*PAGE).map(m=>`<div class="drow"><a href="#" data-dt="${esc(m.id)}">${demDet===m.id?'▾':'▸'} ${esc(m.name)}</a><small>${resM(m).toFixed(1)} m</small></div>`+(demDet===m.id?demDetail(m):'')).join('')+
+  return`<details class="dgrp"${open?' open':''} data-g="${esc(g)}"><summary><span><b>${esc(g)}</b> · ${L_.length} file · ${gr} m</span><button data-gd="${esc(g)}" title="Elimina gruppo"><i class=it></i></button></summary>`+
+  L_.slice(0,(demMore[g]||1)*PAGE).map(m=>`<div class="drow"><a href="#" data-dt="${esc(m.id)}"><i class="ich${demDet===m.id?' op':''}"></i> ${esc(m.name)}</a><small>${resM(m).toFixed(1)} m</small></div>`+(demDet===m.id?demDetail(m):'')).join('')+
   (L_.length>(demMore[g]||1)*PAGE?`<div class="drow"><button data-more="${esc(g)}" style="flex:1">Mostra altri ${Math.min(PAGE,L_.length-(demMore[g]||1)*PAGE)} di ${L_.length-(demMore[g]||1)*PAGE} (o usa la ricerca)</button></div>`:'')+'</details>'}).join(''):'<div class="note">Nessun file con questi filtri.</div>';
 }
 function demDetail(m){const rg=regionsOf(m);
@@ -929,7 +970,7 @@ async function importDemFiles(files){const log=[];
  const names=a=>a.slice(0,3).join(', ')+(a.length>3?` e altri ${a.length-3}`:'');
  const okHow=[...new Set(okL.map(l=>(l.match(/caricato, ([^,]+)/)||[])[1]).filter(Boolean))].join(', ');
  impSt((okL.length?`✓ ${okL.length} file caricati${okHow?' ('+okHow+')':''}`:'')+(bad.length?`${okL.length?' · ':''}✗ ${bad.length} non caricati`:'')+(okL.length===1&&!bad.length?'\n'+okL[0]:''));
- if(bad.length)popup(bad.length===1&&!okL.length?'File non caricato':'Alcuni file non sono stati caricati',(okL.length?`<div class="ok">✓ ${okL.length} file caricati correttamente</div>`:'')+Object.entries(by).map(([w,a])=>`<div class="bad">✗ <b>${a.length} file</b>: ${esc(w)}<br><span class="k">${esc(names(a))}</span></div>`).join('')+'<p class="note">Formati accettati: .tif, .tiff, .asc, .zip (con .prj / .tfw facoltativi).</p>');
+ if(bad.length)popup(bad.length===1&&!okL.length?'File non caricato':'Alcuni file non sono stati caricati',(okL.length?`<div class="ok"><i class=iok></i> ${okL.length} file caricati correttamente</div>`:'')+Object.entries(by).map(([w,a])=>`<div class="bad"><i class=ibad></i> <b>${a.length} file</b>: ${esc(w)}<br><span class="k">${esc(names(a))}</span></div>`).join('')+'<p class="note">Formati accettati: .tif, .tiff, .asc, .zip (con .prj / .tfw facoltativi).</p>');
 }
 
 // =================== archivio celle ===================
@@ -1003,7 +1044,7 @@ function renderCells(){
   .sort((a,b)=>String(a.nome||a.cgi).localeCompare(String(b.nome||b.cgi)));
  $('cellBoxT').textContent=`Elenco celle (${list.length<n?list.length.toLocaleString('it-IT')+' di ':''}${n.toLocaleString('it-IT')})`;
  const show=list.slice(0,cellPage*CPAGE);
- $('cellList').innerHTML=show.map(c=>`<div class="drow"><i class="dot" style="background:${OPS[opOf(c)]}"></i><a href="#" data-ct="${esc(c.id)}">${cellDet===c.id?'▾':'▸'} ${esc(c.nome||c.cgi||'Cella')}${c.nvar>1?' <span class="vtag">var. '+((String(c.id).split('#')[1])||1)+'/'+c.nvar+'</span>':''}</a><small>${esc(tecOf(c))} · az ${isFinite(c.az)?c.az+'°':'?'}</small></div>`+(cellDet===c.id?cellDetail(c):'')).join('')+
+ $('cellList').innerHTML=show.map(c=>`<div class="drow"><i class="dot" style="background:${OPS[opOf(c)]}"></i><a href="#" data-ct="${esc(c.id)}"><i class="ich${cellDet===c.id?' op':''}"></i> ${esc(c.nome||c.cgi||'Cella')}${c.nvar>1?' <span class="vtag">var. '+((String(c.id).split('#')[1])||1)+'/'+c.nvar+'</span>':''}</a><small>${esc(tecOf(c))} · az ${isFinite(c.az)?c.az+'°':'?'}</small></div>`+(cellDet===c.id?cellDetail(c):'')).join('')+
   (list.length>show.length?`<div class="drow"><button data-cmore="1" style="flex:1">Mostra altre ${Math.min(CPAGE,list.length-show.length)} di ${(list.length-show.length).toLocaleString('it-IT')}</button></div>`:'')+(list.length?'':'<div class="note">Nessuna cella con questi filtri.</div>');
 }
 function cellDetail(c){const p=toUTM(c.lat,c.lon);const row=(k,v)=>v!==''&&v!=null&&!(typeof v==='number'&&!isFinite(v))?`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`:'';
@@ -1047,7 +1088,7 @@ async function importCellFile(f){
   $('dlgInfo').textContent=`${f.name}: ${rows.length-1} righe. Indica quale colonna corrisponde a ogni campo (servono coordinate lat/lon oppure UTM).`;
   const used=new Set();$('dlgMap').innerHTML=FIELDS.map(([k,l,re])=>{const g=colsFor(hd,re).find(ix=>!used.has(ix))??-1;if(g>=0)used.add(g);return`<span>${l}</span><select data-f="${k}"><option value="-1">—</option>${hd.map((h,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(h)}</option>`).join('')}</select>`}).join('');
   $('dlgFuso').value=defZone();$('dlg').showModal();
- }catch(err){$('cellSt').textContent='Errore import: '+err.message;popup('File celle non caricato',`<div class="bad">✗ ${esc(f.name)}: ${esc(err.message)}</div><p class="note">Formati accettati: .csv (separato da ; , o tab), .xlsx, .xls, .ods, con una riga di intestazione.</p>`)}
+ }catch(err){$('cellSt').textContent='Errore import: '+err.message;popup('File celle non caricato',`<div class="bad"><i class=ibad></i> ${esc(f.name)}: ${esc(err.message)}</div><p class="note">Formati accettati: .csv (separato da ; , o tab), .xlsx, .xls, .ods, con una riga di intestazione.</p>`)}
 }
 function csvParse(t,sep){const out=[];let row=[],cur='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out}
 $('impMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('impMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -1086,8 +1127,8 @@ $('dlgOk').onclick=async()=>{
  if(rep&&out.length)await idb.clear('celle');
  else if(out.length){const ks=new Set(out.map(c=>c.key));for(const c of CELLS){const k=c.key||((digits(c.cgi)||(c.lac&&c.ci?digits(c.lac)+'-'+digits(c.ci):'')||[c.nome,c.lat.toFixed(5),c.lon.toFixed(5)].join('|'))+'|'+opOf(c));if(ks.has(k))await idb.del('celle',c.id)}}
  askPersist();await idb.put('celle',out);$('dlg').close();pending=null;await loadCells();
- if(!out.length)popup('Nessuna cella importata',`<div class="bad">✗ Nessuna riga con coordinate valide${bad?' ('+bad+' righe scartate)':''}.</div><p class="note">Controlla di aver indicato le colonne giuste per latitudine/longitudine o per UTM Est/Nord.</p>`);
- else if(bad||dup||varGroups.length)popup('Resoconto importazione',`<div class="ok">✓ ${out.length} celle importate</div>${dup?`<div class="ok">✓ ${dup} righe doppie eliminate (stesso CGI, con meno attributi o identiche)</div>`:''}${varGroups.length?`<div class="bad" style="color:#8a5a00">⚠ ${varGroups.length} CGI con dati diversi tenuti come varianti, da controllare:<br><span class="k">${esc(varGroups.slice(0,8).join(', '))}${varGroups.length>8?' e altri '+(varGroups.length-8):''}</span></div>`:''}${bad?`<div class="bad">✗ ${bad} righe scartate: coordinate mancanti o fuori Italia</div>`:''}`);
+ if(!out.length)popup('Nessuna cella importata',`<div class="bad"><i class=ibad></i> Nessuna riga con coordinate valide${bad?' ('+bad+' righe scartate)':''}.</div><p class="note">Controlla di aver indicato le colonne giuste per latitudine/longitudine o per UTM Est/Nord.</p>`);
+ else if(bad||dup||varGroups.length)popup('Resoconto importazione',`<div class="ok"><i class=iok></i> ${out.length} celle importate</div>${dup?`<div class="ok"><i class=iok></i> ${dup} righe doppie eliminate (stesso CGI, con meno attributi o identiche)</div>`:''}${varGroups.length?`<div class="bad" style="color:#8a5a00"><i class=iw></i> ${varGroups.length} CGI con dati diversi tenuti come varianti, da controllare:<br><span class="k">${esc(varGroups.slice(0,8).join(', '))}${varGroups.length>8?' e altri '+(varGroups.length-8):''}</span></div>`:''}${bad?`<div class="bad"><i class=ibad></i> ${bad} righe scartate: coordinate mancanti o fuori Italia</div>`:''}`);
  $('cellSt').textContent=`✓ ${out.length} celle ${rep?'importate (archivio sostituito)':'importate o aggiornate'}${dup?` · ${dup} doppie eliminate`:''}${varGroups.length?` · ⚠ ${varGroups.length} CGI con varianti`:''}${bad?` · ✗ ${bad} righe scartate`:''}`;
  if(backToCell&&out.length){backToCell=false;setTimeout(()=>{go(2);setMode('a');$('q').focus()},800)}
 };
@@ -1173,9 +1214,27 @@ const parseTag=()=>{
 // =================== posizione SRB ===================
 let picking=false,srbMk=null,meMk=null;
 function manualMoved(){if($('cellMode').classList.contains('m')&&!editCell&&selCell){selCell=null;$('cgi').value=''}}
-function updPos(fly){
+// ---- inserimento coordinate per tipo ----
+function llToMgrs(lat,lon){const z=Math.floor((lon+180)/6)+1,[e,n]=proj4('EPSG:4326','EPSG:326'+z,[lon,lat]);const b=MGRS_B[Math.floor((lat+80)/8)];
+ const c=MGRS_C[((z-1)%3)*8+Math.floor(e/1e5)-1],r=MGRS_R[(Math.floor(n/1e5)%20+(z%2===0?5:0))%20];const p5=v=>String(Math.floor(v%1e5)).padStart(5,'0');return`${z}${b} ${c}${r} ${p5(e)} ${p5(n)}`}
+let crdType=LS.get('tas-crd')||'dd';
+function setCrd(t){crdType=t;LS.set('tas-crd',t);document.querySelectorAll('#crdSw button').forEach(b=>b.classList.toggle('on',b.dataset.c===t));document.querySelectorAll('.crd').forEach(d=>d.hidden=d.dataset.c!==t)}
+function fillCrd(p,skip){const[lat,lon]=p;
+ if(skip!=='dd'){$('ddLat').value=lat.toFixed(6);$('ddLon').value=lon.toFixed(6)}
+ if(skip!=='dms'){const d=v=>{let g=Math.floor(v),m=Math.floor((v-g)*60),s=((v-g)*60-m)*60;if(s>=59.995){s=0;m++}if(m>=60){m=0;g++}return[g,m,s.toFixed(2)]};const a=d(lat),b=d(lon);[$('dmLatG').value,$('dmLatM').value,$('dmLatS').value]=a;[$('dmLonG').value,$('dmLonM').value,$('dmLonS').value]=b}
+ if(skip!=='utm'){const z=Math.min(34,Math.max(32,Math.floor((lon+180)/6)+1));const[e,n]=proj4('EPSG:4326','EPSG:326'+z,[lon,lat]);$('utZ').value=String(z);$('utE').value=e.toFixed(0);$('utN').value=n.toFixed(0)}
+ if(skip!=='mgrs'){try{$('mgI').value=llToMgrs(lat,lon)}catch{}}}
+function readCrd(){const t=crdType;try{
+ if(t==='dd'){const a=num($('ddLat').value),b=num($('ddLon').value);return isFinite(a)&&isFinite(b)?[a,b]:null}
+ if(t==='dms'){const v=(g,m,s)=>{const G=num($(g).value);if(!isFinite(G))return NaN;return G+(num($(m).value)||0)/60+(num($(s).value)||0)/3600};const a=v('dmLatG','dmLatM','dmLatS'),b=v('dmLonG','dmLonM','dmLonS');return isFinite(a)&&isFinite(b)?[a,b]:null}
+ if(t==='utm'){const e=num($('utE').value),n=num($('utN').value);if(!isFinite(e)||!isFinite(n))return null;const q=proj4('EPSG:326'+$('utZ').value,'EPSG:4326',[e,n]);return[q[1],q[0]]}
+ if(t==='mgrs')return mgrsToLL($('mgI').value)}catch{}return null}
+function crdChanged(){const p=readCrd();if(!p||!(p[0]>35&&p[0]<48&&p[1]>5&&p[1]<20)){$('pos').value='';$('posUtm').textContent=readCrd()?'Coordinate fuori dall\'Italia: controlla i valori.':'';if(srbMk&&!readCrd()){}return}
+ $('pos').value=p[0].toFixed(6)+', '+p[1].toFixed(6);manualMoved();updPos(true,crdType)}
+function updPos(fly,src){
  const p=parsePos($('pos').value);
  if(!p){$('posUtm').textContent='';return}
+ fillCrd(p,src);
  $('posUtm').textContent=`${p[0].toFixed(6)}, ${p[1].toFixed(6)} · ${fmtUTM(p[0],p[1])}`;
  const man=$('cellMode').classList.contains('m');
  if(srbMk)srbMk.remove();
@@ -1184,6 +1243,12 @@ function updPos(fly){
  if(fly)map.setView(p,Math.max(map.getZoom(),12));
 }
 $('pos').onchange=()=>{manualMoved();updPos(true)};
+setCrd(crdType);
+$('crdSw').onclick=e=>{const b=e.target.closest('button');if(b)setCrd(b.dataset.c)};
+for(const id of['ddLat','ddLon','dmLatG','dmLatM','dmLatS','dmLonG','dmLonM','dmLonS','utZ','utE','utN','mgI']){const el=$(id);
+ el.addEventListener('change',crdChanged);
+ // incolla una coordinata completa in un campo qualsiasi: la riconosce da sola
+ el.addEventListener('input',()=>{const v=el.value;if(id==='mgI'||!/[,;\s]\s*\S/.test(v.trim()))return;const p=parsePos(v);if(p&&p[0]>35&&p[0]<48){$('pos').value=p[0].toFixed(6)+', '+p[1].toFixed(6);manualMoved();updPos(true);el.blur()}})}
 $('btnPick').onclick=()=>{picking=!picking;$('btnPick').classList.toggle('on',picking);$('btnPick').textContent=picking?'Ora tocca la mappa…':'Tocca la mappa per posizionare l\'antenna';if(picking)showMap(true)};
 map.on('click',e=>{
  const p=e.latlng;
@@ -1360,12 +1425,12 @@ function drawResult(r){if(r.kind==='ov')return drawOverlap(r);
  r.grp=grp;r.on=true;grp.addTo(map);map.fitBounds(L.polyline(pts).getBounds(),{padding:[20,20]});
 }
 function resRow(r){if(r.kind==='ov')return ovRow(r);const i=results.indexOf(r),dt=r.date.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
- return`<div class="res"><input type="checkbox" class="rsel" data-s="${i}" ${r.sel?'checked':''} aria-label="Seleziona per esportare"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b> <span class="k">${dt}</span><br>${r.bw>=360?'360°':'az '+(+r.az.toFixed(1))+'° apert. '+(+r.bw.toFixed(1))+'°'+(r.side?' +'+r.side+'° lat.':'')}, ${r.R/1000} km, h ${r.hA}+${r.hT} m · ${r.area.toFixed(2)} km²${r.miss>0.001?' · <b style="color:#a3121b">⚠ DEM mancante '+(r.miss*100).toFixed(1)+'%</b>':''}</span>${r.saved?'':`<button data-sv="${i}">Salva</button>`}<button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}" aria-label="Togli dal lavoro">✕</button></div>`}
+ return`<div class="res"><input type="checkbox" class="rsel" data-s="${i}" ${r.sel?'checked':''} aria-label="Seleziona per esportare"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b> <span class="k">${dt}</span><br>${r.bw>=360?'360°':'az '+(+r.az.toFixed(1))+'° apert. '+(+r.bw.toFixed(1))+'°'+(r.side?' +'+r.side+'° lat.':'')}, ${r.R/1000} km, h ${r.hA}+${r.hT} m · ${r.area.toFixed(2)} km²${r.miss>0.001?' · <b style="color:#a3121b"><i class=iw></i> DEM mancante '+(r.miss*100).toFixed(1)+'%</b>':''}</span>${r.saved?'':`<button data-sv="${i}">Salva</button>`}<button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}" aria-label="Togli dal lavoro"><i class=ix></i></button></div>`}
 function ovRow(r){const i=results.indexOf(r),dt=r.date.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
- return`<div class="res"><input type="checkbox" class="rsel" data-s="${i}" ${r.sel?'checked':''} aria-label="Seleziona per esportare"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b> <span class="k">${dt}</span><br>${esc(r.cells.map(c=>c.name).join(' + '))} · ${r.area.toFixed(2)} km² in vista da tutte${r.areaL?' · '+r.areaL.toFixed(2)+' km² da almeno 2':''}</span>${r.saved?'':`<button data-sv="${i}">Salva</button>`}<button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}" aria-label="Togli dal lavoro">✕</button></div>`}
+ return`<div class="res"><input type="checkbox" class="rsel" data-s="${i}" ${r.sel?'checked':''} aria-label="Seleziona per esportare"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b> <span class="k">${dt}</span><br>${esc(r.cells.map(c=>c.name).join(' + '))} · ${r.area.toFixed(2)} km² in vista da tutte${r.areaL?' · '+r.areaL.toFixed(2)+' km² da almeno 2':''}</span>${r.saved?'':`<button data-sv="${i}">Salva</button>`}<button data-t="${i}">${r.on?'Nascondi':'Mostra'}</button><button data-d="${i}" aria-label="Togli dal lavoro"><i class=ix></i></button></div>`}
 const histOpen=new Set();const fmtDt=d=>d.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
 function histRow(r){const i=results.indexOf(r),det=r.kind==='ov'?esc(r.cells.map(c=>c.name).join(' + '))+' · '+r.area.toFixed(2)+' km²':(r.bw>=360?'360°':'az '+(+r.az.toFixed(1))+'° apert. '+(+r.bw.toFixed(1))+'°')+', '+r.R/1000+' km · '+r.area.toFixed(2)+' km²';
- return`<div class="res"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b> <span class="k">ore ${r.date.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</span><br>${det}</span>${r.cur?'<button disabled>Nel lavoro</button>':`<button data-h="${i}">Riporta</button>`}<button data-x="${i}" aria-label="Elimina dallo storico">✕</button></div>`}
+ return`<div class="res"><i style="background:${r.col}"></i><span><b>${esc(r.name)}</b> <span class="k">ore ${r.date.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</span><br>${det}</span>${r.cur?'<button disabled>Nel lavoro</button>':`<button data-h="${i}">Riporta</button>`}<button data-x="${i}" aria-label="Elimina dall'archivio"><i class=ix></i></button></div>`}
 function renderList(){
  const cur=results.filter(r=>r.cur).sort((a,b)=>a.date-b.date),all=results.filter(r=>r.saved).sort((a,b)=>b.date-a.date);
  $('list').innerHTML=cur.length?cur.map(resRow).join(''):'<div class="note">Nessun calcolo in questa sessione.</div>';$('curClr').hidden=!cur.length;
@@ -1394,7 +1459,7 @@ $('hist').addEventListener('click',async e=>{const b=e.target.closest('button');
   for(const o of results){if(o.on){o.on=false;o.grp&&o.grp.remove()}}r.cur=true;r.sel=true;$('histDlg').close();go(hasReg()?4:1);if(!r.grp)drawResult(r);else{r.on=true;r.grp.addTo(map);map.fitBounds(r.grp.getLayers()[1].getBounds(),{padding:[20,20]})}renderList();setBig(false);showMap(true);return}
  if(b.dataset.x!==undefined){if(!confirm2(b,'?'))return;const r=results[+b.dataset.x];await idb.del('risultati',r.id).catch(()=>{});r.saved=false;if(!r.cur){r.grp&&r.grp.remove();results.splice(results.indexOf(r),1)}renderList()}});
 $('histQ').addEventListener('input',()=>renderList());
-$('histClr').onclick=async e=>{if(!confirm2(e.target,'Conferma: svuota storico'))return;for(const r of results.filter(r=>r.saved)){await idb.del('risultati',r.id).catch(()=>{});r.saved=false;if(!r.cur){r.grp&&r.grp.remove();results.splice(results.indexOf(r),1)}}renderList()};
+$('histClr').onclick=async e=>{if(!confirm2(e.target,'Conferma: svuota archivio'))return;for(const r of results.filter(r=>r.saved)){await idb.del('risultati',r.id).catch(()=>{});r.saved=false;if(!r.cur){r.grp&&r.grp.remove();results.splice(results.indexOf(r),1)}}renderList()};
 $('curClr').onclick=e=>{if(results.some(r=>r.cur&&!r.saved)&&!confirm2(e.target,'Ci sono calcoli non salvati: conferma'))return;for(const r of results.filter(r=>r.cur)){r.grp&&r.grp.remove();r.grp=null;r.on=false;r.cur=false;r.sel=false;if(!r.saved)results.splice(results.indexOf(r),1)}renderList()};
 const openHist=()=>{showMap(true);renderList();$('histQ').value='';renderList();$('histDlg').showModal()};
 $('btnHist').onclick=openHist;$('btnHist2').onclick=openHist;$('histOk').onclick=()=>$('histDlg').close();
@@ -1611,7 +1676,7 @@ $('btnShare').onclick=async()=>{
   try{await navigator.share({files:t,title:'Intervisibilità TAS',text:txt});$('expSt').textContent=t===fs?'Condiviso.':`Condiviso come ${t[0].name}: chi lo riceve deve togliere l'estensione finale (${expF==='geo'?'.json':'.txt'}) per aprirlo.`;return}
   catch(er){if(er&&er.name==='AbortError')return;}}
  for(const f of fs){dl(f,f.name);await new Promise(r=>setTimeout(r,500))}
- popup('Condivisione non disponibile per questo formato',`<div class="bad">Il telefono non permette di condividere direttamente i file ${expF==='kml'?'.kml':expF==='geo'?'.geojson':'.tif'}.</div><div class="ok">✓ Il file è stato salvato nei Download: in WhatsApp o Telegram allegalo come <b>Documento</b>.</div>`)};
+ popup('Condivisione non disponibile per questo formato',`<div class="bad">Il telefono non permette di condividere direttamente i file ${expF==='kml'?'.kml':expF==='geo'?'.geojson':'.tif'}.</div><div class="ok"><i class=iok></i> Il file è stato salvato nei Download: in WhatsApp o Telegram allegalo come <b>Documento</b>.</div>`)};
 
 // =================== PDF A4 con cartina ===================
 const TILEURL={Satellite:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',Topografica:'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',Stradale:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
@@ -1695,7 +1760,7 @@ $('btnPdf').onclick=async()=>{
   for(const[k,v]of rows){y+=5.6;doc.setTextColor(90);doc.text(k,10,y);doc.setTextColor(0);doc.text(String(v),62,y,{maxWidth:138})}
   doc.setFontSize(7.5);doc.setTextColor(110);
   doc.text('Stima speditiva della visibilità radio diretta dall\'antenna (calcolo viewshed su DEM). Il telefono può agganciare la cella anche per riflessione o diffrazione fuori dalle zone colorate. Azimut e apertura dal tagliandino dell\'operatore.',10,287,{maxWidth:150});
-  doc.text(`Pag. ${n+1}/${rs.length}`,200,290,{align:'right'});
+  doc.text(`Pag. ${n+1}/${rs.length}`,200,290,{align:'right'});doc.setFontSize(7);doc.setTextColor(120);doc.text('TAS · Intervisibilità v'+APP_VER+' · © 2026 Vigile del fuoco Santucci Paolo · Tutti i diritti riservati',10,290);doc.setTextColor(0);
  }
  const blob=doc.output('blob');saveFile(`intervisibilita_${stamp(new Date())}.pdf`,blob,'application/pdf');
  $('expSt').textContent=`PDF pronto: ${rs.length} pagin${rs.length===1?'a':'e'} A4.`+(warn?' La cartina di sfondo non era raggiungibile in parte: serve la connessione (o le zone già viste in precedenza).':'');
@@ -1718,10 +1783,10 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('btnInstall').hidden=false;if(!$('gate').hidden&&$('gateDone').hidden)gate()});
 $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('btnInstall').hidden=true};
 gate();
-const APP_VER='1.9.6';
+const APP_VER='2.0.0';
 try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch{}
 {const sw=$('themeSw'),cur=()=>{try{return localStorage.getItem('tas-tema')||'auto'}catch(e){return 'auto'}},upd=()=>{for(const b of sw.children)b.classList.toggle('on',b.dataset.t===cur())};
- $('btnOpt').onclick=()=>{showMap(true);upd();$('optAuto').checked=autoSave();$('optKeep').value=LS.get('tas-keep')||'0';$('optVer').textContent='TAS · Intervisibilità, versione '+APP_VER;$('optDlg').showModal()};
+ $('btnOpt').onclick=()=>{showMap(true);upd();$('optAuto').checked=autoSave();$('optKeep').value=LS.get('tas-keep')||'0';$('optVer').textContent='Versione '+APP_VER;$('optDlg').showModal()};
  sw.onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('tas-tema',b.dataset.t)}catch(_){}window.__tema();upd()};
  $('optOk').onclick=()=>$('optDlg').close();
  $('optAuto').onchange=e=>{LS.set('tas-autosave',e.target.checked?'1':'0');renderList()};
@@ -1729,7 +1794,8 @@ try{if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orient
  $('optDlg').addEventListener('click',e=>{if(e.target===$('optDlg'))$('optDlg').close()})}
 if('serviceWorker'in navigator&&location.protocol==='https:'){
  const had=!!navigator.serviceWorker.controller;let shown=false;
- const showUpd=()=>{if(shown||!had)return;shown=true;$('updBar').hidden=false};
+ const showUpd=()=>{if(shown||!had)return;shown=true;$('updBar').hidden=false;
+  fetch('./index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/APP_VER='([\d.]+)'/);if(m&&m[1]!==APP_VER)$('updTxt').innerHTML=`Aggiornamento <b>${APP_VER}</b> → <b>${m[1]}</b>`}).catch(()=>{})};
  navigator.serviceWorker.addEventListener('controllerchange',showUpd);
  navigator.serviceWorker.register('sw.js').then(reg=>{
   const chk=()=>reg.update().catch(()=>{});setInterval(chk,30*60*1000);
